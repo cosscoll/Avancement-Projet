@@ -37,8 +37,8 @@ test('Synthetic ChatGPT fixture is parsed by the actual Studio core without pers
 });
 test('Participant guide and synthetic archive are precached with versioned PWA assets',()=>{
  for(const asset of ['testeurs.html','assets/control-test-pilot.css','assets/control-test-pilot.js','data/control-pilot-chatgpt.json'])assert.ok(sw.includes("'./"+asset+"'"),asset);
- assert.match(sw,/control-shell-v131/);
- assert.match(sw,/control-public-data-v131/);
+ assert.match(sw,/control-shell-v132/);
+ assert.match(sw,/control-public-data-v132/);
  assert.match(sw,/endsWith\('\.json'\)/);
 });
 test('Report exports only the intentional feedback fields and progress is reactive',async()=>{
@@ -153,6 +153,8 @@ test('CONTROL 32 : références documentaires, partage explicite et sauvegarde',
  const box={window:{}};vm.runInNewContext(read('assets/control-backup-review.js'),box);
  const review=box.window.CONTROL_BACKUP_REVIEW.compare({command:{resources:[]},hub:{},automations:{}},{command:{resources:[{id:'a'}]},hub:{},automations:{}});
  assert.equal(review.changes.find(x=>x.key==='resources').removed,1);
+ const added=box.window.CONTROL_BACKUP_REVIEW.compare({command:{resources:[{id:'a'}]},hub:{},automations:{}},{command:{resources:[]},hub:{},automations:{}});
+ assert.equal(added.changes.find(x=>x.key==='resources').added,1);
 });
 
 test('CONTROL 33 : extraits documentaires approuvés et cloisonnés par projet',()=>{
@@ -261,4 +263,19 @@ test('CONTROL 39 : rapports locaux datés et périmètre projet',()=>{
  assert.equal(daily.activity[1].count,1);assert.equal(daily.overdue,1);
  assert.equal(weekly.from,'2026-11-24');assert.doesNotMatch(daily.text,/Privé B/);
  assert.equal(reportDateValid('2026-02-30'),false);
+});
+
+test('CONTROL 40 : version chargée et marqueur public sans fausse certification',()=>{
+ const source=read('assets/command-center.js'),start=source.indexOf('function releaseState('),end=source.indexOf('function settings(){',start);
+ const releaseState=new Function(source.slice(start,end)+';return releaseState')();
+ const marker=JSON.parse(read('config/release.json'));
+ assert.equal(marker.version,'132');
+ assert.match(source,/const CONTROL_RELEASE='132'/);
+ assert.match(releaseState('132',marker),/correspond/);
+ assert.match(releaseState('131',marker),/plus récente/);
+ assert.match(releaseState('133',marker),/plus ancien/);
+ assert.match(releaseState('132',{schema:1,version:132}),/non vérifiable/);
+ assert.match(source,/cache:'no-store',credentials:'omit',signal:abort.signal/);
+ assert.match(sw,/path\.startsWith\('config\/'\)/);
+ assert.match(source,/end\.setDate\(end\.getDate\(\)\+6\)/);
 });

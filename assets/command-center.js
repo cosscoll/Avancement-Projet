@@ -2,6 +2,7 @@
    Aucune API privée, dépense, autorisation ou modification d'automatisation. */
 (()=>{'use strict';
 const KEY='control-command-v1',HUB='control-hub-v2',AUTOS='control-automations-v1',OWNER='cosscoll';
+const CONTROL_RELEASE='132';
 let localStoreCorrupt=false,localLastLoadedRaw=null;
 let db,ctx={projects:[],state:{}},live={},sprints={},sprintLoaded={},sprintLoading=null;
 const $=s=>document.querySelector(s);
@@ -102,7 +103,7 @@ function buildPeriodReport(state,projects,project,days,now=new Date()){
  const names=new Map(projects.filter(p=>p&&typeof p.id==='string'&&p.id).map(p=>[p.id,String(p.name||p.id)]));
  if(project&&!names.has(project))throw Error('Projet introuvable.');
  const from=new Date(+now);from.setHours(0,0,0,0);from.setDate(from.getDate()-(days-1));
- const today=reportDay(now),end=new Date(+now);end.setDate(end.getDate()+7);const nextDay=reportDay(end);
+ const today=reportDay(now),end=new Date(+now);end.setDate(end.getDate()+6);const nextDay=reportDay(end);
  const rows=k=>Array.isArray(state[k])?state[k].filter(Boolean):[];
  const inScope=x=>names.has(x.project)&&(!project||x.project===project);
  const inPeriod=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}T/.test(v)&&Number.isFinite(Date.parse(v))&&Date.parse(v)>=+from&&Date.parse(v)<=+now;
@@ -1215,9 +1216,27 @@ function auditData(){
  $('#main [data-act="rerun-audit"]')?.addEventListener('click',auditData);
 }
 
+function releaseState(loaded,remote){
+ if(!remote||typeof remote!=='object'||Array.isArray(remote)||remote.schema!==1||typeof remote.version!=='string'||!/^[1-9]\d{0,5}$/.test(remote.version))return 'Version publiée non vérifiable.';
+ if(remote.version===loaded)return 'Le marqueur distant correspond à la version chargée. Cela ne certifie pas tous les fichiers ni les tests.';
+ return Number(remote.version)>Number(loaded)?'Une version plus récente est signalée par le serveur. Actualise CONTROL puis vérifie à nouveau.':'Le marqueur distant est plus ancien que le code chargé : publication incohérente ou en cours.';
+}
 function settings(){$('#main').innerHTML=view('Règles et sécurité','Protection des projets et limites des intégrations',box('Règles globales',note('Ces règles sont ajoutées aux demandes de mission copiées depuis CONTROL. Elles ne sont pas automatiquement appliquées sur les comptes Claude, ChatGPT ou Gemini.')+'<form id="global-rules">'+textarea('Règles générales','rules',db.globalRules||'','rows="8" maxlength="10000"')+'<button class="primary">Enregistrer</button></form>')+
+ box('Version et publication','<p>Version du code de pilotage chargé : <strong>v'+h(CONTROL_RELEASE)+'</strong></p><p class="muted">Contrôle à la demande du marqueur public, sans données privées et sans suppression du cache.</p>'+btn('Vérifier la version publiée','release-check')+'<p id="control-release-status" role="status" aria-live="polite">Publication non vérifiée sur cet appareil.</p>')+
  box('Notifications','<p class="muted">Les échéances apparaissent dans CONTROL, mais les notifications automatiques lorsque l’application est fermée exigeraient un service push privé. Ici, seuls les droits du navigateur peuvent être activés.</p>'+btn('Activer les notifications navigateur','notify')+'<p id="notification-state" class="muted"></p>')+
  box('Protection des données',note('CONTROL est hébergé publiquement sur GitHub Pages. Tes ajouts restent dans le navigateur de cet appareil. Ne saisis aucun mot de passe, clé API ou donnée confidentielle. La synchronisation privée multi-appareils et les actions authentifiées exigent une infrastructure distincte.')+'<div class="actions"><a class="button" href="#/control/backup">Sauvegardes</a><a class="button" href="#/control/audit">Vérifier mes données</a><a class="button" href="#/control/library">Ressources</a></div>'));
+ const releaseButton=$('#main [data-act="release-check"]'),releaseStatus=$('#control-release-status');
+ releaseButton.onclick=async()=>{
+  releaseButton.disabled=true;releaseStatus.textContent='Vérification du marqueur public…';
+  const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),8000);
+  try{
+   const response=await fetch('./config/release.json',{cache:'no-store',credentials:'omit',signal:abort.signal});
+   if(!response.ok||!String(response.headers.get('content-type')||'').includes('json'))throw Error('Marqueur inaccessible');
+   const remote=await response.json();
+   if(releaseStatus.isConnected)releaseStatus.textContent=releaseState(CONTROL_RELEASE,remote);
+  }catch{if(releaseStatus.isConnected)releaseStatus.textContent='Version publiée non vérifiable : réseau ou marqueur indisponible.'}
+  finally{clearTimeout(timer);if(releaseButton.isConnected)releaseButton.disabled=false}
+ };
  registerForm('#global-rules',f=>{if(commitLocal(()=>{db.globalRules=String(f.get('rules')||'').trim()}))toast('Règles enregistrées sur cet appareil.')});
  $('#main [data-act="notify"]').onclick=async()=>{if(typeof Notification==='undefined')return toast('Notifications indisponibles.');try{const result=await Notification.requestPermission();if(!commitLocal(()=>{db.notifications=(result==='granted')}))return;$('#notification-state').textContent=result==='granted'?'Autorisation active : rappel local au prochain accès à CONTROL si une échéance a expiré. Pas de push lorsque l’application est fermée.':'Permission non accordée.'}catch{toast('Permission non prise en charge.')}};
 }

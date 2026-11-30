@@ -1,5 +1,9 @@
 # CONTROL — Cahier des charges TPE : priorités entrepreneur
-_Mise à jour : 30 novembre 2026 · version de travail 1.31 · ciblage indépendants et équipes de 2 à 10 personnes_
+_Mise à jour : 30 novembre 2026 · version de travail 1.32 · ciblage indépendants et équipes de 2 à 10 personnes_
+
+## CONTROL 40 — Diagnostic de version et stabilisation (30 novembre 2026)
+
+Les paramètres affichent la version chargée du centre de pilotage et permettent de vérifier à la demande un marqueur public non mis en cache par le service worker. Un résultat correspondant ne certifie ni l’intégralité du déploiement ni les tests. La fenêtre des échéances à venir couvre désormais sept jours calendaires aujourd’hui inclus. Le test de comparaison de sauvegarde est complété dans les deux sens. PWA v132. Accès réseau GitHub Pages et suite navigateur non disponibles depuis la session ; aucune notification ou automatisation activée.
 
 ## CONTROL 39 — Rapports locaux à la demande (30 novembre 2026)
 
