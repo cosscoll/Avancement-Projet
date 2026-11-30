@@ -4044,5 +4044,70 @@
       "La publication reste non confirmée."
     ],
     "next": "Préparer les scénarios d’automatisation locale avec simulation et limites explicites, sans activation ; poursuivre la recette navigateur et la vérification publique."
+  },
+  {
+    "schema_version": 2,
+    "id": "control-ia-20261130-154604-local-scenarios",
+    "started_at": "2026-11-30T15:46:04Z",
+    "ended_at": "2026-11-30T15:47:53Z",
+    "summary": "CONTROL 42 : scénarios locaux à seuil, simulation manuelle par projet, brouillons et historique sans titres de tâches, comparaison de sauvegardes. PWA v134, 16 contrôles ciblés réussis. Publication non confirmée.",
+    "objectives": [
+      {
+        "before": "Registre d’automatisations limité aux fiches de fournisseurs et brouillons.",
+        "after": "Espace distinct de simulation de conditions locales, sans mécanisme de planification ni exécution.",
+        "acceptance": "Contrôles ciblés de périmètre, seuil, conditions, absence d’exécution, sauvegardes ; navigateur à confirmer."
+      }
+    ],
+    "done": [
+      "Quatre conditions locales configurables avec seuil et projet.",
+      "Prévisualisation de résultats, brouillons et suppression locale explicite.",
+      "Historique volontaire limité à trente simulations, sans titres de tâches.",
+      "Comparaison des scénarios et historiques dans les sauvegardes.",
+      "Tests de régression, cache et marqueur v134, cahier v1.34 ; commit main vérifié."
+    ],
+    "blockers": [
+      "CI native, Chromium et publication publique non confirmés.",
+      "Pas de déclencheur planifié, action externe ni activation de scénario."
+    ],
+    "quality": {
+      "ci": "not_verified",
+      "real_browser_verified": false,
+      "checks_run": [
+        "16 contrôles ciblés V8 et compilation JS"
+      ],
+      "checks_passed": [
+        "16/16 contrôles ciblés"
+      ],
+      "checks_failed": [],
+      "limitations": [
+        "Interface et restauration réelle non testées sur navigateur. Conditions et action hypothétique limitées."
+      ]
+    },
+    "deliverables": [
+      {
+        "name": "Scénarios et simulations locales",
+        "kind": "code",
+        "stage": "merged",
+        "repository": "cosscoll/Avancement-Projet",
+        "ref": "7f050a295424c5995676efcea5030547db04c70d",
+        "url": "https://github.com/cosscoll/Avancement-Projet/commit/7f050a295424c5995676efcea5030547db04c70d",
+        "online_url": null,
+        "online_verified_at": null
+      }
+    ],
+    "links": [
+      {
+        "label": "Commit CONTROL 42",
+        "url": "https://github.com/cosscoll/Avancement-Projet/commit/7f050a295424c5995676efcea5030547db04c70d"
+      }
+    ],
+    "incidents": [],
+    "critique": [
+      "Les simulations sont manuelles et ne constituent pas une automatisation opérationnelle.",
+      "Le coût nul concerne uniquement la simulation locale sans API.",
+      "Aucune automatisation, notification ou tâche externe activée.",
+      "Publication non confirmée."
+    ],
+    "next": "Auditer le parcours complet, corriger les incohérences et préparer une recette V1 sur les nouvelles fonctionnalités."
   }
 ]
