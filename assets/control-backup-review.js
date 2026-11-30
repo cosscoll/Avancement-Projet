@@ -4,7 +4,7 @@
 const BUCKETS=Object.freeze([
  ['actions','Actions'],['missions','Missions'],['events','Événements'],
  ['meetings','Visios'],['decisions','Décisions'],['clients','Clients locaux'],['goalPlans','Plans'],
- ['websites','Sites et brouillons'],['messages','Messages locaux'],
+ ['websites','Sites et brouillons'],['messages','Messages locaux'],['resources','Ressources documentaires'],
  ['expenses','Dépenses déclarées'],['income','Revenus déclarés']
 ]);
 const MAX_BACKUP_BYTES=6000000;

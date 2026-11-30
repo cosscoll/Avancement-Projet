@@ -1,5 +1,9 @@
 # CONTROL — Cahier des charges TPE : priorités entrepreneur
-_Mise à jour : 30 novembre 2026 · version de travail 1.23 · ciblage indépendants et équipes de 2 à 10 personnes_
+_Mise à jour : 30 novembre 2026 · version de travail 1.24 · ciblage indépendants et équipes de 2 à 10 personnes_
+
+## CONTROL 32 — Bibliothèque documentaire et références IA (30 novembre 2026)
+
+Les références locales sont classées par source Google Drive/Docs, GitHub ou Web, filtrables par projet et source, modifiables et retirables sans supprimer le document d’origine. Détection des doublons, validation des liens, refus des paramètres sensibles connus. Un briefing de dix références maximum, sur un seul projet, est prévisualisé et copié uniquement après approbation. Aucun contenu de document n’est lu et aucun assistant n’y accède automatiquement. Les ressources figurent dans les différences de sauvegarde et les contrôles de structure. PWA v124, 13 contrôles ciblés et tests de régression ; CI et publication non confirmées. Aucun OAuth ni synchronisation Drive.
 
 ## CONTROL 31 — Import local de calendriers externes (30 novembre 2026)
 

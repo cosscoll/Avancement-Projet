@@ -37,8 +37,8 @@ test('Synthetic ChatGPT fixture is parsed by the actual Studio core without pers
 });
 test('Participant guide and synthetic archive are precached with versioned PWA assets',()=>{
  for(const asset of ['testeurs.html','assets/control-test-pilot.css','assets/control-test-pilot.js','data/control-pilot-chatgpt.json'])assert.ok(sw.includes("'./"+asset+"'"),asset);
- assert.match(sw,/control-shell-v123/);
- assert.match(sw,/control-public-data-v123/);
+ assert.match(sw,/control-shell-v124/);
+ assert.match(sw,/control-public-data-v124/);
  assert.match(sw,/endsWith\('\.json'\)/);
 });
 test('Report exports only the intentional feedback fields and progress is reactive',async()=>{
@@ -136,4 +136,21 @@ test('CONTROL 29 : Cloud fail closed et état indisponible explicite',()=>{
  assert.match(source,/if\(!document.hidden&&authUser\)verifiedSession\(\)/);
  assert.match(source,/!client\|\|!cloudConfig\|\|!safeClientConfig\(cloudConfig\)/);
  assert.match(source,/!r\.data\.user\.id\.trim\(\)/);
+});
+
+test('CONTROL 32 : références documentaires, partage explicite et sauvegarde',()=>{
+ const source=read('assets/command-center.js'),start=source.indexOf('function resourceKind('),end=source.indexOf('function library(){',start);
+ const safe=v=>{try{const u=new URL(v);return u.protocol==='https:'&&!u.username&&!u.password?u.href:''}catch{return ''}};
+ const {resourceKind,resourceURL,resourceDraft}=new Function('safe',source.slice(start,end)+';return {resourceKind,resourceURL,resourceDraft}')(safe);
+ assert.equal(resourceKind('https://drive.google.com/file/d/abc'),'Google Drive');
+ assert.equal(resourceKind('https://docs.google.com/document/d/abc'),'Google Drive');
+ assert.equal(resourceKind('https://drive.google.com.example.org/'),'Lien web');
+ assert.equal(resourceURL('https://drive.google.com/a?resourcekey=abc'),'');
+ assert.equal(resourceURL('https://example.org/#access_token=abc'),'');
+ assert.ok(resourceURL('https://docs.google.com/document/d/abc/edit'));
+ assert.match(resourceDraft([{label:'Doc',url:'https://docs.google.com/a'}],'A'),/pas des documents lus/);
+ assert.match(source,/!\$\('#resource-brief-consent'\)\.checked/);
+ const box={window:{}};vm.runInNewContext(read('assets/control-backup-review.js'),box);
+ const review=box.window.CONTROL_BACKUP_REVIEW.compare({command:{resources:[]},hub:{},automations:{}},{command:{resources:[{id:'a'}]},hub:{},automations:{}});
+ assert.equal(review.changes.find(x=>x.key==='resources').removed,1);
 });
