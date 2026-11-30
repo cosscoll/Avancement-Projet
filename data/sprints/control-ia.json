@@ -4109,5 +4109,72 @@
       "Publication non confirmée."
     ],
     "next": "Auditer le parcours complet, corriger les incohérences et préparer une recette V1 sur les nouvelles fonctionnalités."
+  },
+  {
+    "schema_version": 2,
+    "id": "control-ia-20261130-160840-v1-pilot",
+    "started_at": "2026-11-30T16:08:40Z",
+    "ended_at": "2026-11-30T16:10:18Z",
+    "summary": "CONTROL 43 : guide de recette V1 étendu à dix missions, correction du consentement masqué et validation stricte des scénarios restaurés. PWA v135, 13 contrôles ciblés et 16 cas de régression réussis en V8. Publication non confirmée.",
+    "objectives": [
+      {
+        "before": "Guide limité à six anciens parcours ; risque d'affichage d'une case de consentement masquée et restauration de scénarios invalides.",
+        "after": "Dix parcours, vérification des nouvelles fonctions, correction CSS et rejet des scénarios invalides.",
+        "acceptance": "13 contrôles ciblés et 16 cas de régression exécutés sur code enregistré ; recette réelle à confirmer."
+      }
+    ],
+    "done": [
+      "Ajout de quatre parcours fictifs : objectifs, missions ordonnées, rapports/alertes, simulations.",
+      "Adaptation des assertions de recette à dix missions.",
+      "Correction du style de consentement masqué.",
+      "Validation des scénarios et historiques à la restauration ; rejet des modes actifs, identifiants dupliqués et états incohérents.",
+      "Cache v135, cahier v1.35 et commit main vérifié."
+    ],
+    "blockers": [
+      "CI native, Chromium et publication publique non confirmés.",
+      "Recette physique Android/iPhone et retours utilisateurs encore nécessaires.",
+      "Cloud et intégrations authentifiées hors périmètre de la V1 locale."
+    ],
+    "quality": {
+      "ci": "not_verified",
+      "real_browser_verified": false,
+      "checks_run": [
+        "13 contrôles ciblés V8",
+        "16 cas de régression du fichier pilot-readiness avec assertions équivalentes dans V8"
+      ],
+      "checks_passed": [
+        "13/13 ciblés",
+        "16/16 régression"
+      ],
+      "checks_failed": [],
+      "limitations": [
+        "Pas de suite Node complète ; pas de test réel du navigateur ni de publication vérifiée."
+      ]
+    },
+    "deliverables": [
+      {
+        "name": "Guide de recette étendu et durcissement restauration",
+        "kind": "code",
+        "stage": "merged",
+        "repository": "cosscoll/Avancement-Projet",
+        "ref": "9d64e8277831c7c39438b3ef77c28d44e53a6a50",
+        "url": "https://github.com/cosscoll/Avancement-Projet/commit/9d64e8277831c7c39438b3ef77c28d44e53a6a50",
+        "online_url": null,
+        "online_verified_at": null
+      }
+    ],
+    "links": [
+      {
+        "label": "Commit CONTROL 43",
+        "url": "https://github.com/cosscoll/Avancement-Projet/commit/9d64e8277831c7c39438b3ef77c28d44e53a6a50"
+      }
+    ],
+    "incidents": [],
+    "critique": [
+      "Les parcours décrivent des tests à réaliser, pas des tests utilisateurs déjà effectués.",
+      "La V1 locale ne peut pas être déclarée prête sans validation réelle.",
+      "Aucune automatisation ni notification activée."
+    ],
+    "next": "Auditer les conditions de mise en service V1, tester les interactions réelles dès accès disponible et corriger les blocages de publication avant invitation des testeurs."
   }
 ]
