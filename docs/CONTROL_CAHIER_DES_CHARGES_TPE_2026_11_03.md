@@ -1,5 +1,9 @@
 # CONTROL — Cahier des charges TPE : priorités entrepreneur
-_Mise à jour : 30 novembre 2026 · version de travail 1.34 · ciblage indépendants et équipes de 2 à 10 personnes_
+_Mise à jour : 30 novembre 2026 · version de travail 1.35 · ciblage indépendants et équipes de 2 à 10 personnes_
+
+## CONTROL 43 — Recette V1 et corrections ciblées (30 novembre 2026)
+
+Le guide utilisateur comporte dix missions fictives incluant objectifs et tâches liées, orchestration ordonnée, alertes et rapports, scénarios simulés. Le formulaire de retour et les tests suivent ces dix missions sans collecte automatique. Le style respecte les cases de consentement masquées. La restauration refuse les scénarios invalides, actifs, dupliqués et historiques incohérents. PWA v135 ; recette navigateur et publication restent à confirmer. La V1 locale n’est pas déclarée prête avant validation réelle ; Cloud et intégrations authentifiées restent hors recette locale.
 
 ## CONTROL 42 — Scénarios locaux et simulations manuelles (30 novembre 2026)
 

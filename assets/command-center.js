@@ -2,7 +2,7 @@
    Aucune API privée, dépense, autorisation ou modification d'automatisation. */
 (()=>{'use strict';
 const KEY='control-command-v1',HUB='control-hub-v2',AUTOS='control-automations-v1',OWNER='cosscoll';
-const CONTROL_RELEASE='134';
+const CONTROL_RELEASE='135';
 const DEVICE_NOTIFICATIONS='control-device-notifications-v1',NOTIFIED_DAY='control-notified-day';
 let localStoreCorrupt=false,localLastLoadedRaw=null;
 let db,ctx={projects:[],state:{}},live={},sprints={},sprintLoaded={},sprintLoading=null;
@@ -1354,6 +1354,7 @@ function validateBackupData(data){
   catch{return false}
  }
  const command=data.command;
+ for(const [key,limit] of [['scenarios',100],['scenarioHistory',30]]){const rows=data.automations[key];if(rows!==undefined&&(!Array.isArray(rows)||rows.length>limit||rows.some(x=>!obj(x)||typeof x.id!=='string'||!x.id||typeof x.title!=='string'||!x.title.trim()||x.title.length>100||typeof x.project!=='string'||!x.project||!['overdue','today','critical','review'].includes(x.condition)||!Number.isInteger(x.threshold)||x.threshold<1||x.threshold>100||x.mode!=='simulation-only'||x.action!=='preview-local-summary'||(key==='scenarioHistory'&&(!Number.isSafeInteger(x.count)||x.count<0||typeof x.matched!=='boolean'||x.matched!==(x.count>=x.threshold)||typeof x.at!=='string'||!Number.isFinite(Date.parse(x.at)))) )||new Set(rows.map(x=>x.id)).size!==rows.length))return false;}
  if(!Array.isArray(command.actions)||!Array.isArray(command.missions))return false;
  for(const key of ['actions','missions','events','meetings','expenses','income','decisions','goalPlans','websites','messages','clients','resources']){
   if(command[key]!==undefined&&(!Array.isArray(command[key])||command[key].length>15000||command[key].some(x=>!obj(x))))return false;

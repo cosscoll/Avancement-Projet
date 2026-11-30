@@ -4,11 +4,11 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const read=path=>fs.readFileSync(new URL('../'+path,import.meta.url),'utf8');
 const html=read('testeurs.html'),script=read('assets/control-test-pilot.js'),css=read('assets/control-test-pilot.css'),home=read('index.html'),sw=read('service-worker.js');
-test('A participant finds six real missions and a visible homepage entry without Cloud login',()=>{
+test('A participant finds ten real missions and a visible homepage entry without Cloud login',()=>{
  assert.match(home,/control-home-v6-pilot/);
  assert.match(home,/href="testeurs\.html"/);
- assert.equal((html.match(/class="pilot-task"/g)||[]).length,6);
- for(const path of ['index.html#/','index.html#/control/inbox/new','index.html#/control/clients','index.html#/control/search','index.html#/control/aistudio','index.html#/control/backup'])
+ assert.equal((html.match(/class="pilot-task"/g)||[]).length,10);
+ for(const path of ['index.html#/','index.html#/control/inbox/new','index.html#/control/clients','index.html#/control/search','index.html#/control/aistudio','index.html#/control/backup','index.html#/control/goals','index.html#/control/missions','index.html#/control/alerts','index.html#/control/reports','index.html#/automations/scenarios'])
   assert.ok(html.includes('href="'+path+'"'),'Missing real route: '+path);
  assert.doesNotMatch(html,/href="app\.html"/);
  assert.match(html,/fenêtre de navigation privée/);
@@ -37,13 +37,13 @@ test('Synthetic ChatGPT fixture is parsed by the actual Studio core without pers
 });
 test('Participant guide and synthetic archive are precached with versioned PWA assets',()=>{
  for(const asset of ['testeurs.html','assets/control-test-pilot.css','assets/control-test-pilot.js','data/control-pilot-chatgpt.json'])assert.ok(sw.includes("'./"+asset+"'"),asset);
- assert.match(sw,/control-shell-v134/);
- assert.match(sw,/control-public-data-v134/);
+ assert.match(sw,/control-shell-v135/);
+ assert.match(sw,/control-public-data-v135/);
  assert.match(sw,/endsWith\('\.json'\)/);
 });
 test('Report exports only the intentional feedback fields and progress is reactive',async()=>{
  const handlers=new Map();
- const checks=['create-project','create-task','client-followup','search-task','approve-memory','backup'].map(id=>({
+ const checks=['create-project','create-task','client-followup','search-task','approve-memory','backup','goal-tracking','ordered-missions','period-report','scenario-simulation'].map(id=>({
   dataset:{pilotCheck:id},checked:id==='create-project',addEventListener:(event,fn)=>handlers.set(id+event,fn)
  }));
  const nodes={
@@ -63,16 +63,16 @@ test('Report exports only the intentional feedback fields and progress is reacti
  const URLMock={createObjectURL:blob=>{output=blob;downloads++;return'blob:pilot'},revokeObjectURL:()=>{}};
  const window={};
  vm.runInNewContext(script,{document,window,URL:URLMock,Blob,setTimeout:fn=>fn(),Date});
- assert.equal(nodes['#pilot-progress'].textContent,'1 / 6');
+ assert.equal(nodes['#pilot-progress'].textContent,'1 / 10');
  const report=JSON.parse(JSON.stringify(window.CONTROL_PILOT_REPORT.collect()));
- assert.equal(report.steps.length,6);
+ assert.equal(report.steps.length,10);
  assert.equal(report.steps.filter(x=>x.terminee).length,1);
  assert.equal(report.ease,4);
  assert.equal(report.device,'android');
  assert.equal(report.answers.blocages,'Aucun');
  assert.ok(!JSON.stringify(report).includes('localStorage'));
  checks[1].checked=true;handlers.get('create-taskchange')();
- assert.equal(nodes['#pilot-progress'].textContent,'2 / 6');
+ assert.equal(nodes['#pilot-progress'].textContent,'2 / 10');
  handlers.get('download')();
  assert.equal(linkClicks,1);assert.equal(downloads,1);
  assert.equal(JSON.parse(await output.text()).steps.filter(x=>x.terminee).length,2);
@@ -269,11 +269,11 @@ test('CONTROL 40 : version chargée et marqueur public sans fausse certification
  const source=read('assets/command-center.js'),start=source.indexOf('function releaseState('),end=source.indexOf('function settings(){',start);
  const releaseState=new Function(source.slice(start,end)+';return releaseState')();
  const marker=JSON.parse(read('config/release.json'));
- assert.equal(marker.version,'134');
- assert.match(source,/const CONTROL_RELEASE='134'/);
- assert.match(releaseState('134',marker),/correspond/);
+ assert.equal(marker.version,'135');
+ assert.match(source,/const CONTROL_RELEASE='135'/);
+ assert.match(releaseState('135',marker),/correspond/);
  assert.match(releaseState('131',marker),/plus récente/);
- assert.match(releaseState('135',marker),/plus ancien/);
+ assert.match(releaseState('136',marker),/plus ancien/);
  assert.match(releaseState('132',{schema:1,version:132}),/non vérifiable/);
  assert.match(source,/cache:'no-store',credentials:'omit',signal:abort.signal/);
  assert.match(sw,/path\.startsWith\('config\/'\)/);
@@ -305,4 +305,17 @@ test('CONTROL 42 : simulation locale limitée au projet, jamais exécutée',()=>
  assert.throws(()=>scenarioDraft({...input,threshold:0},projects));
  assert.throws(()=>scenarioSimulation(input,{},projects,now));
  assert.ok(source.indexOf('return scenarios(ctx)')<source.indexOf('await ensure()'));
+});
+
+test('CONTROL 43 : consentement masqué et validation stricte des scénarios restaurés',()=>{
+ const source=read('assets/command-center.js'),a=source.indexOf('function validateBackupData('),b=source.indexOf('\nfunction ',a+10);
+ const validate=new Function('window',source.slice(a,b)+';return validateBackupData')({});
+ const scenario={id:'s1',title:'Test',project:'a',condition:'overdue',threshold:1,mode:'simulation-only',action:'preview-local-summary'};
+ const backup={command:{actions:[],missions:[]},hub:{},automations:{scenarios:[scenario]}};
+ assert.equal(validate(backup),true);
+ assert.equal(validate({...backup,automations:{scenarios:[null]}}),false);
+ assert.equal(validate({...backup,automations:{scenarios:[{...scenario,mode:'active'}]}}),false);
+ assert.equal(validate({...backup,automations:{scenarios:[scenario,scenario]}}),false);
+ assert.equal(validate({...backup,automations:{scenarioHistory:[{...scenario,at:'2026-11-30T12:00:00Z',count:0,matched:true}]}}),false);
+ assert.match(read('assets/control-ai-studio.css'),/\.as-consent\[hidden\][^{]*\{display:none!important\}/);
 });
