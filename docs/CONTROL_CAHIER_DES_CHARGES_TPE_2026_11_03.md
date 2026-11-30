@@ -1,5 +1,9 @@
 # CONTROL — Cahier des charges TPE : priorités entrepreneur
-_Mise à jour : 30 novembre 2026 · version de travail 1.22 · ciblage indépendants et équipes de 2 à 10 personnes_
+_Mise à jour : 30 novembre 2026 · version de travail 1.23 · ciblage indépendants et équipes de 2 à 10 personnes_
+
+## CONTROL 31 — Import local de calendriers externes (30 novembre 2026)
+
+Le calendrier personnel accepte les fichiers .ics (1 Mo, 500 événements maximum). Aperçu sans écriture, sélection explicite, rattachement à un projet, détection des doublons et contrôle des chevauchements. Seuls les événements uniques avec dates UTC explicites et durées compatibles sont importés ; récurrences, journées entières et fuseaux nommés sont signalés et ignorés. Aucun participant, note ou lien n’est repris. Aucun OAuth, appel API externe ou synchronisation automatique. PWA v123, tests ciblés et régression ajoutés ; recette Chromium et publication à confirmer.
 
 ## CONTROL 30 — Transferts portables cohérents (30 novembre 2026)
 

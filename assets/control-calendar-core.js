@@ -85,5 +85,60 @@
    lines.push('END:VEVENT','END:VCALENDAR');
    return lines.map(fold).join('\r\n')+'\r\n';
  }
- window.CONTROL_CALENDAR_CORE=Object.freeze({DURATIONS,localDateTime,localValue,defaultValue,validDuration,eventRange,meetingRange,conflicts,icalEvent});
+
+ function icalUtc(value){
+   const m=/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})00Z$/.exec(value||'');
+   if(!m||+m[1]<2000||+m[1]>2100)return null;
+   const iso=m[1]+'-'+m[2]+'-'+m[3]+'T'+m[4]+':'+m[5]+':00.000Z';
+   const d=new Date(iso);
+   return Number.isFinite(+d)&&d.toISOString()===iso?d:null;
+ }
+ function importIcal(text){
+   if(typeof text!=='string'||text.length>1000000)throw Error('Fichier calendrier trop volumineux.');
+   const lines=text.replace(/^\uFEFF/,'').replace(/\r\n|\r/g,'\n').replace(/\n[ \t]/g,'').split('\n').filter(x=>x.trim());
+   if(lines[0]?.toUpperCase()!=='BEGIN:VCALENDAR'||lines.at(-1)?.toUpperCase()!=='END:VCALENDAR')throw Error('Fichier iCalendar invalide.');
+   const rows=[],skipped=[],seen=new Set(),stack=[];let event=null,number=0;
+   const decode=s=>s.replace(/\\([nN,;\\])/g,(_,v)=>v.toLowerCase()==='n'?' ':v).trim();
+   function finish(){
+    const p=event;event=null;number++;
+    if(number>500)throw Error('500 événements maximum par fichier.');
+    const skip=reason=>skipped.push({number,reason});
+    if(p.invalid||p.RRULE||p.RDATE||p.EXDATE||p['RECURRENCE-ID']||p.STATUS?.value?.toUpperCase()==='CANCELLED')return skip('Récurrence, annulation ou champs multiples non pris en charge.');
+    if(!p.UID||p.UID.params||!p.UID.value||p.UID.value.length>512)return skip('Identifiant d’événement absent ou invalide.');
+    const uid=p.UID.value;
+    if(seen.has(uid))return skip('Identifiant répété dans le fichier.');
+    if(p.DTSTART?.params||p.DTEND?.params)return skip('Fuseau nommé ou journée entière non pris en charge.');
+    const start=icalUtc(p.DTSTART?.value),end=icalUtc(p.DTEND?.value);
+    if(!start||!end)return skip('Date UTC explicite et heure de fin requises.');
+    const duration=(+end-+start)/60000,date=localValue(start);
+    if(!validDuration(duration)||+localDateTime(date)!==+start)return skip('Durée ou conversion horaire non compatible.');
+    const title=decode(p.SUMMARY?.value||'');
+    if(!title||title.length>160||/[\u0000-\u001f\u007f]/.test(title))return skip('Intitulé absent ou trop long.');
+    seen.add(uid);rows.push({title,date,durationMinutes:duration,sourceUid:uid});
+   }
+   for(const line of lines){
+    const colon=line.indexOf(':');if(colon<1)throw Error('Ligne iCalendar invalide.');
+    const header=line.slice(0,colon),split=header.indexOf(';'),name=(split<0?header:header.slice(0,split)).toUpperCase(),params=split<0?'':header.slice(split+1),value=line.slice(colon+1);
+    if(name==='BEGIN'){
+     const type=value.toUpperCase();
+     if(!stack.length&&type!=='VCALENDAR')throw Error('Calendrier invalide.');
+     if(type==='VEVENT'){if(stack.length!==1||stack[0]!=='VCALENDAR'||event)throw Error('Événement imbriqué invalide.');event=Object.create(null)}
+     stack.push(type);if(stack.length>12)throw Error('Calendrier trop imbriqué.');continue;
+    }
+    if(name==='END'){
+     const type=value.toUpperCase();if(stack.pop()!==type)throw Error('Composant iCalendar incomplet.');
+     if(type==='VEVENT')finish();continue;
+    }
+    if(event&&stack.at(-1)==='VEVENT'&&['UID','DTSTART','DTEND','SUMMARY','RRULE','RDATE','EXDATE','RECURRENCE-ID','STATUS'].includes(name)){
+     if(Object.hasOwn(event,name))event.invalid=true;
+     event[name]={value,params};
+    }
+   }
+   if(stack.length||event)throw Error('Calendrier incomplet.');
+   return {rows,skipped};
+ }
+ function importDuplicate(row,events=[]){
+   return events.some(e=>e?.sourceUid===row.sourceUid||(e?.title===row.title&&eventRange(e)?.start===+localDateTime(row.date)&&validDuration(e.durationMinutes)===row.durationMinutes));
+ }
+ window.CONTROL_CALENDAR_CORE=Object.freeze({DURATIONS,localDateTime,localValue,defaultValue,validDuration,eventRange,meetingRange,conflicts,icalEvent,importIcal,importDuplicate});
 })();

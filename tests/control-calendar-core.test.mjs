@@ -89,3 +89,16 @@ test('personal agenda exposes edit, duration, confirmation, conflict and ICS act
  assert.match(app,/Aucun calendrier externe n’est synchronisé/);
  assert.equal(JSON.parse(readFileSync(new URL('../config/cloud.json',import.meta.url),'utf8')).enabled,false);
 });
+
+test('CONTROL 31: iCalendar local import accepts only compatible UTC single events',()=>{
+ const wrap=(...rows)=>['BEGIN:VCALENDAR','VERSION:2.0',...rows,'END:VCALENDAR'].join('\r\n');
+ const item=(uid,extra='',start='20261201T090000Z',end='20261201T093000Z')=>['BEGIN:VEVENT','UID:'+uid,'DTSTART:'+start,'DTEND:'+end,'SUMMARY:Test\\, agenda',extra,'END:VEVENT'].filter(Boolean).join('\r\n');
+ const result=core.importIcal(wrap(item('one'),item('repeat','RRULE:FREQ=DAILY'),item('one'),item('bad','','20260230T090000Z'),item('odd','','20261201T090000Z','20261201T091700Z')));
+ assert.equal(result.rows.length,1);
+ assert.equal(result.skipped.length,4);
+ assert.equal(result.rows[0].title,'Test, agenda');
+ assert.equal(result.rows[0].durationMinutes,30);
+ assert.equal(core.importDuplicate(result.rows[0],result.rows),true);
+ assert.equal(core.importIcal(wrap(item('tz').replace('DTSTART:','DTSTART;TZID=Europe/Paris:'))).rows.length,0);
+ assert.throws(()=>core.importIcal('BEGIN:VCALENDAR\nBEGIN:VEVENT\nEND:VCALENDAR'));
+});

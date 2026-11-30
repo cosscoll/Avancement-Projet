@@ -558,6 +558,7 @@ function calendar(){
  const content='<div class="two">'+box('Agenda des projets',agenda+(events.length>120?tiny('120 événements affichés. Les autres restent enregistrés.'):'')+tiny('Les exports .ics sont des fichiers à importer manuellement : aucun événement n’est envoyé automatiquement.'))+
   box('Ajouter un événement',newForm)+'</div>'+editForm+
   box('Visios et rendez-vous','<p class="muted">Réunions et appels ajoutés localement. Les créneaux de cette section entrent dans la détection de chevauchements.</p>'+upcoming.map(m=>'<div class="inbox-item"><div><strong>'+h(m.title)+'</strong><small>'+h(dt(m.startsAt))+' · '+h(m.provider)+'</small></div>'+(safe(m.url)?href(m.url,'Rejoindre'):'')+'</div>').join('')+'<a class="button primary" href="#/control/meetings">Ouvrir les visios →</a>')+
+  box('Importer un calendrier (.ics)','<p class="muted">Import manuel depuis un fichier exporté de Google Agenda ou un autre calendrier. Seuls les événements uniques avec heures UTC, durée compatible et intitulé sont repris ; les notes, participants et liens ne sont pas importés. Aucun compte n’est connecté.</p><form id="calendar-import-form"><label>Fichier iCalendar (1 Mo maximum)<input class="field" type="file" name="calendarFile" accept=".ics,text/calendar" required></label>'+selectProject('')+'<button type="submit">Examiner les événements</button></form><p id="calendar-import-status" role="status" aria-live="polite"></p><section id="calendar-import-preview" hidden></section>')+
   box('Calendriers externes','<p class="muted">Google Agenda et les calendriers des IA restent gérés dans leurs services respectifs. Les disponibilités externes sont inconnues de CONTROL.</p><div class="actions">'+href('https://calendar.google.com/calendar/u/0/r/','Google Agenda')+href('https://chatgpt.com/scheduled','Tâches ChatGPT')+href('https://claude.ai/','Claude')+'</div>')+
   box('Automatisations connues','<div id="c-auto-preview"><p class="muted">Les informations affichées sont des relevés datés, pas un service de planification actif.</p><a class="button" href="#/automations">Ouvrir les automatisations →</a></div>');
  $('#main').innerHTML=view('Calendrier','Événements, disponibilités et exports locaux',content);
@@ -578,6 +579,44 @@ function calendar(){
   if(!commitLocal(()=>{if(editId){const row=db.events.find(e=>e.id===editId);Object.assign(row,{title,project,date:dateValue,durationMinutes,details})}else db.events.push({id:id(),project,title,date:dateValue,durationMinutes,details})}))return;
   calendar();toast(editId?'Événement local mis à jour.':'Événement local enregistré.');
  }
+
+ const importForm=$('#calendar-import-form'),importPreview=$('#calendar-import-preview'),importStatus=$('#calendar-import-status');
+ let imported=null,importSeq=0;
+ function clearCalendarImport(){importSeq++;imported=null;importPreview.hidden=true;importPreview.replaceChildren()}
+ importForm.addEventListener('change',()=>{clearCalendarImport();importStatus.textContent='Fichier ou projet modifié : relance la vérification.'});
+ registerForm('#calendar-import-form',async f=>{
+  clearCalendarImport();const seq=importSeq,file=f.get('calendarFile'),project=String(f.get('project')||'');
+  if(!file||!file.size||file.size>1000000){importStatus.textContent='Choisis un fichier .ics de 1 Mo maximum.';return}
+  if(project&&!ctx.projects.some(p=>p.id===project)){importStatus.textContent='Projet introuvable.';return}
+  try{
+   const parsed=core.importIcal(await file.text());
+   if(seq!==importSeq||!importForm.isConnected)return;
+   const rows=parsed.rows.filter(row=>!core.importDuplicate(row,db.events));
+   imported={rows,project,raw:localLastLoadedRaw};
+   importStatus.textContent=rows.length+' événement(s) importable(s) · '+(parsed.rows.length-rows.length)+' doublon(s) · '+parsed.skipped.length+' événement(s) non pris en charge. Rien n’est enregistré.';
+   importPreview.hidden=false;
+   importPreview.innerHTML=(parsed.skipped.length?'<details><summary>Pourquoi certains événements sont ignorés</summary><ul>'+parsed.skipped.slice(0,10).map(s=>'<li>Événement '+s.number+' : '+h(s.reason)+'</li>').join('')+'</ul></details>':'')+
+    (rows.length?'<p>Sélectionne les événements à ajouter à CONTROL.</p>'+rows.map((row,i)=>'<label class="calendar-override"><input type="checkbox" data-calendar-import-index="'+i+'"> '+h(row.title)+' · '+h(dt(core.localDateTime(row.date)))+' · '+row.durationMinutes+' min</label>').join('')+'<label class="calendar-override"><input id="calendar-import-overlap" type="checkbox"> J’accepte les éventuels chevauchements dans mon agenda local.</label><div class="actions"><button type="button" id="calendar-import-apply" class="primary">Ajouter la sélection</button></div>':'<p>Aucun événement compatible nouveau.</p>')+'<button type="button" id="calendar-import-cancel">Annuler</button>';
+   $('#calendar-import-cancel').onclick=()=>{clearCalendarImport();importStatus.textContent='Import annulé. Aucune donnée modifiée.'};
+   $('#calendar-import-apply')?.addEventListener('click',()=>{
+    if(!imported||imported.raw!==localStorage.getItem(KEY)){clearCalendarImport();importStatus.textContent='Données locales modifiées : recharge CONTROL et recommence.';return}
+    const indices=[...importPreview.querySelectorAll('[data-calendar-import-index]:checked')].map(el=>Number(el.dataset.calendarImportIndex));
+    const selected=indices.map(i=>imported.rows[i]).filter(Boolean);
+    if(!selected.length){importStatus.textContent='Sélectionne au moins un événement.';return}
+    const staged=[];
+    for(const row of selected){
+     if(core.importDuplicate(row,[...db.events,...staged]))continue;
+     const check=core.conflicts(row,[...db.events,...staged],db.meetings);
+     if(check.error){importStatus.textContent='Événement invalide : recommence la vérification.';return}
+     if(check.matches.length&&!$('#calendar-import-overlap').checked){importStatus.textContent='Chevauchement détecté : modifie la sélection ou accepte les chevauchements.';return}
+     staged.push({...row,project:imported.project,id:id(),details:''});
+    }
+    if(!staged.length){importStatus.textContent='Aucun nouvel événement à enregistrer.';return}
+    if(!commitLocal(()=>db.events.push(...staged)))return;
+    calendar();toast(staged.length+' événement(s) ajouté(s) localement. Aucun calendrier externe modifié.');
+   });
+  }catch(error){if(seq===importSeq&&importForm.isConnected)importStatus.textContent='Fichier iCalendar invalide ou incompatible. Aucune donnée modifiée.'}
+ });
  registerForm('#new-event',(f,form)=>submitEvent(form));
  registerForm('#edit-event',(f,form)=>submitEvent(form,String(f.get('id'))));
  $('#main').querySelectorAll('[data-act^="edit-event:"]').forEach(button=>button.onclick=()=>{
