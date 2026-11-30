@@ -3340,5 +3340,68 @@
       "La première tentative d’enregistrement a dépassé la limite d’appels ; reprise sur main sans perte."
     ],
     "next": "Confirmer la publication et la recette, puis préparer une première connexion officielle en lecture seule sans activation ni dépense."
+  },
+  {
+    "schema_version": 2,
+    "id": "control-ia-20261130-102232-calendar-import",
+    "started_at": "2026-11-30T10:22:32Z",
+    "ended_at": "2026-11-30T10:24:38Z",
+    "summary": "CONTROL 31 : import manuel iCalendar, aperçu et sélection, doublons et chevauchements contrôlés, rattachement à un projet. PWA v123, cahier v1.23. 15 contrôles ciblés réussis ; recette publique non confirmée.",
+    "objectives": [
+      {
+        "before": "Export .ics seulement ; aucune récupération de calendrier externe.",
+        "after": "Import local sélectif des événements UTC compatibles.",
+        "acceptance": "Tests ciblés du parseur, contrôles de sélection et recette navigateur à confirmer."
+      }
+    ],
+    "done": [
+      "Import .ics depuis le calendrier personnel.",
+      "Aperçu, sélection explicite, doublons et confirmation des chevauchements.",
+      "Limites 1 Mo et 500 événements ; événements récurrents, journées entières et fuseaux nommés ignorés.",
+      "Pas d’import des descriptions, participants et liens ; aucun appel API.",
+      "Tests de régression, PWA v123, cahier v1.23, commit main vérifié."
+    ],
+    "blockers": [
+      "CI native et publication publique non vérifiées ; Chromium non exécuté.",
+      "Aucun OAuth ni synchronisation externe en direct ; Cloud inactif."
+    ],
+    "quality": {
+      "ci": "not_verified",
+      "real_browser_verified": false,
+      "checks_run": [
+        "15 contrôles ciblés en V8, parseur réel et compilation des scripts"
+      ],
+      "checks_passed": [
+        "15/15 contrôles ciblés"
+      ],
+      "checks_failed": [],
+      "limitations": [
+        "Scénarios réels navigateur et exports Google Agenda non testés."
+      ]
+    },
+    "deliverables": [
+      {
+        "name": "Import de calendrier local",
+        "kind": "code",
+        "stage": "merged",
+        "repository": "cosscoll/Avancement-Projet",
+        "ref": "4e9d7823ce1a1b4d47c83dc190cc12f290c61b4b",
+        "url": "https://github.com/cosscoll/Avancement-Projet/commit/4e9d7823ce1a1b4d47c83dc190cc12f290c61b4b",
+        "online_url": null,
+        "online_verified_at": null
+      }
+    ],
+    "links": [
+      {
+        "label": "Commit CONTROL 31",
+        "url": "https://github.com/cosscoll/Avancement-Projet/commit/4e9d7823ce1a1b4d47c83dc190cc12f290c61b4b"
+      }
+    ],
+    "incidents": [],
+    "critique": [
+      "Le format accepté est volontairement limité aux événements UTC simples et aux durées CONTROL.",
+      "Le transfert est manuel et ne constitue pas une connexion officielle au compte Google."
+    ],
+    "next": "Élargir les formats de calendrier ou préparer l’intégration documentaire, puis vérifier la recette publique."
   }
 ]
