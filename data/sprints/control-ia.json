@@ -3213,5 +3213,68 @@
       "Les nouveaux scénarios Chromium restent à exécuter."
     ],
     "next": "Vérifier la publication et les tests natifs, préparer les flux d’authentification et le protocole A/B sans activer le Cloud."
+  },
+  {
+    "schema_version": 2,
+    "id": "control-ia-20261130-100620-auth-gate",
+    "started_at": "2026-11-30T10:06:20Z",
+    "ended_at": "2026-11-30T10:08:53Z",
+    "summary": "CONTROL 29 : verrou Cloud renforcé, état indisponible explicite et nouvelle vérification des sessions au retour dans l’application. PWA v121, cahier v1.21 ; 17 contrôles ciblés V8 (URL simulée). CI, navigateur et publication non confirmés.",
+    "objectives": [
+      {
+        "before": "Échec de configuration peu explicite, vérifications héritées possibles, retour d’onglet sans revérification de session, formulaire OTP non gardé.",
+        "after": "Configuration invalide bloquée, message et nouvelle tentative visibles, OTP gardé, revérification de session et nettoyage d’affichage privé.",
+        "acceptance": "Contrôles ciblés, puis recette navigateur et Auth/RLS réelle avant ouverture."
+      }
+    ],
+    "done": [
+      "Refus des configurations incomplètes, des relevés INACTIVE/PAUSED et des conditions héritées.",
+      "État de configuration indisponible avec possibilité de réessayer.",
+      "Garde de la demande OTP avant appel fournisseur.",
+      "Revérification de session au retour dans l’application et nettoyage des affichages privés en cas d’échec.",
+      "Cahier v1.21, cache v121 et tests enrichis ; commit sur main."
+    ],
+    "blockers": [
+      "Aucun contrôle Auth/RLS réel avec deux comptes ; Cloud reste inactif.",
+      "CI et publication finale non vérifiées ; Chromium non exécuté."
+    ],
+    "quality": {
+      "ci": "not_verified",
+      "real_browser_verified": false,
+      "checks_run": [
+        "17 contrôles ciblés V8 de configuration et affichage synthétique, URL simulée, syntaxe et assertions de contrat"
+      ],
+      "checks_passed": [
+        "17/17 contrôles ciblés avec URL simulée"
+      ],
+      "checks_failed": [],
+      "limitations": [
+        "Première tentative du banc sans URL indisponible ; dépendance simulée pour les contrôles ciblés. Les tests natifs et navigateur restent à exécuter."
+      ]
+    },
+    "deliverables": [
+      {
+        "name": "Verrou Cloud et retour de session",
+        "kind": "code",
+        "stage": "merged",
+        "repository": "cosscoll/Avancement-Projet",
+        "ref": "8eaf5b268f2d762f094f676fbe58e87dd3e2940e",
+        "url": "https://github.com/cosscoll/Avancement-Projet/commit/8eaf5b268f2d762f094f676fbe58e87dd3e2940e",
+        "online_url": null,
+        "online_verified_at": null
+      }
+    ],
+    "links": [
+      {
+        "label": "Commit CONTROL 29",
+        "url": "https://github.com/cosscoll/Avancement-Projet/commit/8eaf5b268f2d762f094f676fbe58e87dd3e2940e"
+      }
+    ],
+    "incidents": [],
+    "critique": [
+      "Les contrôles du navigateur ne sont pas une autorisation serveur ; pas de preuve Auth/RLS réelle.",
+      "Le banc V8 utilise une URL simulée et ne valide pas le comportement natif du navigateur."
+    ],
+    "next": "Confirmer la recette et la publication, puis préparer une intégration officielle ou les transferts locaux sans activation Cloud ni dépense."
   }
 ]
