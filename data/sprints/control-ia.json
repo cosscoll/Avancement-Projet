@@ -3786,5 +3786,69 @@
       "Publication non confirmée."
     ],
     "next": "Fiabiliser le rattachement des tâches et leur état réel, puis vérifier la recette publique avant la préparation des rapports périodiques locaux."
+  },
+  {
+    "schema_version": 2,
+    "id": "control-ia-20261130-133216-goal-task-status",
+    "started_at": "2026-11-30T13:32:16Z",
+    "ended_at": "2026-11-30T13:33:52Z",
+    "summary": "CONTROL 38 : liaison durable entre objectifs et nouvelles tâches locales ; états réels du stockage, incohérences, reçus anciens non identifiables, prévention des doublons et rollback. PWA v130, cahier v1.30, 15 contrôles ciblés réussis. Publication non confirmée.",
+    "objectives": [
+      {
+        "before": "Les objectifs ne disposaient que de reçus de création sans identifiant de tâche.",
+        "after": "Liaison persistante et état de la tâche liée, sans rapprochement approximatif des anciennes données.",
+        "acceptance": "Contrôles ciblés de statuts, périmètre, identifiants, intégrité, rollback ; recette navigateur à confirmer."
+      }
+    ],
+    "done": [
+      "Identifiant de tâche persisté dans plan, tâche et reçu.",
+      "Indicateurs ouverts, terminés, annulés, absents et incohérents.",
+      "Prévention des doublons même après rotation des reçus tant que le lien subsiste.",
+      "Bilan objectif actualisé et distinction des critères manuellement confirmés.",
+      "Tests de régression, cache v130, cahier v1.30 ; commit main vérifié."
+    ],
+    "blockers": [
+      "CI native, Chromium et publication publique non confirmés.",
+      "Anciens reçus sans identifiant non rapprochés automatiquement ; état externe non vérifié."
+    ],
+    "quality": {
+      "ci": "not_verified",
+      "real_browser_verified": false,
+      "checks_run": [
+        "15 contrôles ciblés V8 et compilation JS"
+      ],
+      "checks_passed": [
+        "15/15 contrôles ciblés"
+      ],
+      "checks_failed": [],
+      "limitations": [
+        "Pas de parcours navigateur complet ni de vérification de la publication ; rollback vérifié structurellement uniquement."
+      ]
+    },
+    "deliverables": [
+      {
+        "name": "Liaison durable des tâches et objectifs",
+        "kind": "code",
+        "stage": "merged",
+        "repository": "cosscoll/Avancement-Projet",
+        "ref": "97098af1fdd770e88a08e3e3392f6c2de18ed260",
+        "url": "https://github.com/cosscoll/Avancement-Projet/commit/97098af1fdd770e88a08e3e3392f6c2de18ed260",
+        "online_url": null,
+        "online_verified_at": null
+      }
+    ],
+    "links": [
+      {
+        "label": "Commit CONTROL 38",
+        "url": "https://github.com/cosscoll/Avancement-Projet/commit/97098af1fdd770e88a08e3e3392f6c2de18ed260"
+      }
+    ],
+    "incidents": [],
+    "critique": [
+      "Les anciennes tâches sans identifiant ne sont pas rapprochées par titre.",
+      "Le statut est celui du stockage local, pas une preuve de l’exécution réelle.",
+      "La publication reste non confirmée."
+    ],
+    "next": "Rapports journaliers et hebdomadaires à la demande, fondés sur les états locaux datés, puis recette navigateur."
   }
 ]
