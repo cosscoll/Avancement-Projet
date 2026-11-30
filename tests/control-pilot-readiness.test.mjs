@@ -37,8 +37,8 @@ test('Synthetic ChatGPT fixture is parsed by the actual Studio core without pers
 });
 test('Participant guide and synthetic archive are precached with versioned PWA assets',()=>{
  for(const asset of ['testeurs.html','assets/control-test-pilot.css','assets/control-test-pilot.js','data/control-pilot-chatgpt.json'])assert.ok(sw.includes("'./"+asset+"'"),asset);
- assert.match(sw,/control-shell-v118/);
- assert.match(sw,/control-public-data-v118/);
+ assert.match(sw,/control-shell-v119/);
+ assert.match(sw,/control-public-data-v119/);
  assert.match(sw,/endsWith\('\.json'\)/);
 });
 test('Report exports only the intentional feedback fields and progress is reactive',async()=>{
@@ -77,4 +77,25 @@ test('Report exports only the intentional feedback fields and progress is reacti
  assert.equal(linkClicks,1);assert.equal(downloads,1);
  assert.equal(JSON.parse(await output.text()).steps.filter(x=>x.terminee).length,2);
  assert.match(nodes['#pilot-status'].textContent,/Aucune donnée n’a été envoyée/);
+});
+
+test('CONTROL 27 : plan local relu, sans Codex et aperçu exact avant partage',()=>{
+ const source=read('assets/command-center.js');
+ const start=source.indexOf('function missionShareText('),end=source.indexOf('function missions(){',start);
+ assert.ok(start>=0&&end>start);
+ const {delegationDraft,missionShareText}=new Function(source.slice(start,end)+';return {delegationDraft,missionShareText}')();
+ const rows=delegationDraft('Audit','Vérifier le projet','projet-a','src','Aucun coût');
+ assert.equal(rows.length,4);
+ assert.deepEqual(rows.map(r=>r.provider),['ChatGPT','Claude','Gemini','ChatGPT']);
+ assert.ok(rows.every(r=>r.project==='projet-a'&&r.status==='todo'&&!r.result));
+ assert.match(missionShareText(rows[2],'Projet A','Aucun coût'),/Périmètre : src/);
+ assert.ok(rows.every(r=>!('id' in r)));
+ assert.match(source,/JSON\.stringify\(current\)!==approvedDraft/);
+ assert.match(source,/data-mission-share-consent/);
+ assert.match(source,/!details\?\.open/);
+ const multi=read('assets/multi-ai-command.js');
+ assert.match(multi,/shareApproved\(cp\)/);
+ assert.match(multi,/shareApproved\(send\)/);
+ assert.match(multi,/projectId:capturedProject/);
+ new Function(source);new Function(multi);
 });

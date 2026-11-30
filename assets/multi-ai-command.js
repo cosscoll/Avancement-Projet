@@ -56,26 +56,28 @@ function ui(root,adapter={}){
      const link=u(m.url||adapter.providerURL?.(projectId,provider)||home[provider]);
      const origin=m.resultOrigin==='api'?'Réponse reçue via API (contenu à vérifier)':m.result?'Résultat saisi manuellement':'Aucun résultat remonté';
      return '<article class="cmd-item"><div class="cmd-item-head"><strong>'+E(m.title)+'</strong><span class="cmd-status">'+E(statuses[m.status]||'Statut non vérifié')+'</span></div><small class="cmd-meta">'+E(time(m.updatedAt))+' · '+E(origin)+'</small>'+
-      '<div class="cmd-actions"><button type="button" data-copy="'+E(m.id)+'">Copier la mission</button>'+(adapter.canDispatch?.()&&m.status==='todo'?'<button type="button" class="cmd-api" data-dispatch="'+E(m.id)+'">Envoyer via API (validation requise)</button>':'')+(link?'<a href="'+E(link)+'" target="_blank" rel="noopener noreferrer">Ouvrir '+provider+' ↗</a>':'')+'<button type="button" data-edit="'+E(m.id)+'">'+(open?'Fermer':'Suivre / Résultat')+'</button></div>'+
+      '<details class="cmd-share"><summary>Vérifier les données à partager</summary><p class="cmd-small">Vérifie que cette consigne ne contient pas de secrets ni de données privées non autorisées.</p><pre class="auto-text" style="white-space:pre-wrap;overflow-wrap:anywhere">'+E(m.prompt||'')+'</pre><label><input type="checkbox" data-cmd-share-consent> J’ai vérifié le contenu à partager.</label><div class="cmd-actions"><button type="button" data-copy="'+E(m.id)+'">Copier la mission</button>'+(adapter.canDispatch?.()&&m.status==='todo'?'<button type="button" class="cmd-api" data-dispatch="'+E(m.id)+'">Envoyer via API (validation requise)</button>':'')+'</div></details><div class="cmd-actions">'+(link?'<a href="'+E(link)+'" target="_blank" rel="noopener noreferrer">Ouvrir '+provider+' ↗</a>':'')+'<button type="button" data-edit="'+E(m.id)+'">'+(open?'Fermer':'Suivre / Résultat')+'</button></div>'+
       (m.result?'<details class="cmd-actual-result"><summary>Lire le résultat enregistré</summary><pre>'+E(m.result)+'</pre>'+(m.proofUrl&&u(m.proofUrl)?'<p><a href="'+E(u(m.proofUrl))+'" target="_blank" rel="noopener noreferrer">Preuve / livrable ↗</a></p>':'')+'</details>':'')+
       (open?'<form class="cmd-resultform" data-result="'+E(m.id)+'"><label>Statut déclaré<select name="status" class="cmd-input">'+Object.entries(statuses).map(([v,label])=>'<option value="'+v+'" '+(m.status===v?'selected':'')+'>'+E(label)+'</option>').join('')+'</select></label><label>Résultat de cette IA<textarea name="result" class="cmd-input" rows="6" maxlength="14000" placeholder="Copie la réponse obtenue…">'+E(m.result||'')+'</textarea></label><label>URL de preuve (facultatif)<input class="cmd-input" type="url" name="proof" maxlength="2000" placeholder="https://…" value="'+E(m.proofUrl||'')+'"></label><button type="submit" class="cmd-primary">Enregistrer le suivi</button><p class="cmd-small">Une réponse copiée est marquée « saisie manuellement », pas « récupérée automatiquement ».</p></form>':'')+
       '</article>'
     }).join(''):'<p class="cmd-empty">Pas encore de mission '+provider+'.</p>')+'</section>';
   }).join('')+'</div>';
  }
+ const shareApproved=button=>{const details=button.closest('details.cmd-share');return !!(details?.open&&details.querySelector('[data-cmd-share-consent]')?.checked)};
  const copy=async content=>{try{await navigator.clipboard.writeText(content);alert('Mission copiée. Ouvre l’IA pour l’exécuter.')}catch{alert('Copie indisponible dans ce navigateur.',true)}};
- if(projects.length)one('#cmd-project').addEventListener('change',e=>{projectId=e.target.value;selectedRun='';paint()});
+ if(projects.length)one('#cmd-project').addEventListener('change',e=>{if(busy){e.target.value=projectId;return}projectId=e.target.value;selectedRun='';paint()});
  root.addEventListener('change',e=>{const ai=e.target.closest('[data-ai]');if(ai)selected[ai.dataset.ai]=ai.checked},{signal:listeners.signal});
  one('#cmd-prepare')?.addEventListener('click',async()=>{
   if(busy)return;const objective=clean(one('#cmd-task')?.value,6000);if(!projectId||objective.length<12){alert('Choisis un projet et décris un objectif d’au moins 12 caractères.',true);return}
   const providers=supported.filter(x=>selected[x]);if(!providers.length){alert('Choisis au moins une IA.',true);return}
   if(!adapter.createMission){alert('Enregistrement indisponible : cet espace n’a pas de stockage associé.',true);return}
+  const capturedProject=projectId,capturedContext=current();
   busy=true;one('#cmd-prepare').disabled=true;let count=0;
   try{
-   for(const provider of providers){const prompt=missionPrompt(current(),objective,provider);
-    const created=await adapter.createMission({projectId,provider,title:objective.slice(0,120),prompt});if(created!==false)count++;
+   for(const provider of providers){const prompt=missionPrompt(capturedContext,objective,provider);
+    const created=await adapter.createMission({projectId:capturedProject,provider,title:objective.slice(0,120),prompt});if(created!==false)count++;
    }
-   one('#cmd-task').value='';alert(count+' mission(s) préparée(s) dans CONTROL. Pour les envoyer actuellement, copie leurs instructions et ouvre chaque IA.');paint();
+   if(count===providers.length)one('#cmd-task').value='';alert(count+' mission(s) préparée(s) dans CONTROL. '+(count<providers.length?'Les doublons n’ont pas été recréés. ':'')+'Vérifie le contenu avant de le copier.');paint();
   }catch(e){alert('Enregistrement partiel possible : '+(e?.message||'échec')+'. Vérifie les missions avant de recommencer.',true);paint()}
   finally{busy=false;one('#cmd-prepare').disabled=false}
  });
@@ -84,6 +86,7 @@ function ui(root,adapter={}){
   if(send){
    const m=getRuns().find(x=>x.id===send.dataset.dispatch);
    if(!m||!adapter.canDispatch?.()||!adapter.dispatchMission||busy)return;
+   if(!shareApproved(send)){alert('Vérifie et approuve les données à partager.',true);return}
    if(!confirm('Envoyer cette mission à '+m.provider+' via son API ? Cet appel peut entraîner une consommation facturée selon les quotas du fournisseur. Annuler si aucun coût n’est autorisé.'))return;
    busy=true;send.disabled=true;
    try{await adapter.dispatchMission(m);alert('Commande envoyée. Le résultat disponible sera affiché avec la mention « Réponse reçue via API (contenu à vérifier) ».');paint()}
@@ -91,7 +94,7 @@ function ui(root,adapter={}){
    finally{busy=false}return;
   }
   const edit=e.target.closest('[data-edit]');if(edit){selectedRun=selectedRun===edit.dataset.edit?'':edit.dataset.edit;paint();return}
-  const cp=e.target.closest('[data-copy]');if(cp){const m=getRuns().find(x=>x.id===cp.dataset.copy);if(m)copy(m.prompt);return}
+  const cp=e.target.closest('[data-copy]');if(cp){const m=getRuns().find(x=>x.id===cp.dataset.copy);if(m){if(!shareApproved(cp)){alert('Vérifie et approuve les données à partager.',true);return}copy(m.prompt)}return}
  },{signal:listeners.signal});
  root.addEventListener('submit',async e=>{
   const form=e.target.closest('[data-result]');if(!form)return;e.preventDefault();

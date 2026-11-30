@@ -1,5 +1,9 @@
 # CONTROL — Cahier des charges TPE : priorités entrepreneur
-_Mise à jour : 6 novembre 2026 · version de travail 1.18 · ciblage indépendants et équipes de 2 à 10 personnes_
+_Mise à jour : 30 novembre 2026 · version de travail 1.19 · ciblage indépendants et équipes de 2 à 10 personnes_
+
+## CONTROL 27 — Prévisualisation et validation des missions (30 novembre 2026)
+
+Le plan multi-IA est présenté avant toute écriture locale, et enregistré uniquement après approbation explicite. Toute modification du formulaire annule l’aperçu. Le plan propose ChatGPT, Claude et Gemini, sans Codex ni Work. Les écrans Missions IA et Commander Claude/Gemini affichent le texte exact à partager et exigent une validation avant copie ; aucune transmission automatique. Le projet est figé pendant la préparation multi-IA. PWA v119. Tests de contrat ajoutés ; recette Chromium et déploiement public à confirmer. Cloud et automatisations restent désactivés.
 
 
 ## Préparation des tests utilisateurs — CONTROL local (6 novembre 2026)
