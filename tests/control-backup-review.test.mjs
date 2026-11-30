@@ -348,3 +348,21 @@ test('new unified backup compares changed Studio memories by stable id without e
  assert.equal(line.before,1);assert.equal(line.modified,1);
  assert.ok(!JSON.stringify(report).includes('Confidentiel'));
 });
+
+test('CONTROL 30: transfer size limit matches byte count',()=>{
+ assert.equal(review.MAX_BACKUP_BYTES,6000000);
+ for(const n of [0,-1,6000001,1.5,'6',NaN])assert.equal(review.fitsBackupSize(n),false);
+ assert.equal(review.fitsBackupSize(6000000),true);
+});
+test('CONTROL 30: reinitialization must not certify a concurrent replacement',()=>{
+ const data={command:{actions:[],missions:[]},hub:{custom:[]},automations:{drafts:[]}};
+ const values=new Map(review.storeKeys.map(k=>[k,'{}']));
+ const store={getItem:k=>values.has(k)?values.get(k):null,setItem:(k,v)=>values.set(k,v),removeItem:k=>values.delete(k)};
+ const result=review.applyTransaction(store,review.snapshot(store),data,()=>store.setItem(review.storeKeys[1],'{"concurrent":true}'));
+ assert.equal(result.ok,false);
+ assert.equal(result.reason,'concurrent');
+ assert.equal(result.rollbackUncertain,true);
+ assert.equal(store.getItem(review.storeKeys[1]),'{"concurrent":true}');
+ assert.equal(store.getItem(review.storeKeys[0]),'{}');
+ assert.equal(store.getItem(review.storeKeys[2]),'{}');
+});

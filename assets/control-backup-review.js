@@ -7,6 +7,8 @@ const BUCKETS=Object.freeze([
  ['websites','Sites et brouillons'],['messages','Messages locaux'],
  ['expenses','Dépenses déclarées'],['income','Revenus déclarés']
 ]);
+const MAX_BACKUP_BYTES=6000000;
+function fitsBackupSize(bytes){return Number.isSafeInteger(bytes)&&bytes>0&&bytes<=MAX_BACKUP_BYTES}
 const storeKeys=Object.freeze(['control-command-v1','control-hub-v2','control-automations-v1','control-ai-studio-v1']);
 const safeObject=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
 function amount(v){return Array.isArray(v)?v.length:0}
@@ -121,6 +123,7 @@ function applyTransaction(storage,original,data,afterApply){
   if(!unchanged(storage,original.map((raw,i)=>written.has(storeKeys[i])?written.get(storeKeys[i]):raw)))
    throw Error('CONCURRENT');
   if(typeof afterApply==='function')afterApply();
+  if(!unchanged(storage,original.map((raw,i)=>written.has(storeKeys[i])?written.get(storeKeys[i]):raw)))throw Error('CONCURRENT');
   return {ok:true,reason:'applied',rollbackUncertain:false};
  }catch(error){
   let rollbackUncertain=false;
@@ -149,5 +152,5 @@ function safeImportError(error){
  }
  return 'Impossible de lire cette sauvegarde. Vérifie qu’il s’agit d’un fichier CONTROL complet et compatible.';
 }
-window.CONTROL_BACKUP_REVIEW=Object.freeze({compare,snapshot,unchanged,applyTransaction,safeImportError,storeKeys,BUCKETS});
+window.CONTROL_BACKUP_REVIEW=Object.freeze({compare,snapshot,unchanged,applyTransaction,safeImportError,storeKeys,BUCKETS,MAX_BACKUP_BYTES,fitsBackupSize});
 })();

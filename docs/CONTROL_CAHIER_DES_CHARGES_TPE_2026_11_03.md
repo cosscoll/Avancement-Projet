@@ -1,5 +1,9 @@
 # CONTROL — Cahier des charges TPE : priorités entrepreneur
-_Mise à jour : 30 novembre 2026 · version de travail 1.21 · ciblage indépendants et équipes de 2 à 10 personnes_
+_Mise à jour : 30 novembre 2026 · version de travail 1.22 · ciblage indépendants et équipes de 2 à 10 personnes_
+
+## CONTROL 30 — Transferts portables cohérents (30 novembre 2026)
+
+Les exports et imports utilisent la même limite de 6 000 000 octets, y compris l’enveloppe chiffrée. Les exports JSON sont compacts ; un fichier trop volumineux est refusé avant téléchargement sans modifier les données. L’état d’export indique la taille et le chiffrement ; l’aperçu distingue les fichiers chiffrés et non chiffrés. Le contrôle de structure couvre aussi les plans de travail. Une restauration revérifie les quatre espaces après réinitialisation, sans écraser une modification concurrente détectée. PWA v122, contrôles ciblés et tests de régression ajoutés ; suite native, navigateur et publication à confirmer. Le transfert reste manuel, sans fusion ni synchronisation Cloud.
 
 ## CONTROL 29 — Verrou d’authentification et retour de session (30 novembre 2026)
 
