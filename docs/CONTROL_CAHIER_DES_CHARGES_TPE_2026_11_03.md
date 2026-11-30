@@ -1,5 +1,9 @@
 # CONTROL — Cahier des charges TPE : priorités entrepreneur
-_Mise à jour : 30 novembre 2026 · version de travail 1.27 · ciblage indépendants et équipes de 2 à 10 personnes_
+_Mise à jour : 30 novembre 2026 · version de travail 1.28 · ciblage indépendants et équipes de 2 à 10 personnes_
+
+## CONTROL 36 — Continuité des missions et objectifs liés (30 novembre 2026)
+
+Les missions d’un plan peuvent reprendre les résultats et preuves déclarées des étapes précédentes validées, uniquement après sélection explicite. Le texte exact est présenté, et toute modification de sélection exige une nouvelle approbation ; le stockage modifié ailleurs bloque la copie. Les objectifs enregistrés ouvrent une préparation multi-IA préremplie avec étapes et critères, et les missions sont associées à l’objectif si le contenu initial est conservé. Aucun résultat transmis par défaut, aucune exécution externe. PWA v128, 14 contrôles ciblés ; CI, navigateur et publication non confirmés.
 
 ## CONTROL 35 — Orchestration locale ordonnée et preuves (30 novembre 2026)
 

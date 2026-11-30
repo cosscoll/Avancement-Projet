@@ -37,8 +37,8 @@ test('Synthetic ChatGPT fixture is parsed by the actual Studio core without pers
 });
 test('Participant guide and synthetic archive are precached with versioned PWA assets',()=>{
  for(const asset of ['testeurs.html','assets/control-test-pilot.css','assets/control-test-pilot.js','data/control-pilot-chatgpt.json'])assert.ok(sw.includes("'./"+asset+"'"),asset);
- assert.match(sw,/control-shell-v127/);
- assert.match(sw,/control-public-data-v127/);
+ assert.match(sw,/control-shell-v128/);
+ assert.match(sw,/control-public-data-v128/);
  assert.match(sw,/endsWith\('\.json'\)/);
 });
 test('Report exports only the intentional feedback fields and progress is reactive',async()=>{
@@ -204,4 +204,18 @@ test('CONTROL 35 : plan ordonné avec preuves et validation humaine',()=>{
  rows[1].status='doing';
  assert.ok(missionUpdateError(rows[0],rows,'todo','','',false));
  assert.equal(missionPlanState(rows.slice(0,3),'plan').valid,false);
+});
+
+test('CONTROL 36 : transmission des seuls résultats sélectionnés et objectifs liés',()=>{
+ const source=read('assets/command-center.js'),start=source.indexOf('function missionShareText('),end=source.indexOf('function missions(){',start);
+ const {missionHandoffCandidates,missionHandoffText,objectiveMissionInput}=new Function(source.slice(start,end)+';return {missionHandoffCandidates,missionHandoffText,objectiveMissionInput}')();
+ const rows=[1,2,3,4].map(i=>({id:'m'+i,project:'p',planId:'plan',planStep:i,status:i<3?'done':'todo',result:i<3?'result-'+i:'',evidence:i<3?'proof-'+i:'',evidenceApproved:i<3,provider:'ChatGPT',title:'Mission '+i,instruction:'Task'}));
+ assert.equal(missionHandoffCandidates(rows[2],rows).length,2);
+ assert.doesNotMatch(missionHandoffText(rows[2],'P','R',rows),/result-1/);
+ const selected=missionHandoffText(rows[2],'P','R',rows,['m1']);
+ assert.match(selected,/result-1/);assert.match(selected,/proof-1/);assert.doesNotMatch(selected,/result-2/);
+ assert.throws(()=>missionHandoffText(rows[2],'P','R',rows,['m3']));
+ assert.equal(missionHandoffCandidates(rows[3],rows).length,0);
+ assert.match(objectiveMissionInput({goal:'Objectif',project:'p',steps:[{title:'A',criterion:'test A'},{title:'B',criterion:'test B'}]}).instruction,/test B/);
+ assert.match(source,/exact!==output\.textContent/);
 });
