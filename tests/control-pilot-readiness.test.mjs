@@ -37,8 +37,8 @@ test('Synthetic ChatGPT fixture is parsed by the actual Studio core without pers
 });
 test('Participant guide and synthetic archive are precached with versioned PWA assets',()=>{
  for(const asset of ['testeurs.html','assets/control-test-pilot.css','assets/control-test-pilot.js','data/control-pilot-chatgpt.json'])assert.ok(sw.includes("'./"+asset+"'"),asset);
- assert.match(sw,/control-shell-v129/);
- assert.match(sw,/control-public-data-v129/);
+ assert.match(sw,/control-shell-v130/);
+ assert.match(sw,/control-public-data-v130/);
  assert.match(sw,/endsWith\('\.json'\)/);
 });
 test('Report exports only the intentional feedback fields and progress is reactive',async()=>{
@@ -221,7 +221,7 @@ test('CONTROL 36 : transmission des seuls résultats sélectionnés et objectifs
 });
 
 test('CONTROL 37 : bilan objectif indépendant des reçus et missions',()=>{
- const source=read('assets/command-center.js'),a=source.indexOf('function missionPlanState('),b=source.indexOf('function missions(){',a),d=source.indexOf('function goalProgress('),e=source.indexOf('function goals(){',d);
+ const source=read('assets/command-center.js'),a=source.indexOf('function missionPlanState('),b=source.indexOf('function missions(){',a),d=source.indexOf('function goalTaskState('),e=source.indexOf('function goals(){',d);
  const {goalProgress,goalCriterionReview,goalReportText}=new Function(source.slice(a,b)+source.slice(d,e)+';return {goalProgress,goalCriterionReview,goalReportText}')();
  const plan={id:'goal12345',project:'p',goal:'Tester',steps:[{title:'A',criterion:'A ok'},{title:'B',criterion:'B ok'}]};
  const rows=[1,2,3,4].map(i=>({id:'m'+i,project:'p',planId:'plan',goalPlanId:plan.id,planStep:i,status:'done',result:'r'+i,evidence:'e'+i,evidenceApproved:true,provider:'ChatGPT',title:'M'+i}));
@@ -233,4 +233,19 @@ test('CONTROL 37 : bilan objectif indépendant des reçus et missions',()=>{
  progress=goalProgress(plan,rows,[receipt]);assert.equal(progress.verified,1);assert.equal(progress.criteriaComplete,false);
  assert.equal(goalProgress(plan,rows.slice(0,3),[]).invalidGroups,1);
  assert.match(goalReportText(plan,progress,'P'),/pas l’exécution des tâches/);
+});
+
+test('CONTROL 38 : état des tâches liées par identifiant durable',()=>{
+ const source=read('assets/command-center.js'),a=source.indexOf('function missionPlanState('),b=source.indexOf('function missions(){',a),d=source.indexOf('function goalTaskState('),e=source.indexOf('function goals(){',d);
+ const {goalProgress}=new Function(source.slice(a,b)+source.slice(d,e)+';return {goalProgress}')();
+ const plan={id:'goal12345',project:'p',goal:'Tester',steps:[{title:'A',criterion:'A ok'}],taskLinks:[{index:0,taskId:'t1',approvalId:'local-goal12345-step-0'}]};
+ const task={id:'t1',project:'p',status:'todo',goalApprovalId:'local-goal12345-step-0'};
+ assert.equal(goalProgress(plan,[],[],[task]).tasksOpen,1);
+ assert.equal(goalProgress(plan,[],[],[{...task,status:'done'}]).tasksDone,1);
+ assert.equal(goalProgress(plan,[],[],[{...task,status:'cancelled'}]).tasksCancelled,1);
+ assert.equal(goalProgress(plan,[],[],[]).criteria[0].state,'missing');
+ assert.equal(goalProgress(plan,[],[],[{...task,project:'q'}]).criteria[0].state,'conflict');
+ assert.equal(goalProgress(plan,[],[],[task,task]).criteria[0].state,'conflict');
+ assert.equal(goalProgress(plan,[],[],[{...task,status:'done'}]).verified,0);
+ assert.equal(goalProgress({...plan,taskLinks:[]},[],[],[{...task,goalApprovalId:undefined,title:'A'}]).criteria[0].state,'none');
 });

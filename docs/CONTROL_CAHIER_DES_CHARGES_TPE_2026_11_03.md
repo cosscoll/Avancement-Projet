@@ -1,5 +1,9 @@
 # CONTROL — Cahier des charges TPE : priorités entrepreneur
-_Mise à jour : 30 novembre 2026 · version de travail 1.29 · ciblage indépendants et équipes de 2 à 10 personnes_
+_Mise à jour : 30 novembre 2026 · version de travail 1.30 · ciblage indépendants et équipes de 2 à 10 personnes_
+
+## CONTROL 38 — État réel des tâches locales liées (30 novembre 2026)
+
+Les nouvelles tâches créées depuis un objectif conservent une liaison durable par identifiant dans le plan, la tâche et le reçu. Le suivi distingue tâche ouverte, terminée, annulée, absente ou liaison incohérente. Les anciens reçus sans identifiant sont signalés sans rapprochement approximatif. La liaison empêche une nouvelle création même après rotation des reçus tant que le lien durable existe, et est annulée en cas d’échec de sauvegarde. Les critères restent indépendants. PWA v130, 15 contrôles ciblés ; CI, navigateur et publication non confirmés.
 
 ## CONTROL 37 — Bilan consolidé par objectif (30 novembre 2026)
 
