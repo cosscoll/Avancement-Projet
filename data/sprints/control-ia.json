@@ -3531,5 +3531,69 @@
       "Le déploiement public reste non confirmé."
     ],
     "next": "Améliorer la sélection du contexte selon la question et la traçabilité des sources effectivement utilisées, puis recette navigateur."
+  },
+  {
+    "schema_version": 2,
+    "id": "control-ia-20261130-105909-context-relevance",
+    "started_at": "2026-11-30T10:59:09Z",
+    "ended_at": "2026-11-30T11:01:58Z",
+    "summary": "CONTROL 34 : classement lexical des sources autorisées selon la question, extraits pertinents, aperçu dynamique et trace temporaire du contexte transmis au modèle local. PWA v126, cahier v1.26, 14 contrôles ciblés réussis. Publication non confirmée.",
+    "objectives": [
+      {
+        "before": "Les premières sources sélectionnées occupaient le budget contextuel indépendamment de la question.",
+        "after": "Classement lexical, passages utiles et références incluses dans le prompt, limite et périmètre maintenus.",
+        "acceptance": "Contrôles ciblés de pertinence, séparation des projets et correspondance entre aperçu et prompt ; recette navigateur et qualité IA à confirmer."
+      }
+    ],
+    "done": [
+      "Classement lexical tenant compte des titres, contenus et provenances.",
+      "Extraits autour des termes pertinents, y compris archives plus anciennes.",
+      "Aperçu contextuel actualisé avec le brouillon et copie du même contexte.",
+      "Trace temporaire des références incluses dans le dernier prompt ayant donné une réponse, sans revendication de citation.",
+      "Tests de régression, cache v126, cahier v1.26 et commit main vérifié."
+    ],
+    "blockers": [
+      "CI native, Chromium et publication publique non confirmés.",
+      "Aucune génération réelle évaluée ; classement lexical non sémantique, Cloud inactif."
+    ],
+    "quality": {
+      "ci": "not_verified",
+      "real_browser_verified": false,
+      "checks_run": [
+        "14 contrôles ciblés V8 du moteur de sélection et compilation JS"
+      ],
+      "checks_passed": [
+        "14/14 contrôles ciblés"
+      ],
+      "checks_failed": [],
+      "limitations": [
+        "La qualité des réponses et le comportement en navigateur restent non vérifiés."
+      ]
+    },
+    "deliverables": [
+      {
+        "name": "Sélection contextuelle et traçabilité du prompt",
+        "kind": "code",
+        "stage": "merged",
+        "repository": "cosscoll/Avancement-Projet",
+        "ref": "ea687400b05129bca659099791edac96f17db0be",
+        "url": "https://github.com/cosscoll/Avancement-Projet/commit/ea687400b05129bca659099791edac96f17db0be",
+        "online_url": null,
+        "online_verified_at": null
+      }
+    ],
+    "links": [
+      {
+        "label": "Commit CONTROL 34",
+        "url": "https://github.com/cosscoll/Avancement-Projet/commit/ea687400b05129bca659099791edac96f17db0be"
+      }
+    ],
+    "incidents": [],
+    "critique": [
+      "Le classement lexical ne garantit pas une compréhension sémantique ni des réponses plus fiables.",
+      "La trace est temporaire et décrit les sources transmises, pas les sources réellement exploitées.",
+      "Le déploiement reste non confirmé."
+    ],
+    "next": "Préparer un orchestrateur local de missions fondé sur les projets, preuves et permissions, et confirmer la recette publique."
   }
 ]
