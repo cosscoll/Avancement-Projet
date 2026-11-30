@@ -3980,5 +3980,69 @@
       "Le test de sauvegarde initial était correct ; le cas inverse a été ajouté."
     ],
     "next": "Renforcer la gestion locale des notifications (état, consentement et désactivation) sans activation ni service distant, puis recette navigateur dès accès disponible."
+  },
+  {
+    "schema_version": 2,
+    "id": "control-ia-20261130-151746-local-alerts",
+    "started_at": "2026-11-30T15:17:46Z",
+    "ended_at": "2026-11-30T15:19:46Z",
+    "summary": "CONTROL 41 : centre d’alertes local et consentement de notification propre à l’appareil, désactivation, catégories prioritaires, rappel agrégé sans données nominatives. PWA v133, 15 contrôles ciblés réussis. Publication non confirmée.",
+    "objectives": [
+      {
+        "before": "Rappels liés aux préférences sauvegardées, pas de désactivation explicite ni de centre d’alertes dédié.",
+        "after": "Centre consultable sans autorisation, préférence appareil séparée, activation volontaire et désactivation.",
+        "acceptance": "Contrôles ciblés des catégories, consentement, permission et déduplication ; navigateur à confirmer."
+      }
+    ],
+    "done": [
+      "Centre d’alertes avec filtres et liens vers tâches et missions.",
+      "Préférence notification hors sauvegardes, anciennes préférences ignorées.",
+      "État des permissions et désactivation explicite.",
+      "Rappels agrégés limités au retard, déduplication journalière, contrôle d’autorisation.",
+      "Tests de régression, cache et marqueur v133, cahier v1.33 ; commit main vérifié."
+    ],
+    "blockers": [
+      "CI native, Chromium et publication publique non confirmés.",
+      "Rappels système dépendants du navigateur ; aucun push lorsque l’application est fermée."
+    ],
+    "quality": {
+      "ci": "not_verified",
+      "real_browser_verified": false,
+      "checks_run": [
+        "15 contrôles ciblés V8 et compilation JS"
+      ],
+      "checks_passed": [
+        "15/15 contrôles ciblés"
+      ],
+      "checks_failed": [],
+      "limitations": [
+        "Pas de notification réelle déclenchée ; accès simultané à plusieurs onglets peut dépasser la déduplication quotidienne."
+      ]
+    },
+    "deliverables": [
+      {
+        "name": "Centre d’alertes et préférences locales",
+        "kind": "code",
+        "stage": "merged",
+        "repository": "cosscoll/Avancement-Projet",
+        "ref": "3159540dd22dd16fb66995bcb1e02292f87c3c94",
+        "url": "https://github.com/cosscoll/Avancement-Projet/commit/3159540dd22dd16fb66995bcb1e02292f87c3c94",
+        "online_url": null,
+        "online_verified_at": null
+      }
+    ],
+    "links": [
+      {
+        "label": "Commit CONTROL 41",
+        "url": "https://github.com/cosscoll/Avancement-Projet/commit/3159540dd22dd16fb66995bcb1e02292f87c3c94"
+      }
+    ],
+    "incidents": [],
+    "critique": [
+      "Les anciennes préférences nécessitent une nouvelle autorisation volontaire par appareil.",
+      "Aucune automatisation ni notification activée pendant cette session.",
+      "La publication reste non confirmée."
+    ],
+    "next": "Préparer les scénarios d’automatisation locale avec simulation et limites explicites, sans activation ; poursuivre la recette navigateur et la vérification publique."
   }
 ]
