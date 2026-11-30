@@ -1,5 +1,9 @@
 # CONTROL — Cahier des charges TPE : priorités entrepreneur
-_Mise à jour : 30 novembre 2026 · version de travail 1.20 · ciblage indépendants et équipes de 2 à 10 personnes_
+_Mise à jour : 30 novembre 2026 · version de travail 1.21 · ciblage indépendants et équipes de 2 à 10 personnes_
+
+## CONTROL 29 — Verrou d’authentification et retour de session (30 novembre 2026)
+
+La page Cloud affiche explicitement une configuration absente ou incomplète, le blocage des connexions et un lien de nouvelle vérification. Le verrou refuse les conditions héritées ou non booléennes, un relevé INACTIVE/PAUSED, les projets tiers et les clés secrètes. Une demande OTP ne peut partir sans client et configuration autorisés. Au retour dans l’application, la session est revérifiée auprès du fournisseur plutôt que de simplement recharger les données ; les échecs et identifiants invalides effacent le contenu et les projets affichés. Ces modifications ne remplacent pas la recette Auth/RLS A/B réelle. PWA v121, tests ciblés en V8 avec URL simulée et scénario navigateur enrichis ; CI et publication non confirmées. Cloud et automatisations demeurent désactivés.
 
 ## CONTROL 28 — Préparation des comptes et permissions (30 novembre 2026)
 

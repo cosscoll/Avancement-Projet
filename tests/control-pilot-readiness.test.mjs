@@ -37,8 +37,8 @@ test('Synthetic ChatGPT fixture is parsed by the actual Studio core without pers
 });
 test('Participant guide and synthetic archive are precached with versioned PWA assets',()=>{
  for(const asset of ['testeurs.html','assets/control-test-pilot.css','assets/control-test-pilot.js','data/control-pilot-chatgpt.json'])assert.ok(sw.includes("'./"+asset+"'"),asset);
- assert.match(sw,/control-shell-v120/);
- assert.match(sw,/control-public-data-v120/);
+ assert.match(sw,/control-shell-v121/);
+ assert.match(sw,/control-public-data-v121/);
  assert.match(sw,/endsWith\('\.json'\)/);
 });
 test('Report exports only the intentional feedback fields and progress is reactive',async()=>{
@@ -115,4 +115,25 @@ test('CONTROL 28 : état des huit conditions Cloud strict, sans activation',()=>
  assert.equal(readiness({...config,launchChecks:{...config.launchChecks,launchApproved:true}}).enabled,false);
  assert.match(source,/credentials:'omit'/);
  assert.match(source,/!target\.isConnected/);
+});
+
+test('CONTROL 29 : Cloud fail closed et état indisponible explicite',()=>{
+ const source=read('assets/cloud-app.js');
+ const begin=source.indexOf('function safeClientConfig('),end=source.indexOf('async function boot()',begin);
+ const root={innerHTML:''};
+ const {safeClientConfig,showCloudReadiness}=new Function('byId','H',source.slice(begin,end)+';return {safeClientConfig,showCloudReadiness}')(()=>root,String);
+ const launchChecks=Object.fromEntries(Object.keys(JSON.parse(read('config/cloud.json')).launchChecks).map(k=>[k,true]));
+ const valid={enabled:true,independentProjectConfirmed:true,controlProjectRef:'rvrmjjtdedidjnrkdery',supabaseUrl:'https://rvrmjjtdedidjnrkdery.supabase.co',supabasePublishableKey:'sb_publishable_synthetic_test_only',launchChecks};
+ assert.equal(safeClientConfig(valid),true);
+ assert.equal(safeClientConfig({...valid,lastObservedBackendStatus:{value:'INACTIVE'}}),false);
+ assert.equal(safeClientConfig({...valid,lastObservedBackendStatus:{value:'PAUSED'}}),false);
+ assert.equal(safeClientConfig({...valid,launchChecks:Object.create(launchChecks)}),false);
+ assert.equal(safeClientConfig({...valid,launchChecks:{...launchChecks,launchApproved:'true'}}),false);
+ assert.equal(safeClientConfig({...valid,supabasePublishableKey:'sb_secret_synthetic'}),false);
+ showCloudReadiness(undefined);assert.match(root.innerHTML,/État des comptes non vérifiable/);
+ showCloudReadiness({...valid,launchChecks:{}});assert.match(root.innerHTML,/non vérifiable/);
+ showCloudReadiness(JSON.parse(read('config/cloud.json')));assert.match(root.innerHTML,/0 \/ 8 contrôles/);assert.match(root.innerHTML,/Connexions bloquées/);
+ assert.match(source,/if\(!document.hidden&&authUser\)verifiedSession\(\)/);
+ assert.match(source,/!client\|\|!cloudConfig\|\|!safeClientConfig\(cloudConfig\)/);
+ assert.match(source,/!r\.data\.user\.id\.trim\(\)/);
 });

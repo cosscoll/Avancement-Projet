@@ -1668,6 +1668,8 @@ try{
  await ready(()=>js("document.querySelector('#cloud-readiness')?.textContent.includes('0 / 8 contrôles')"),9000)();
  assert.match(await js("document.querySelector('#cloud-readiness').textContent"),/INACTIVE/);
  assert.match(await js("document.querySelector('#cloud-readiness').textContent"),/révocation/);
+ assert.match(await js("document.querySelector('#cloud-readiness').textContent"),/Connexions bloquées/);
+ assert.equal(await js("!!document.querySelector('#cloud-readiness a[href=\"./app.html\"]')"),true);
  log('Cloud setup shows installed independent backend but blocks private sign-in until genuine JWT A-B tests');
 
  const cloudTheme=await js("({background:getComputedStyle(document.body).backgroundColor,font:getComputedStyle(document.body).fontFamily,loaded:!!document.querySelector('link[href$=\"control-brand-global.css\"]')})");
@@ -1729,7 +1731,7 @@ try{
  assert.ok(pilotMobile.link,'Tester guide must link to real assistant screen');
  log('CONTROL pilot guide: six real missions, optional feedback, responsive 320px');
  // The guide itself registers the PWA, even when it is a participant's first page.
- await ready(()=>js("(async()=>{if(!navigator.serviceWorker?.controller)return false;const keys=await caches.keys();if(!keys.includes('control-shell-v120'))return false;const cache=await caches.open('control-shell-v120');return !!(await cache.match(new URL('./testeurs.html',location.href)))&&!!(await cache.match(new URL('./assets/control-test-pilot.js',location.href)))})()"),30000)();
+ await ready(()=>js("(async()=>{if(!navigator.serviceWorker?.controller)return false;const keys=await caches.keys();if(!keys.includes('control-shell-v121'))return false;const cache=await caches.open('control-shell-v121');return !!(await cache.match(new URL('./testeurs.html',location.href)))&&!!(await cache.match(new URL('./assets/control-test-pilot.js',location.href)))})()"),30000)();
  await command('Network.enable');
  await command('Network.emulateNetworkConditions',{offline:true,latency:0,downloadThroughput:0,uploadThroughput:0});
  await command('Page.reload',{ignoreCache:false});

@@ -38,11 +38,12 @@ const providerOpt=(current='ChatGPT')=>choose('IA / fournisseur','provider',[...
 // This browser check supplements (but never replaces) actual Supabase RLS/Auth and user approval.
 function safeClientConfig(v){
  try{
-  if(!v||v.enabled!==true||v.independentProjectConfirmed!==true)return false;
+  if(!v||typeof v!=='object'||Array.isArray(v)||v.enabled!==true||v.independentProjectConfirmed!==true)return false;
+  if(['INACTIVE','PAUSED'].includes(v.lastObservedBackendStatus?.value))return false;
   // Public configuration is not evidence of a completed security review.
   // Explicit, independent release gates are required before any SDK import.
   const required=['activeProjectVerified','authAccountsABVerified','jwtRlsABVerified','sessionRevocationVerified','accountDeletionVerified','redirectPkceVerified','crossDeviceVerified','launchApproved'];
-  if(!v.launchChecks||typeof v.launchChecks!=='object'||required.some(k=>v.launchChecks[k]!==true))return false;
+  if(!v.launchChecks||typeof v.launchChecks!=='object'||Array.isArray(v.launchChecks)||required.some(k=>!Object.hasOwn(v.launchChecks,k)||v.launchChecks[k]!==true))return false;
   const url=new URL(v.supabaseUrl);
   if(url.protocol!=='https:'||url.username||url.password||url.port||url.search||url.hash||url.pathname!=='/')return false;
   if(!/^[a-z0-9-]+\.supabase\.co$/.test(url.hostname))return false;
@@ -61,6 +62,9 @@ function showCloudReadiness(cfg){
  const root=byId('cloud-readiness');
  if(!root)return;
  const required=[["activeProjectVerified","Projet CONTROL réactivé et son état contrôlé"],["authAccountsABVerified","Deux utilisateurs réels de recette authentifiés"],["jwtRlsABVerified","Accès JWT/PostgREST et isolation A/B vérifiés"],["sessionRevocationVerified","Déconnexion, renouvellement et révocation vérifiés"],["accountDeletionVerified","Suppression complète des comptes testée"],["redirectPkceVerified","Redirections autorisées et retour PKCE vérifiés"],["crossDeviceVerified","Recette navigateur, mobile et deuxième appareil réalisée"],["launchApproved","Autorisation explicite d'ouverture des connexions CONTROL"]];
+ if(!cfg||typeof cfg!=='object'||Array.isArray(cfg)||typeof cfg.enabled!=='boolean'||!cfg.launchChecks||typeof cfg.launchChecks!=='object'||Array.isArray(cfg.launchChecks)||required.some(([id])=>!Object.hasOwn(cfg.launchChecks,id)||typeof cfg.launchChecks[id]!=='boolean')){
+  root.innerHTML='<h2>État des comptes non vérifiable</h2><p role="status">La configuration est indisponible ou incomplète. Aucune condition de lancement ne peut être confirmée. Les connexions restent bloquées.</p><p><a class="button" href="./app.html">Réessayer la vérification</a></p>';return;
+ }
  const observed=cfg?.lastObservedBackendStatus;
  const observedValue=observed?.value==='INACTIVE'?'INACTIVE':observed?.value==='ACTIVE_HEALTHY'?'ACTIVE_HEALTHY':'non vérifié';
  const observedDate=typeof observed?.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(observed.date)?observed.date:'date inconnue';
@@ -69,16 +73,16 @@ function showCloudReadiness(cfg){
  root.innerHTML='<h2>Ouverture des comptes : '+passed+' / '+stages.length+' contrôles</h2>'+
  '<p>Statut observé du projet dédié : <strong>'+H(observedValue)+'</strong> · vérifié le '+H(observedDate)+'. Ceci n’est pas une mesure en direct.</p>'+
  '<ul class="cloud-release-gates">'+stages.map(x=>'<li><span aria-hidden="true">'+(x.verified?'✓':'○')+'</span><strong>'+H(x.label)+'</strong><small>'+(x.verified?'Attestation déclarée — preuve indépendante requise':'À vérifier avant ouverture')+'</small></li>').join('')+'</ul>'+
- '<p class="muted">Les contrôles déclarés dans un fichier public ne constituent jamais une preuve JWT/RLS ; une recette avec deux comptes réels est impérative. Aucune connexion ni dépense n’est lancée par cet écran.</p>';
+ '<p class="muted">Les contrôles déclarés dans un fichier public ne constituent jamais une preuve JWT/RLS ; une recette avec deux comptes réels est impérative. Aucune connexion ni dépense n’est lancée par cet écran.</p>'+(safeClientConfig(cfg)?'':'<p><strong>Connexions bloquées.</strong> Les conditions techniques de lancement ne sont pas toutes réunies.</p><p><a class="button" href="./app.html">Réessayer la vérification</a></p>');
 }
 async function boot(){live('Vérification de la configuration privée…');let cfg;
- try{const r=await fetch(CONFIG_URL,{cache:'no-store'});if(!r.ok)throw Error('not ready');cfg=await r.json();showCloudReadiness(cfg);if(!safeClientConfig(cfg))throw Error('not configured');cloudConfig=cfg;byId('google-login').hidden=(cfg.allowGoogleLogin!==true);if(cfg.allowRegistration!==true){document.querySelector('.auth-box h2').textContent='Se connecter à la bêta';document.querySelector('.auth-box .muted').textContent='Accès sur invitation uniquement. Les inscriptions publiques ne sont pas encore ouvertes.'}}catch{visible('setup');return}
+ try{const r=await fetch(CONFIG_URL,{cache:'no-store'});if(!r.ok)throw Error('not ready');cfg=await r.json();showCloudReadiness(cfg);if(!safeClientConfig(cfg))throw Error('not configured');cloudConfig=cfg;byId('google-login').hidden=(cfg.allowGoogleLogin!==true);if(cfg.allowRegistration!==true){document.querySelector('.auth-box h2').textContent='Se connecter à la bêta';document.querySelector('.auth-box .muted').textContent='Accès sur invitation uniquement. Les inscriptions publiques ne sont pas encore ouvertes.'}}catch{showCloudReadiness(cfg);visible('setup');return}
  try{live('Initialisation de la connexion sécurisée…');const {createClient}=await import(CDN);client=createClient(cfg.supabaseUrl,cfg.supabasePublishableKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'pkce'}});
  client.auth.onAuthStateChange((event,s)=>{if(event==='SIGNED_OUT'){window.CONTROL_HELP?.reset();verificationSeq++;epoch++;authUser=null;waiting=false;waitingOwner=null;cache={projects:[],items:[],preferences:null};byId('page').innerHTML='';visible('auth');setTimeout(()=>verifiedSession(),0);return}if(event==='SIGNED_IN'||event==='TOKEN_REFRESHED'||event==='USER_UPDATED'){setTimeout(()=>verifiedSession(),0)}});
  await verifiedSession();
- document.addEventListener('visibilitychange',()=>{if(!document.hidden&&authUser)reload(true)});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&authUser)verifiedSession()});
  }catch{visible('setup');const p=byId('setup').querySelector('.muted');p.textContent='La configuration est prête, mais la bibliothèque sécurisée ou le fournisseur d’authentification n’est pas joignable. Aucun compte n’a été créé.'}}
-async function verifiedSession(){const token=++verificationSeq;try{const r=await client.auth.getUser();if(token!==verificationSeq)return;if(r.error||!r.data?.user){epoch++;authUser=null;waiting=false;waitingOwner=null;cache={projects:[],items:[],preferences:null};byId('page').innerHTML='';visible('auth');return}const changed=authUser?.id!==r.data.user.id;if(changed)epoch++;authUser=r.data.user;if(changed){window.CONTROL_HELP?.reset();waiting=false;waitingOwner=null;cache={projects:[],items:[],preferences:null};byId('page').innerHTML=panel('Connexion sécurisée','<p class="muted">Chargement des données du compte…</p>');live('Chargement de votre espace privé…')}visible('workspace');await reload()}catch{if(token===verificationSeq){epoch++;authUser=null;waiting=false;waitingOwner=null;cache={projects:[],items:[],preferences:null};byId('page').innerHTML='';visible('auth')}}}
+async function verifiedSession(){const token=++verificationSeq;try{const r=await client.auth.getUser();if(token!==verificationSeq)return;if(r.error||typeof r.data?.user?.id!=='string'||!r.data.user.id.trim()){epoch++;authUser=null;waiting=false;waitingOwner=null;cache={projects:[],items:[],preferences:null};byId('page').innerHTML='';const aside=byId('cloud-side-projects');if(aside)aside.textContent='';window.CONTROL_HELP?.reset();visible('auth');return}const changed=authUser?.id!==r.data.user.id;if(changed)epoch++;authUser=r.data.user;if(changed){window.CONTROL_HELP?.reset();waiting=false;waitingOwner=null;cache={projects:[],items:[],preferences:null};byId('page').innerHTML=panel('Connexion sécurisée','<p class="muted">Chargement des données du compte…</p>');live('Chargement de votre espace privé…')}visible('workspace');await reload()}catch{if(token===verificationSeq){epoch++;authUser=null;waiting=false;waitingOwner=null;cache={projects:[],items:[],preferences:null};byId('page').innerHTML='';const aside=byId('cloud-side-projects');if(aside)aside.textContent='';window.CONTROL_HELP?.reset();visible('auth')}}}
 // Read all rows needed by the workspace, not only the first server page.
 // Supabase can apply its own row cap; count checks prevent silent truncation.
 async function loadCompleteCloudRows(table,owner,token,maxRows){
@@ -977,7 +981,7 @@ function wireEvents(){
  });
  document.addEventListener('submit',async e=>{
   if(e.target?.id==='email-form'){
-   e.preventDefault();const b=e.target.querySelector('button'),email=String(new FormData(e.target).get('email')||'').trim().toLowerCase();if(!email)return;
+   e.preventDefault();if(!client||!cloudConfig||!safeClientConfig(cloudConfig)){byId('auth-message').textContent='Connexion indisponible : CONTROL Cloud n’est pas ouvert.';return;}const b=e.target.querySelector('button'),email=String(new FormData(e.target).get('email')||'').trim().toLowerCase();if(!email)return;
    b.disabled=true;try{const res=await client.auth.signInWithOtp({email,options:{emailRedirectTo:currentURL(),shouldCreateUser:cloudConfig?.allowRegistration===true}});if(res.error)throw res.error;byId('auth-message').innerHTML='<p class="notice-ok">Vérifiez votre boîte mail. Un lien de connexion a été demandé. Si l’adresse est autorisée, vous le recevrez prochainement.</p>'}
    catch(err){byId('auth-message').textContent='Demande refusée : '+(err?.message||'réessayez plus tard.')}
    finally{b.disabled=false}
