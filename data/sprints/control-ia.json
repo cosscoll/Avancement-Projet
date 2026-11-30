@@ -3276,5 +3276,69 @@
       "Le banc V8 utilise une URL simulée et ne valide pas le comportement natif du navigateur."
     ],
     "next": "Confirmer la recette et la publication, puis préparer une intégration officielle ou les transferts locaux sans activation Cloud ni dépense."
+  },
+  {
+    "schema_version": 2,
+    "id": "control-ia-20261130-101527-backup-transfer",
+    "started_at": "2026-11-30T10:15:27Z",
+    "ended_at": "2026-11-30T10:17:35Z",
+    "summary": "CONTROL 30 : transfert local fiabilisé, limite commune de 6 Mo pour export/import, refus de téléchargement incompatible, statut taille/chiffrement et contrôle de restauration après réinitialisation. PWA v122, cahier v1.22, 15 contrôles ciblés réussis. Publication non confirmée.",
+    "objectives": [
+      {
+        "before": "L’export pouvait créer un fichier au-delà de la limite d’import ; une écriture concurrente après réinitialisation pouvait être annoncée comme réussie.",
+        "after": "Limite commune en octets, refus explicite, comparaison finale et protection de la modification concurrente.",
+        "acceptance": "Contrôles de limite et restauration concurrents, suite native et navigateur à confirmer."
+      }
+    ],
+    "done": [
+      "Limite de transfert commune en octets et JSON compact.",
+      "Statut de téléchargement avec taille et chiffrement ; aperçu différencié.",
+      "Validation de structure des plans de travail.",
+      "Contrôle de cohérence après réinitialisation de la restauration, sans écraser une écriture concurrente.",
+      "Tests de régression, cache v122, cahier v1.22, commit main vérifié."
+    ],
+    "blockers": [
+      "CI native, recette Chromium et publication publique non vérifiées.",
+      "Transfert manuel, pas de fusion ni de synchronisation Cloud ; Cloud reste inactif."
+    ],
+    "quality": {
+      "ci": "not_verified",
+      "real_browser_verified": false,
+      "checks_run": [
+        "15 vérifications ciblées en V8, simulation de stockage concurrent et compilation des scripts"
+      ],
+      "checks_passed": [
+        "15/15 contrôles ciblés"
+      ],
+      "checks_failed": [],
+      "limitations": [
+        "Pas de recette sur navigateur réel ni de test cryptographique de bout en bout pendant cette session."
+      ]
+    },
+    "deliverables": [
+      {
+        "name": "Transfert local et restauration renforcés",
+        "kind": "code",
+        "stage": "merged",
+        "repository": "cosscoll/Avancement-Projet",
+        "ref": "375fc056c3f14b5e4d9877ba64a036e81cb1f863",
+        "url": "https://github.com/cosscoll/Avancement-Projet/commit/375fc056c3f14b5e4d9877ba64a036e81cb1f863",
+        "online_url": null,
+        "online_verified_at": null
+      }
+    ],
+    "links": [
+      {
+        "label": "Commit CONTROL 30",
+        "url": "https://github.com/cosscoll/Avancement-Projet/commit/375fc056c3f14b5e4d9877ba64a036e81cb1f863"
+      }
+    ],
+    "incidents": [],
+    "critique": [
+      "La limite de 6 Mo reste une contrainte ; aucun découpage automatique des fichiers.",
+      "La sauvegarde ne remplace pas une synchronisation multi-appareils.",
+      "La première tentative d’enregistrement a dépassé la limite d’appels ; reprise sur main sans perte."
+    ],
+    "next": "Confirmer la publication et la recette, puis préparer une première connexion officielle en lecture seule sans activation ni dépense."
   }
 ]
