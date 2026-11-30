@@ -3914,5 +3914,71 @@
       "Aucune automatisation créée ou activée."
     ],
     "next": "Fiabiliser le parcours de publication et la recette navigateur, puis renforcer les notifications locales et la préparation d'automatisations sans activation."
+  },
+  {
+    "schema_version": 2,
+    "id": "control-ia-20261130-142900-release-diagnostic",
+    "started_at": "2026-11-30T14:29:00Z",
+    "ended_at": "2026-11-30T14:31:34Z",
+    "summary": "CONTROL 40 : diagnostic public de version dans les paramètres, correction des sept jours calendaires, comparaison de sauvegarde dans les deux sens, 11 contrôles ciblés et 10 cas de régression réexécutés en V8. PWA v132. Publication non confirmée.",
+    "objectives": [
+      {
+        "before": "Pas de comparaison entre version chargée et marqueur distant ; échéances sur huit dates inclusives.",
+        "after": "Diagnostic à la demande sans cache ni données privées ; fenêtre de sept dates corrigée.",
+        "acceptance": "11 contrôles ciblés et 10 cas de régression réussis en V8 ; suite native et navigateur à confirmer."
+      }
+    ],
+    "done": [
+      "Marqueur public config/release.json et comparaison de version dans les paramètres.",
+      "Correction de la fenêtre d’échéances à venir.",
+      "Comparateur de sauvegarde testé dans les deux sens ; test initial confirmé correct.",
+      "Réexécution de dix cas de régression issus du fichier de tests avec assertions équivalentes dans V8.",
+      "Cache v132, cahier v1.32 et commit main vérifié."
+    ],
+    "blockers": [
+      "DNS GitHub et GitHub Pages inaccessible depuis le conteneur ; consultation web également indisponible.",
+      "Aucun statut CI exploitable ; Chromium et déploiement public non confirmés."
+    ],
+    "quality": {
+      "ci": "not_verified",
+      "real_browser_verified": false,
+      "checks_run": [
+        "11 contrôles ciblés",
+        "10 cas de régression CONTROL 27,28,33–40 exécutés en V8 avec assertions équivalentes"
+      ],
+      "checks_passed": [
+        "11/11 contrôles ciblés",
+        "10/10 cas de régression"
+      ],
+      "checks_failed": [],
+      "limitations": [
+        "Pas de suite Node complète, pas de test navigateur ; les vérifications ne prouvent pas la publication publique."
+      ]
+    },
+    "deliverables": [
+      {
+        "name": "Diagnostic de version et stabilisation",
+        "kind": "code",
+        "stage": "merged",
+        "repository": "cosscoll/Avancement-Projet",
+        "ref": "0e6c6142e742ff13d6393d977ba5ed1758954cf1",
+        "url": "https://github.com/cosscoll/Avancement-Projet/commit/0e6c6142e742ff13d6393d977ba5ed1758954cf1",
+        "online_url": null,
+        "online_verified_at": null
+      }
+    ],
+    "links": [
+      {
+        "label": "Commit CONTROL 40",
+        "url": "https://github.com/cosscoll/Avancement-Projet/commit/0e6c6142e742ff13d6393d977ba5ed1758954cf1"
+      }
+    ],
+    "incidents": [],
+    "critique": [
+      "Le marqueur distant est un indicateur, pas une preuve de conformité de tous les fichiers.",
+      "Aucune automatisation ni notification activée.",
+      "Le test de sauvegarde initial était correct ; le cas inverse a été ajouté."
+    ],
+    "next": "Renforcer la gestion locale des notifications (état, consentement et désactivation) sans activation ni service distant, puis recette navigateur dès accès disponible."
   }
 ]
