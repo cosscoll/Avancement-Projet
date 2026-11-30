@@ -3403,5 +3403,69 @@
       "Le transfert est manuel et ne constitue pas une connexion officielle au compte Google."
     ],
     "next": "Élargir les formats de calendrier ou préparer l’intégration documentaire, puis vérifier la recette publique."
+  },
+  {
+    "schema_version": 2,
+    "id": "control-ia-20261130-103101-document-library",
+    "started_at": "2026-11-30T10:31:01Z",
+    "ended_at": "2026-11-30T10:32:56Z",
+    "summary": "CONTROL 32 : bibliothèque documentaire filtrable par source et projet, modification et retrait des références locales, briefing IA sélectif avec consentement, ressources incluses dans le comparatif de sauvegarde. PWA v124, cahier v1.24, 13 contrôles ciblés réussis. Publication non confirmée.",
+    "objectives": [
+      {
+        "before": "Bibliothèque de liens sans édition, retrait, type de source ni sélection pour IA ; ressources absentes du comparatif de sauvegarde.",
+        "after": "Gestion locale des références et briefing explicite sur un projet, classification Drive/GitHub/Web et sauvegarde comparative.",
+        "acceptance": "Contrôles ciblés de classification, consentement et portée ; suite native et recette navigateur à confirmer."
+      }
+    ],
+    "done": [
+      "Filtres source, projet et recherche.",
+      "Modification, retrait local, validation et détection des doublons.",
+      "Briefing de dix références maximum sur un projet, aperçu exact et consentement avant copie.",
+      "Ressources documentaires dans la comparaison de sauvegarde et la validation de structure.",
+      "Tests de régression, PWA v124, cahier v1.24, commit main vérifié."
+    ],
+    "blockers": [
+      "GitHub Pages inaccessible via l’outil de consultation ; CI native et Chromium non confirmés.",
+      "Aucun OAuth Drive ni lecture du contenu privé, aucune synchronisation automatique."
+    ],
+    "quality": {
+      "ci": "not_verified",
+      "real_browser_verified": false,
+      "checks_run": [
+        "13 contrôles ciblés V8 et compilation des scripts"
+      ],
+      "checks_passed": [
+        "13/13 contrôles ciblés"
+      ],
+      "checks_failed": [],
+      "limitations": [
+        "Les tests natifs de validation URL ajoutés ne sont pas exécutés ici ; recette navigateur non effectuée."
+      ]
+    },
+    "deliverables": [
+      {
+        "name": "Bibliothèque documentaire et briefing IA",
+        "kind": "code",
+        "stage": "merged",
+        "repository": "cosscoll/Avancement-Projet",
+        "ref": "5cefc9c9d93da58ef0507bdb380123c61f2c4f1f",
+        "url": "https://github.com/cosscoll/Avancement-Projet/commit/5cefc9c9d93da58ef0507bdb380123c61f2c4f1f",
+        "online_url": null,
+        "online_verified_at": null
+      }
+    ],
+    "links": [
+      {
+        "label": "Commit CONTROL 32",
+        "url": "https://github.com/cosscoll/Avancement-Projet/commit/5cefc9c9d93da58ef0507bdb380123c61f2c4f1f"
+      }
+    ],
+    "incidents": [],
+    "critique": [
+      "Un lien enregistré n’est pas un accès au document ; le briefing est manuel.",
+      "Le filtrage de paramètres sensibles connus ne dispense pas de vérifier les liens avant partage.",
+      "Le déploiement et les tests navigateur restent non confirmés."
+    ],
+    "next": "Préparer le rattachement volontaire de contenus documentaires aux agents, et vérifier la publication avant de déclarer le parcours opérationnel."
   }
 ]
