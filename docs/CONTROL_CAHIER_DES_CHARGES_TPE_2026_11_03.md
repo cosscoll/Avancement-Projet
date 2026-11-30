@@ -1,5 +1,9 @@
 # CONTROL — Cahier des charges TPE : priorités entrepreneur
-_Mise à jour : 30 novembre 2026 · version de travail 1.28 · ciblage indépendants et équipes de 2 à 10 personnes_
+_Mise à jour : 30 novembre 2026 · version de travail 1.29 · ciblage indépendants et équipes de 2 à 10 personnes_
+
+## CONTROL 37 — Bilan consolidé par objectif (30 novembre 2026)
+
+La vue Objectifs et avancement distingue les critères confirmés manuellement, les reçus de création de tâches et les missions validées. Les parcours associés présentent les résultats, preuves déclarées et étapes en attente ; les plans incomplets sont signalés. Chaque critère exige une preuve et une confirmation explicite, révocable. Le bilan local est prévisualisé et copié après approbation. Aucun état de réussite réelle n’est certifié automatiquement. PWA v129, 15 contrôles ciblés ; CI native, navigateur et publication non confirmés.
 
 ## CONTROL 36 — Continuité des missions et objectifs liés (30 novembre 2026)
 

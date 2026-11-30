@@ -37,8 +37,8 @@ test('Synthetic ChatGPT fixture is parsed by the actual Studio core without pers
 });
 test('Participant guide and synthetic archive are precached with versioned PWA assets',()=>{
  for(const asset of ['testeurs.html','assets/control-test-pilot.css','assets/control-test-pilot.js','data/control-pilot-chatgpt.json'])assert.ok(sw.includes("'./"+asset+"'"),asset);
- assert.match(sw,/control-shell-v128/);
- assert.match(sw,/control-public-data-v128/);
+ assert.match(sw,/control-shell-v129/);
+ assert.match(sw,/control-public-data-v129/);
  assert.match(sw,/endsWith\('\.json'\)/);
 });
 test('Report exports only the intentional feedback fields and progress is reactive',async()=>{
@@ -218,4 +218,19 @@ test('CONTROL 36 : transmission des seuls résultats sélectionnés et objectifs
  assert.equal(missionHandoffCandidates(rows[3],rows).length,0);
  assert.match(objectiveMissionInput({goal:'Objectif',project:'p',steps:[{title:'A',criterion:'test A'},{title:'B',criterion:'test B'}]}).instruction,/test B/);
  assert.match(source,/exact!==output\.textContent/);
+});
+
+test('CONTROL 37 : bilan objectif indépendant des reçus et missions',()=>{
+ const source=read('assets/command-center.js'),a=source.indexOf('function missionPlanState('),b=source.indexOf('function missions(){',a),d=source.indexOf('function goalProgress('),e=source.indexOf('function goals(){',d);
+ const {goalProgress,goalCriterionReview,goalReportText}=new Function(source.slice(a,b)+source.slice(d,e)+';return {goalProgress,goalCriterionReview,goalReportText}')();
+ const plan={id:'goal12345',project:'p',goal:'Tester',steps:[{title:'A',criterion:'A ok'},{title:'B',criterion:'B ok'}]};
+ const rows=[1,2,3,4].map(i=>({id:'m'+i,project:'p',planId:'plan',goalPlanId:plan.id,planStep:i,status:'done',result:'r'+i,evidence:'e'+i,evidenceApproved:true,provider:'ChatGPT',title:'M'+i}));
+ const receipt={id:'receipt',approval_id:'local-goal12345-step-0',project:'p',type:'create_action',scope:'local',outcome:'saved'};
+ let progress=goalProgress(plan,rows,[receipt]);
+ assert.equal(progress.missionVerified,4);assert.equal(progress.taskReceipts,1);assert.equal(progress.verified,0);
+ assert.throws(()=>goalCriterionReview(plan,0,'preuve',false));
+ plan.criteriaReviews=[goalCriterionReview(plan,0,'preuve',true)];
+ progress=goalProgress(plan,rows,[receipt]);assert.equal(progress.verified,1);assert.equal(progress.criteriaComplete,false);
+ assert.equal(goalProgress(plan,rows.slice(0,3),[]).invalidGroups,1);
+ assert.match(goalReportText(plan,progress,'P'),/pas l’exécution des tâches/);
 });

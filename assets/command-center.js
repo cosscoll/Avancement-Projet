@@ -1391,6 +1391,40 @@ function goalStepDraft(planId,stepIndex,title){
  if(!/^local-[a-z0-9_-]{12,96}$/i.test(approvalId))throw Error('Référence de confirmation invalide.');
  return {type:'create_action',projectId:plan.project,title:value,approvalId};
 }
+function goalProgress(plan,missions,audit){
+ const steps=Array.isArray(plan?.steps)?plan.steps:[];
+ const linked=missions.filter(m=>m&&m.goalPlanId===plan.id&&m.project===plan.project);
+ const ids=[...new Set(linked.map(m=>m.planId))];
+ const groups=ids.map(pid=>{
+  const p=missionPlanState(missions,pid);
+  if(!p.valid||p.rows.some(m=>m.goalPlanId!==plan.id||m.project!==plan.project))return {valid:false,rows:[],verified:0,complete:false,next:null};
+  return p;
+ });
+ const criteria=steps.map((step,index)=>{
+  const token='local-'+String(plan.id).replace(/[^a-z0-9_-]/gi,'')+'-step-'+index;
+  const receipt=audit.find(a=>a&&a.approval_id===token&&a.project===plan.project&&a.type==='create_action'&&a.scope==='local'&&a.outcome==='saved');
+  const review=Array.isArray(plan.criteriaReviews)?plan.criteriaReviews.find(r=>r?.index===index&&r.criterion===step.criterion&&r.approved===true&&typeof r.evidence==='string'&&r.evidence.trim()):null;
+  return {index,step,receipt:receipt||null,review:review||null};
+ });
+ const verified=criteria.filter(r=>r.review).length;
+ return {groups,criteria,verified,taskReceipts:criteria.filter(r=>r.receipt).length,missionTotal:groups.filter(g=>g.valid).length*4,missionVerified:groups.reduce((n,g)=>n+g.verified,0),invalidGroups:groups.filter(g=>!g.valid).length,criteriaComplete:criteria.length>0&&verified===criteria.length};
+}
+function goalCriterionReview(plan,index,evidence,approved){
+ if(!Number.isInteger(index)||index<0||index>=plan.steps.length||!String(plan.steps[index]?.criterion||'').trim())throw Error('Critère introuvable.');
+ const value=String(evidence||'').trim();
+ if(approved!==true||!value||value.length>2000)throw Error('Renseigne une preuve et confirme sa vérification (2 000 caractères maximum).');
+ return {index,criterion:plan.steps[index].criterion,evidence:value,approved:true,at:new Date().toISOString()};
+}
+function goalReportText(plan,progress,projectName){
+ const lines=['BILAN LOCAL — '+projectName,plan.goal,'Critères confirmés manuellement : '+progress.verified+' / '+progress.criteria.length,'Tâches avec reçu de création : '+progress.taskReceipts+' / '+progress.criteria.length,'Missions validées manuellement : '+progress.missionVerified+' / '+progress.missionTotal,'Plans incomplets : '+progress.invalidGroups,'','CRITÈRES'];
+ for(const r of progress.criteria)lines.push((r.index+1)+'. '+r.step.title+' — '+r.step.criterion+' | '+(r.review?'Confirmé manuellement ; preuve déclarée : '+r.review.evidence:'À vérifier')+' | '+(r.receipt?'Reçu de création de tâche : '+r.receipt.id:'Aucun reçu de création disponible'));
+ lines.push('','MISSIONS ASSOCIÉES');
+ for(const g of progress.groups){if(!g.valid){lines.push('Plan incomplet : progression indéterminée.');continue}
+  for(const m of g.rows)lines.push('Étape '+m.planStep+' · '+m.provider+' · '+m.title+' — '+(m.planStep<=g.verified?'Validée manuellement':m===g.next?'Étape actuelle':'En attente de validation précédente')+(m.planStep<=g.verified?' | Résultat : '+m.result+' | Preuve déclarée : '+m.evidence:''));
+ }
+ lines.push('','Bilan déclaratif : aucune preuve externe certifiée automatiquement. Les reçus attestent la création locale, pas l’exécution des tâches. La confirmation des critères ne garantit pas la réussite réelle de l’objectif.');
+ return lines.join('\n');
+}
 function goals(){
  const records=db.goalPlans.filter(x=>ctx.projects.some(p=>p.id===x.project)).slice().reverse();
  $('#main').innerHTML=view('Planifier un objectif','Proposer un plan, puis approuver chaque éventuelle création de tâche',
@@ -1400,15 +1434,14 @@ function goals(){
  textarea('Résultat souhaité','goal','','required minlength="8" maxlength="500" rows="3"')+
  '<button class="primary">Préparer le plan</button></form>')+
  '<div id="goal-preview" aria-live="polite"></div>'+
- box('Propositions enregistrées',records.length?records.map(plan=>
- '<article class="chatrow"><div><strong>'+h(plan.goal)+'</strong><small>'+h(pname(plan.project))+' · '+plan.steps.length+' étapes · plan non exécuté · '+date(plan.at)+'</small>'+
- '<div class="actions"><a class="button" href="#/control/missions?goal='+encodeURIComponent(plan.id)+'">Préparer les missions IA de cet objectif</a></div>'+(db.missions.some(m=>m.goalPlanId===plan.id)?'<p class="muted">Un parcours multi-IA est déjà associé à cet objectif.</p>':'')+'<ol>'+plan.steps.map((step,index)=>{
+ box('Objectifs et avancement',records.length?records.map(plan=>{const progress=goalProgress(plan,db.missions,db.operatorAudit||[]);return '<article class="chatrow"><div><strong>'+h(plan.goal)+'</strong><small>'+h(pname(plan.project))+' · '+date(plan.at)+'</small><p><strong>'+progress.verified+' / '+progress.criteria.length+' critères confirmés</strong> · '+progress.taskReceipts+' tâche(s) avec reçu · '+progress.missionVerified+' / '+progress.missionTotal+' missions validées</p><p class="muted">'+(progress.criteriaComplete?'Tous les critères sont confirmés manuellement. Réussite réelle non certifiée.':'Critères restant à vérifier : '+(progress.criteria.length-progress.verified))+(progress.invalidGroups?' · '+progress.invalidGroups+' plan(s) incomplet(s)':'')+'</p>'+
+ '<div class="actions"><a class="button" href="#/control/missions?goal='+encodeURIComponent(plan.id)+'">Préparer les missions IA de cet objectif</a></div>'+(progress.groups.length?'<details><summary>Missions associées et blocages</summary>'+progress.groups.map(g=>g.valid?'<p>'+g.verified+' / 4 missions validées · '+(g.complete?'Parcours validé manuellement':'Prochaine étape : '+h(g.next?.title||''))+'</p><ol>'+g.rows.map(m=>'<li>'+h(m.provider+' — '+m.title)+' · '+(m.planStep<=g.verified?'Validée manuellement':m===g.next?'Étape actuelle':'En attente de validation précédente')+(m.planStep<=g.verified?'<details><summary>Résultat et preuve déclarée</summary><p>'+h(m.result)+'</p><p>'+h(m.evidence)+'</p></details>':'')+'</li>').join('')+'</ol>':'<p role="alert">Plan incomplet : progression indéterminée.</p>').join('')+'</details>':'')+'<ol>'+plan.steps.map((step,index)=>{
   const token='local-'+plan.id.replace(/[^a-z0-9_-]/gi,'')+'-step-'+index;
-  const old=(db.operatorAudit||[]).find(a=>a.approval_id===token&&a.outcome==='saved'&&a.project===plan.project);
+  const item=progress.criteria[index],old=item.receipt;
   return '<li><strong>'+h(step.title)+'</strong><p>'+h(step.criterion)+'</p><small>Source : '+h(step.source)+'</small>'+
    (old?'<p>Une tâche locale a déjà été créée pour cette étape · reçu '+h(old.id)+'</p>':
-   '<div class="actions"><button type="button" data-goal-plan="'+h(plan.id)+'" data-goal-step="'+index+'">Préparer une tâche locale</button></div>')+'</li>';
- }).join('')+'</ol></div></article>').join(''):tiny('Aucun plan sauvegardé sur cet appareil.'))+
+   '<div class="actions"><button type="button" data-goal-plan="'+h(plan.id)+'" data-goal-step="'+index+'">Préparer une tâche locale</button></div>')+'<p>'+ (item.review?'Critère confirmé manuellement · preuve : '+h(item.review.evidence):'Critère à vérifier')+'</p><button type="button" data-goal-review="'+h(plan.id)+'" data-goal-index="'+index+'">'+(item.review?'Modifier la validation':'Confirmer le critère')+'</button></li>';
+ }).join('')+'</ol><details class="goal-report"><summary>Prévisualiser le bilan global</summary><pre class="auto-text" style="white-space:pre-wrap;overflow-wrap:anywhere" data-goal-report-text>'+h(goalReportText(plan,progress,pname(plan.project)))+'</pre><label><input type="checkbox" data-goal-report-consent> J’ai vérifié le contenu et je suis autorisé à le partager.</label><button type="button" data-goal-report="'+h(plan.id)+'">Copier le bilan</button></details></div></article>'}).join(''):tiny('Aucun plan sauvegardé sur cet appareil.'))+
  '<div id="goal-action-preview" aria-live="polite"></div>');
  let pending=null;
  registerForm('#goal-request',form=>{
@@ -1428,6 +1461,32 @@ function goals(){
     }catch(error){toast(String(error?.message||error).slice(0,220))}
    });
   }catch(error){pending=null;$('#goal-preview').textContent=String(error?.message||error).slice(0,220)}
+ });
+
+ $('#main').querySelectorAll('[data-goal-report]').forEach(button=>button.onclick=()=>{
+  const plan=db.goalPlans.find(p=>p.id===button.dataset.goalReport),details=button.closest('details'),consent=details.querySelector('[data-goal-report-consent]');
+  if(!plan||!details.open||!consent.checked)return toast('Relis et approuve le bilan avant de le copier.');
+  if(localStorage.getItem(KEY)!==localLastLoadedRaw){consent.checked=false;return toast('Données modifiées ailleurs : recharge CONTROL.')}
+  const exact=goalReportText(plan,goalProgress(plan,db.missions,db.operatorAudit||[]),pname(plan.project));
+  if(exact!==details.querySelector('[data-goal-report-text]').textContent){consent.checked=false;return toast('Bilan modifié : recharge et relis le contenu.')}
+  copy(exact);
+ });
+ $('#main').querySelectorAll('[data-goal-review]').forEach(button=>button.onclick=()=>{
+  const plan=db.goalPlans.find(p=>p.id===button.dataset.goalReview),index=Number(button.dataset.goalIndex),target=$('#goal-action-preview');
+  if(!plan||!plan.steps[index])return;
+  const current=goalProgress(plan,db.missions,db.operatorAudit||[]).criteria[index];
+  target.innerHTML='<form id="goal-criterion-confirm"><h3>Validation du critère</h3><p>'+h(current.step.criterion)+'</p>'+textarea('Preuve déclarée (lien ou résultat constaté)','evidence',current.review?.evidence||'','required maxlength="2000" rows="3"')+'<label><input type="checkbox" name="approved" required> J’ai vérifié ce critère et sa preuve.</label><p class="muted">Cette confirmation ne certifie pas automatiquement la preuve.</p><div class="actions"><button type="submit" class="primary">Enregistrer la confirmation</button><button type="button" data-goal-review-cancel>Annuler</button>'+(current.review?'<button type="button" data-goal-review-revoke>Révoquer la confirmation</button>':'')+'</div></form>';
+  const form=$('#goal-criterion-confirm');form.elements.evidence.addEventListener('input',()=>{form.elements.approved.checked=false});
+  target.querySelector('[data-goal-review-cancel]').onclick=()=>target.replaceChildren();
+  const revoke=target.querySelector('[data-goal-review-revoke]');
+  if(revoke)revoke.onclick=()=>{if(!confirm('Révoquer cette confirmation ? La tâche et les missions seront conservées.'))return;if(commitLocal(()=>{plan.criteriaReviews=(plan.criteriaReviews||[]).filter(r=>r.index!==index)}))goals()};
+  registerForm('#goal-criterion-confirm',f=>{
+   try{
+    const review=goalCriterionReview(plan,index,f.get('evidence'),form.elements.approved.checked);
+    if(commitLocal(()=>{plan.criteriaReviews=(Array.isArray(plan.criteriaReviews)?plan.criteriaReviews:[]).filter(r=>r?.index!==index).concat(review)})){goals();toast('Critère confirmé manuellement.')}
+   }catch(error){toast(error.message)}
+  });
+  target.scrollIntoView({block:'nearest'});
  });
  $('#main').querySelectorAll('[data-goal-step]').forEach(button=>button.onclick=()=>{
   const planId=button.dataset.goalPlan,index=Number(button.dataset.goalStep);
