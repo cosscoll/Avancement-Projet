@@ -37,8 +37,8 @@ test('Synthetic ChatGPT fixture is parsed by the actual Studio core without pers
 });
 test('Participant guide and synthetic archive are precached with versioned PWA assets',()=>{
  for(const asset of ['testeurs.html','assets/control-test-pilot.css','assets/control-test-pilot.js','data/control-pilot-chatgpt.json'])assert.ok(sw.includes("'./"+asset+"'"),asset);
- assert.match(sw,/control-shell-v132/);
- assert.match(sw,/control-public-data-v132/);
+ assert.match(sw,/control-shell-v133/);
+ assert.match(sw,/control-public-data-v133/);
  assert.match(sw,/endsWith\('\.json'\)/);
 });
 test('Report exports only the intentional feedback fields and progress is reactive',async()=>{
@@ -269,13 +269,26 @@ test('CONTROL 40 : version chargée et marqueur public sans fausse certification
  const source=read('assets/command-center.js'),start=source.indexOf('function releaseState('),end=source.indexOf('function settings(){',start);
  const releaseState=new Function(source.slice(start,end)+';return releaseState')();
  const marker=JSON.parse(read('config/release.json'));
- assert.equal(marker.version,'132');
- assert.match(source,/const CONTROL_RELEASE='132'/);
- assert.match(releaseState('132',marker),/correspond/);
+ assert.equal(marker.version,'133');
+ assert.match(source,/const CONTROL_RELEASE='133'/);
+ assert.match(releaseState('133',marker),/correspond/);
  assert.match(releaseState('131',marker),/plus récente/);
- assert.match(releaseState('133',marker),/plus ancien/);
+ assert.match(releaseState('134',marker),/plus ancien/);
  assert.match(releaseState('132',{schema:1,version:132}),/non vérifiable/);
  assert.match(source,/cache:'no-store',credentials:'omit',signal:abort.signal/);
  assert.match(sw,/path\.startsWith\('config\/'\)/);
  assert.match(source,/end\.setDate\(end\.getDate\(\)\+6\)/);
+});
+
+test('CONTROL 41 : alertes locales exclusives et rappels sur consentement appareil',()=>{
+ const source=read('assets/command-center.js'),a=source.indexOf('function localAlerts('),b=source.indexOf('function readDeviceNotifications(',a),d=source.indexOf('function reportDay('),e=source.indexOf('function buildPeriodReport(',d);
+ const {localAlerts,notificationDecision}=new Function(source.slice(d,e)+source.slice(a,b)+';return {localAlerts,notificationDecision}')();
+ const today='2026-11-30',data=localAlerts({actions:[{title:'Retard',status:'todo',due:'2026-11-29',priority:'Critique'},{title:'Jour',status:'doing',due:today},{title:'Critique',status:'todo',priority:'Critique'},{title:'Done',status:'done',due:'2026-11-29'}],missions:[{title:'Vérifier',status:'review'}]},today);
+ assert.deepEqual(data.counts,{overdue:1,today:1,critical:1,review:1});
+ assert.equal(notificationDecision(null,'granted',1,today,null),false);
+ assert.equal(notificationDecision('enabled','denied',1,today,null),false);
+ assert.equal(notificationDecision('enabled','granted',1,today,today),false);
+ assert.equal(notificationDecision('enabled','granted',1,today,null),true);
+ assert.doesNotMatch(source,/if\(db\.notifications&&/);
+ assert.match(source,/generation!==permissionGeneration/);
 });

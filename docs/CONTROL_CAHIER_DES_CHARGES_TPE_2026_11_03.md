@@ -1,5 +1,9 @@
 # CONTROL — Cahier des charges TPE : priorités entrepreneur
-_Mise à jour : 30 novembre 2026 · version de travail 1.32 · ciblage indépendants et équipes de 2 à 10 personnes_
+_Mise à jour : 30 novembre 2026 · version de travail 1.33 · ciblage indépendants et équipes de 2 à 10 personnes_
+
+## CONTROL 41 — Centre d’alertes et préférences par appareil (30 novembre 2026)
+
+Le centre d’alertes regroupe les retards, échéances du jour, tâches critiques et missions à vérifier, en catégories exclusives. Les rappels système exigent un consentement distinct sur cet appareil, hors sauvegardes ; les anciennes préférences importées ne les activent pas. Désactivation possible sans supprimer les données. Le rappel agrégé ne contient pas les titres et n’est déclenché qu’à l’ouverture du centre de commande, sans push ni planification. PWA v133 ; 15 contrôles ciblés, navigateur et publication non confirmés.
 
 ## CONTROL 40 — Diagnostic de version et stabilisation (30 novembre 2026)
 

@@ -2,7 +2,8 @@
    Aucune API privée, dépense, autorisation ou modification d'automatisation. */
 (()=>{'use strict';
 const KEY='control-command-v1',HUB='control-hub-v2',AUTOS='control-automations-v1',OWNER='cosscoll';
-const CONTROL_RELEASE='132';
+const CONTROL_RELEASE='133';
+const DEVICE_NOTIFICATIONS='control-device-notifications-v1',NOTIFIED_DAY='control-notified-day';
 let localStoreCorrupt=false,localLastLoadedRaw=null;
 let db,ctx={projects:[],state:{}},live={},sprints={},sprintLoaded={},sprintLoading=null;
 const $=s=>document.querySelector(s);
@@ -160,6 +161,7 @@ function manager(){
  const content='<div class="dash-stats"><a href="#/control/inbox" class="stat"><strong>'+db.actions.filter(x=>x&&typeof x.title==='string'&&x.title.trim()&&x.status!=='done'&&x.status!=='cancelled').length+'</strong><span>Actions ouvertes</span></a><a href="#/control/missions" class="stat"><strong>'+db.missions.filter(x=>x.status!=='done').length+'</strong><span>Missions en cours</span></a><a href="#/control/calendar" class="stat"><strong>'+(db.events.filter(x=>x.date>=new Date().toISOString().slice(0,10)).length+db.meetings.filter(x=>Date.parse(x.startsAt)+Number(x.minutes||30)*60000>=Date.now()).length)+'</strong><span>Échéances enregistrées</span></a></div>'+
  note('Assistant de synthèse fondé sur les données disponibles dans CONTROL. Ce n’est pas un modèle IA connecté aux conversations privées : chaque réponse distingue les bilans importés et les données GitHub publiques vérifiées.')+
  '<section class="panel"><div class="sectionhead"><h2>Derniers sprints publics</h2>'+btn('Actualiser','refresh-sprints')+'</div><div id="sprint-overview"><p class="muted">Chargement des rapports enregistrés sur GitHub…</p></div></section>'+
+ box('Centre d’alertes','<p class="muted">Retards, échéances et missions à vérifier, même sans notification navigateur.</p><a class="button primary" href="#/control/alerts">Consulter les alertes →</a>')+
  box('Rapports de pilotage','<p class="muted">Consulte les changements datés, les retards et les priorités actuelles.</p><a class="button primary" href="#/control/reports">Générer un rapport journalier ou hebdomadaire →</a>')+
  box('Orchestrer un objectif','<p class="muted">Définis un objectif, prépare un plan multi-IA puis valide chaque étape avec ses résultats et ses preuves. Aucune IA externe ne se déclenche automatiquement.</p><a class="button primary" href="#/control/missions">Préparer un plan multi-IA →</a>')+
  '<section class="panel"><div class="sectionhead"><h2>Chef de projet central</h2>'+tag('Sources vérifiables')+'</div><label>Périmètre<select id="c-project" class="field">'+options+'</select></label><div class="messages" id="c-messages">'+(db.messages.length?db.messages.slice(-12).map(m=>'<div class="pilot-message '+(m.role==='user'?'pilot-user':'pilot-answer')+'"><span class="muted">'+h(m.role==='user'?'Vous':'CONTROL · synthèse locale')+' · '+date(m.at)+'</span><p>'+h(m.text)+'</p></div>').join(''):'<p class="empty">Demande « Où en sont mes projets ? » ou « Quelles sont les prochaines priorités ? ».</p>')+'</div>'+
@@ -1138,7 +1140,7 @@ function tools(){
  const groups=[
   {name:'Essentiels',subtitle:'Ce que tu utilises au quotidien',open:true,tools:[['aistudio','Comptes IA & agents','Importer des conversations et personnaliser des assistants'],['localai','CONTROL IA locale','Discuter avec un vrai modèle gratuit'],['command','Claude & Gemini','Préparer et centraliser les missions'],['lab','Laboratoire IA','Créer des briefs et contrôler les réponses'],['library','Ressources','Tes liens et documents'],['search','Rechercher','Retrouver un projet ou un fichier']]},
   {name:'Explorer',subtitle:'Apprendre, créer et publier',open:false,tools:[['webbuilder','Constructeur de sites','Modèles éditables, aperçu et export HTML/CSS'],['catalog','Bibliothèques IA','87 outils et 12 kits pratiques'],['deploy','Mise en ligne','Guides GitHub, IONOS et autres'],['activity','GitHub et tests','Suivi des dépôts publics']]},
-  {name:'Organiser',subtitle:'Planifier et garder le contrôle',open:false,tools:[['missions','Toutes les missions','Suivi détaillé et historique'],['meetings','Visios et rendez-vous','Équipe, clients et prospects'],['calendar','Calendrier','Échéances enregistrées'],['memory','Décisions','Historique de projet'],['goals','Planifier un objectif','Étapes modifiables et sources locales'],['reports','Rapports de pilotage','Synthèses journalières et hebdomadaires'],['budget','Budget et quotas','Suivi déclaratif des coûts'],['backup','Sauvegardes','Exporter ou importer tes données'],['settings','Paramètres','Règles et confidentialité'],['inbox','À traiter','Actions prioritaires']]}
+  {name:'Organiser',subtitle:'Planifier et garder le contrôle',open:false,tools:[['missions','Toutes les missions','Suivi détaillé et historique'],['meetings','Visios et rendez-vous','Équipe, clients et prospects'],['calendar','Calendrier','Échéances enregistrées'],['memory','Décisions','Historique de projet'],['goals','Planifier un objectif','Étapes modifiables et sources locales'],['reports','Rapports de pilotage','Synthèses journalières et hebdomadaires'],['alerts','Centre d’alertes','Échéances et vérifications locales'],['budget','Budget et quotas','Suivi déclaratif des coûts'],['backup','Sauvegardes','Exporter ou importer tes données'],['settings','Paramètres','Règles et confidentialité'],['inbox','À traiter','Actions prioritaires']]}
  ];
  const markup=groups.map((group,index)=>'<details class="clarity-toolgroup" '+(group.open?'open':'')+'><summary><span><strong>'+h(group.name)+'</strong><small>'+h(group.subtitle)+'</small></span><span class="clarity-chevron">⌄</span></summary><div class="clarity-toolcards">'+group.tools.map(([route,title,description])=>'<a class="clarity-tool-link" href="#/control/'+h(route)+'"><strong>'+h(title)+'</strong><small>'+h(description)+'</small><span aria-hidden="true">→</span></a>').join('')+'</div></details>').join('');
  const finder='<section class="shell-tools-search" aria-label="Rechercher un outil">'+
@@ -1216,6 +1218,56 @@ function auditData(){
  $('#main [data-act="rerun-audit"]')?.addEventListener('click',auditData);
 }
 
+function localAlerts(state,today){
+ const actions=Array.isArray(state?.actions)?state.actions:[],missions=Array.isArray(state?.missions)?state.missions:[];
+ const validTitle=x=>x&&typeof x.title==='string'&&x.title.trim();
+ const items=[];
+ for(const a of actions){
+  if(!validTitle(a)||!['todo','doing','review','blocked'].includes(a.status))continue;
+  const due=reportDateValid(a.due)?a.due:'';
+  const reason=due&&due<today?'overdue':due===today?'today':a.priority==='Critique'?'critical':'';
+  if(reason)items.push({kind:'task',id:String(a.id||''),project:a.project,title:a.title,reason,due});
+ }
+ for(const m of missions)if(validTitle(m)&&m.status==='review')items.push({kind:'mission',id:String(m.id||''),project:m.project,title:m.title,reason:'review',due:''});
+ const rank={overdue:0,today:1,critical:2,review:3};
+ items.sort((a,b)=>rank[a.reason]-rank[b.reason]||a.due.localeCompare(b.due)||a.title.localeCompare(b.title,'fr'));
+ const counts=Object.fromEntries(Object.keys(rank).map(k=>[k,items.filter(x=>x.reason===k).length]));
+ return {items,counts};
+}
+function notificationDecision(optIn,permission,overdue,today,lastDay){
+ return optIn==='enabled'&&permission==='granted'&&Number.isInteger(overdue)&&overdue>0&&reportDateValid(today)&&lastDay!==today;
+}
+function notificationLabel(optIn,permission){
+ if(permission==='unsupported')return 'Notifications navigateur indisponibles. Les alertes locales restent visibles.';
+ if(optIn!=='enabled')return 'Rappels CONTROL désactivés sur cet appareil.';
+ if(permission==='granted')return 'Rappels locaux autorisés : à l’ouverture de CONTROL, au maximum un rappel de retard par jour sur cet appareil (hors accès simultanés).';
+ if(permission==='denied')return 'Rappels bloqués par le navigateur. Modifie les permissions du site si tu souhaites les autoriser.';
+ return 'Autorisation navigateur nécessaire avant tout rappel.';
+}
+function readDeviceNotifications(){
+ try{return localStorage.getItem(DEVICE_NOTIFICATIONS)}catch{return null}
+}
+function maybeLocalNotification(){
+ if(localStoreCorrupt||typeof Notification==='undefined')return;
+ try{
+  const today=reportDay(new Date()),n=localAlerts(db,today).counts.overdue;
+  if(!notificationDecision(readDeviceNotifications(),Notification.permission,n,today,localStorage.getItem(NOTIFIED_DAY)))return;
+  new Notification('CONTROL · Échéances',{body:n+' tâche(s) locale(s) en retard. Ouvre le centre d’alertes.',tag:'control-overdue'});
+  localStorage.setItem(NOTIFIED_DAY,today);
+ }catch{/* Le navigateur peut refuser la notification ; aucune exécution distante. */}
+}
+function alerts(){
+ const data=localStoreCorrupt?null:localAlerts(db,reportDay(new Date()));
+ const labels={overdue:'En retard',today:'Aujourd’hui',critical:'Priorité critique',review:'Mission à vérifier'};
+ const filter=new URLSearchParams(location.hash.split('?')[1]||'').get('kind')||'all';
+ const active=Object.hasOwn(labels,filter)?filter:'all';
+ const shown=data?data.items.filter(x=>active==='all'||x.reason===active):[];
+ const permission=typeof Notification==='undefined'?'unsupported':Notification.permission;
+ $('#main').innerHTML=view('Centre d’alertes','Retards, échéances et vérifications à traiter sur cet appareil',
+ note('Alertes issues des données locales actuelles, sans récupération de Gmail ou des comptes IA. Une tâche ne figure que dans sa catégorie la plus prioritaire.')+
+ (data?'<div class="dash-stats">'+Object.entries(labels).map(([k,label])=>'<a class="stat" href="#/control/alerts?kind='+k+'"><strong>'+data.counts[k]+'</strong><span>'+h(label)+'</span></a>').join('')+'</div><p><a class="button" href="#/control/alerts">Toutes les alertes</a></p>'+box(active==='all'?'Toutes les alertes':labels[active],shown.length?shown.slice(0,80).map(x=>'<div class="chatrow"><div><strong>'+h(x.title)+'</strong><small>'+h(pname(x.project))+' · '+h(labels[x.reason])+(x.due?' · '+h(x.due):'')+'</small></div><a class="button" href="'+(x.kind==='mission'?'#/control/missions':'#/control/inbox?task='+encodeURIComponent(x.id))+'">Consulter</a></div>').join('')+(shown.length>80?'<p class="muted">'+(shown.length-80)+' autres alertes comptabilisées.</p>':''):tiny('Aucune alerte dans cette catégorie.')):note('Données locales illisibles : aucune alerte calculée.'))+
+ box('Rappels navigateur','<p>'+h(notificationLabel(readDeviceNotifications(),permission))+'</p><p class="muted">Aucun rappel lorsque CONTROL est fermé. Aucun titre de projet ou de tâche dans les rappels système.</p><a class="button" href="#/control/settings">Gérer mes préférences</a>'));
+}
 function releaseState(loaded,remote){
  if(!remote||typeof remote!=='object'||Array.isArray(remote)||remote.schema!==1||typeof remote.version!=='string'||!/^[1-9]\d{0,5}$/.test(remote.version))return 'Version publiée non vérifiable.';
  if(remote.version===loaded)return 'Le marqueur distant correspond à la version chargée. Cela ne certifie pas tous les fichiers ni les tests.';
@@ -1223,7 +1275,7 @@ function releaseState(loaded,remote){
 }
 function settings(){$('#main').innerHTML=view('Règles et sécurité','Protection des projets et limites des intégrations',box('Règles globales',note('Ces règles sont ajoutées aux demandes de mission copiées depuis CONTROL. Elles ne sont pas automatiquement appliquées sur les comptes Claude, ChatGPT ou Gemini.')+'<form id="global-rules">'+textarea('Règles générales','rules',db.globalRules||'','rows="8" maxlength="10000"')+'<button class="primary">Enregistrer</button></form>')+
  box('Version et publication','<p>Version du code de pilotage chargé : <strong>v'+h(CONTROL_RELEASE)+'</strong></p><p class="muted">Contrôle à la demande du marqueur public, sans données privées et sans suppression du cache.</p>'+btn('Vérifier la version publiée','release-check')+'<p id="control-release-status" role="status" aria-live="polite">Publication non vérifiée sur cet appareil.</p>')+
- box('Notifications','<p class="muted">Les échéances apparaissent dans CONTROL, mais les notifications automatiques lorsque l’application est fermée exigeraient un service push privé. Ici, seuls les droits du navigateur peuvent être activés.</p>'+btn('Activer les notifications navigateur','notify')+'<p id="notification-state" class="muted"></p>')+
+ box('Notifications','<p class="muted">Les alertes restent disponibles sans permission. Les rappels système sont facultatifs, propres à cet appareil, et ne sont jamais activés par une restauration. Aucun push lorsque CONTROL est fermé.</p><p id="notification-state" role="status" aria-live="polite">'+h(notificationLabel(readDeviceNotifications(),typeof Notification==='undefined'?'unsupported':Notification.permission))+'</p><div class="actions">'+btn('Autoriser les rappels sur cet appareil','notify')+btn('Désactiver les rappels CONTROL','notify-off')+'<a class="button" href="#/control/alerts">Centre d’alertes</a></div>')+
  box('Protection des données',note('CONTROL est hébergé publiquement sur GitHub Pages. Tes ajouts restent dans le navigateur de cet appareil. Ne saisis aucun mot de passe, clé API ou donnée confidentielle. La synchronisation privée multi-appareils et les actions authentifiées exigent une infrastructure distincte.')+'<div class="actions"><a class="button" href="#/control/backup">Sauvegardes</a><a class="button" href="#/control/audit">Vérifier mes données</a><a class="button" href="#/control/library">Ressources</a></div>'));
  const releaseButton=$('#main [data-act="release-check"]'),releaseStatus=$('#control-release-status');
  releaseButton.onclick=async()=>{
@@ -1238,7 +1290,23 @@ function settings(){$('#main').innerHTML=view('Règles et sécurité','Protectio
   finally{clearTimeout(timer);if(releaseButton.isConnected)releaseButton.disabled=false}
  };
  registerForm('#global-rules',f=>{if(commitLocal(()=>{db.globalRules=String(f.get('rules')||'').trim()}))toast('Règles enregistrées sur cet appareil.')});
- $('#main [data-act="notify"]').onclick=async()=>{if(typeof Notification==='undefined')return toast('Notifications indisponibles.');try{const result=await Notification.requestPermission();if(!commitLocal(()=>{db.notifications=(result==='granted')}))return;$('#notification-state').textContent=result==='granted'?'Autorisation active : rappel local au prochain accès à CONTROL si une échéance a expiré. Pas de push lorsque l’application est fermée.':'Permission non accordée.'}catch{toast('Permission non prise en charge.')}};
+ const enable=$('#main [data-act="notify"]'),disable=$('#main [data-act="notify-off"]'),stateNode=$('#notification-state');
+ let permissionGeneration=0;
+ const paintNotification=()=>{if(stateNode.isConnected)stateNode.textContent=notificationLabel(readDeviceNotifications(),typeof Notification==='undefined'?'unsupported':Notification.permission)};
+ enable.onclick=async()=>{
+  if(typeof Notification==='undefined')return toast('Notifications indisponibles.');
+  const generation=++permissionGeneration;enable.disabled=true;
+  try{
+   const result=Notification.permission==='granted'?'granted':await Notification.requestPermission();
+   if(generation!==permissionGeneration||!stateNode.isConnected)return;
+   if(result==='granted'){localStorage.setItem(DEVICE_NOTIFICATIONS,'enabled');toast('Rappels locaux autorisés. Aucun push ni exécution en arrière-plan.')}
+   else{localStorage.removeItem(DEVICE_NOTIFICATIONS);toast('Permission non accordée.')}
+   paintNotification();
+  }catch{toast('Permission ou stockage indisponible : rappels non confirmés.')}
+  finally{if(enable.isConnected)enable.disabled=false}
+ };
+ disable.onclick=()=>{++permissionGeneration;try{localStorage.removeItem(DEVICE_NOTIFICATIONS);paintNotification();toast('Rappels CONTROL désactivés. La permission du navigateur peut rester accordée.')}catch{toast('Impossible de confirmer la désactivation : vérifie les permissions du navigateur.')}};
+
 }
 // Never silently replace an unreadable source with {} during backup.
 function readBackupStore(key){const raw=localStorage.getItem(key);if(raw===null)return {};const parsed=JSON.parse(raw);if(!parsed||typeof parsed!=='object'||Array.isArray(parsed))throw Error('Invalid backup source');return parsed}
@@ -1749,6 +1817,6 @@ function paintSprints(selector,onlyBlockers=false){const out=$(selector);if(!out
  const n=Object.keys(sprintLoaded).length;if(n<SPRINT_IDS.length)out.innerHTML+=tiny((SPRINT_IDS.length-n)+' source(s) non vérifiée(s), information potentiellement partielle.');
  out.innerHTML+=tiny('Ces données sont des journaux GitHub, pas un suivi en direct de ChatGPT. Le statut en ligne nécessite une preuve de recette réelle.');
 }
-function render(input){ctx=input||ctx;init();try{const today=window.CONTROL_TASKS?.localDay()||new Date().toISOString().slice(0,10),n=db.actions.filter(a=>a&&typeof a.title==='string'&&a.title.trim()&&a.status!=='done'&&a.status!=='cancelled'&&window.CONTROL_TASKS?.category(a,today)==='overdue').length;if(db.notifications&&n>0&&typeof Notification!=='undefined'&&Notification.permission==='granted'&&localStorage.getItem('control-notified-day')!==today){new Notification('CONTROL · Échéances',{body:n+' action(s) locale(s) en retard. Ouvre « À traiter ».',tag:'control-overdue'});localStorage.setItem('control-notified-day',today)}}catch{}const page=route().page;const pages={manager,team,clients,audit:auditData,tools,aistudio,webbuilder,meetings,command,localai,lab,inbox:intake,missions,calendar,activity,library,catalog,deploy,memory,goals,reports,budget,backup,settings,search};(pages[page]||manager)()}
+function render(input){ctx=input||ctx;init();maybeLocalNotification();const page=route().page;const pages={manager,team,clients,audit:auditData,tools,aistudio,webbuilder,meetings,command,localai,lab,inbox:intake,missions,calendar,activity,library,catalog,deploy,memory,goals,reports,alerts,budget,backup,settings,search};(pages[page]||manager)()}
 window.CONTROL_CENTER={render};
 })();
