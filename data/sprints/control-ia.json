@@ -3467,5 +3467,69 @@
       "Le déploiement et les tests navigateur restent non confirmés."
     ],
     "next": "Préparer le rattachement volontaire de contenus documentaires aux agents, et vérifier la publication avant de déclarer le parcours opérationnel."
+  },
+  {
+    "schema_version": 2,
+    "id": "control-ia-20261130-104136-document-memory",
+    "started_at": "2026-11-30T10:41:36Z",
+    "ended_at": "2026-11-30T10:43:02Z",
+    "summary": "CONTROL 33 : mémoires documentaires manuelles avec provenance, consentement renouvelable, périmètre projet et validation de sauvegarde. PWA v125, cahier v1.25. 15 contrôles ciblés réussis ; publication non confirmée.",
+    "objectives": [
+      {
+        "before": "Mémoires sans provenance documentaire explicite.",
+        "after": "Extraits documentaires avec source déclarée, consentement et contexte limité aux agents sélectionnés du projet.",
+        "acceptance": "Contrôles ciblés du cœur, sauvegarde et séparation de projets ; suite native et navigateur à confirmer."
+      }
+    ],
+    "done": [
+      "Champ document source et approbation dans Studio IA.",
+      "Projet précis obligatoire et refus de double provenance.",
+      "Nouvelle approbation après correction ; indication explicite de source non vérifiée dans le contexte.",
+      "Validation de sauvegarde et exclusion des extraits non approuvés du contexte.",
+      "Tests ciblés et de régression, cache v125, cahier v1.25 ; commit sur main vérifié."
+    ],
+    "blockers": [
+      "Suite native, Chromium et déploiement public non vérifiés.",
+      "Aucun accès direct aux documents, aucune synchronisation de comptes IA ; Cloud inactif."
+    ],
+    "quality": {
+      "ci": "not_verified",
+      "real_browser_verified": false,
+      "checks_run": [
+        "15 contrôles ciblés V8 du cœur Studio et compilation JS"
+      ],
+      "checks_passed": [
+        "15/15 contrôles ciblés"
+      ],
+      "checks_failed": [],
+      "limitations": [
+        "Aucune génération IA réelle ni mesure de qualité des réponses effectuée ; navigateur non exécuté."
+      ]
+    },
+    "deliverables": [
+      {
+        "name": "Extraits documentaires approuvés pour assistants",
+        "kind": "code",
+        "stage": "merged",
+        "repository": "cosscoll/Avancement-Projet",
+        "ref": "965302292111702b23f5eec5c0e7aaf5333afeea",
+        "url": "https://github.com/cosscoll/Avancement-Projet/commit/965302292111702b23f5eec5c0e7aaf5333afeea",
+        "online_url": null,
+        "online_verified_at": null
+      }
+    ],
+    "links": [
+      {
+        "label": "Commit CONTROL 33",
+        "url": "https://github.com/cosscoll/Avancement-Projet/commit/965302292111702b23f5eec5c0e7aaf5333afeea"
+      }
+    ],
+    "incidents": [],
+    "critique": [
+      "La provenance est déclarée par l’utilisateur et ne prouve pas la fiabilité du document.",
+      "Le modèle local utilise un contexte borné ; les extraits longs sont partiellement représentés dans le prompt et la qualité reste à tester.",
+      "Le déploiement public reste non confirmé."
+    ],
+    "next": "Améliorer la sélection du contexte selon la question et la traçabilité des sources effectivement utilisées, puis recette navigateur."
   }
 ]
