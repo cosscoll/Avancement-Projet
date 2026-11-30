@@ -37,8 +37,8 @@ test('Synthetic ChatGPT fixture is parsed by the actual Studio core without pers
 });
 test('Participant guide and synthetic archive are precached with versioned PWA assets',()=>{
  for(const asset of ['testeurs.html','assets/control-test-pilot.css','assets/control-test-pilot.js','data/control-pilot-chatgpt.json'])assert.ok(sw.includes("'./"+asset+"'"),asset);
- assert.match(sw,/control-shell-v126/);
- assert.match(sw,/control-public-data-v126/);
+ assert.match(sw,/control-shell-v127/);
+ assert.match(sw,/control-public-data-v127/);
  assert.match(sw,/endsWith\('\.json'\)/);
 });
 test('Report exports only the intentional feedback fields and progress is reactive',async()=>{
@@ -187,4 +187,21 @@ test('CONTROL 34 : contexte lexical limité, pertinent et cloisonné',()=>{
  assert.ok(report.text.length<=1800);
  const long=mem('Long','x'.repeat(500)+' extraordinaire '+ 'x'.repeat(200));state.memories.push(long);
  assert.match(core.contextReport(state,{...agent,memoryIds:[long.id]},'extraordinaire').text,/extraordinaire/);
+});
+
+test('CONTROL 35 : plan ordonné avec preuves et validation humaine',()=>{
+ const source=read('assets/command-center.js'),start=source.indexOf('function missionPlanState('),end=source.indexOf('function missions(){',start);
+ const {missionPlanState,missionStepAllowed,missionUpdateError}=new Function(source.slice(start,end)+';return {missionPlanState,missionStepAllowed,missionUpdateError}')();
+ const rows=[1,2,3,4].map(i=>({id:'m'+i,project:'p',planId:'plan',planStep:i,status:'todo',result:'',evidence:'',evidenceApproved:false}));
+ assert.equal(missionStepAllowed(rows[0],rows),true);
+ assert.equal(missionStepAllowed(rows[1],rows),false);
+ assert.ok(missionUpdateError(rows[0],rows,'done','résultat','',true));
+ assert.ok(missionUpdateError(rows[0],rows,'done','résultat','preuve',false));
+ assert.equal(missionUpdateError(rows[0],rows,'done','résultat','preuve',true),'');
+ Object.assign(rows[0],{status:'done',result:'résultat',evidence:'preuve',evidenceApproved:true});
+ assert.equal(missionPlanState(rows,'plan').verified,1);
+ assert.equal(missionStepAllowed(rows[1],rows),true);
+ rows[1].status='doing';
+ assert.ok(missionUpdateError(rows[0],rows,'todo','','',false));
+ assert.equal(missionPlanState(rows.slice(0,3),'plan').valid,false);
 });

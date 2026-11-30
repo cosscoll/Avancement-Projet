@@ -1,5 +1,9 @@
 # CONTROL — Cahier des charges TPE : priorités entrepreneur
-_Mise à jour : 30 novembre 2026 · version de travail 1.26 · ciblage indépendants et équipes de 2 à 10 personnes_
+_Mise à jour : 30 novembre 2026 · version de travail 1.27 · ciblage indépendants et équipes de 2 à 10 personnes_
+
+## CONTROL 35 — Orchestration locale ordonnée et preuves (30 novembre 2026)
+
+Les nouveaux plans multi-IA regroupent quatre missions ordonnées avec identifiant commun, progression et étape suivante. Une étape ne peut être transmise ou validée avant les précédentes ; chaque clôture exige un résultat, une référence de preuve et une confirmation humaine. Les validations antérieures ne sont pas modifiables pendant qu’une étape suivante est commencée. Le centre de pilotage donne accès au parcours. Les anciennes missions indépendantes restent compatibles. Aucune IA externe déclenchée, aucune preuve certifiée automatiquement. PWA v127, 14 vérifications ciblées ; CI, navigateur et publication restent à confirmer.
 
 ## CONTROL 34 — Sélection contextuelle et traçabilité locale (30 novembre 2026)
 
