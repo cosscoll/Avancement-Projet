@@ -3063,5 +3063,81 @@
       "Cache v43 had been deployed before later UX files changed, risking stale assets on installed PWAs; bumped to v44 only after final JS/CSS changes."
     ],
     "next": "Validate actual Android usage with the owner, refine high-frequency routes and task completion taps, but prioritize real two-account CONTROL-ACCOUNT Auth/JWT/RLS acceptance before enabling Cloud. Continue no-cost, main-only, WIP=1 workflow."
+  },
+  {
+    "schema_version": 2,
+    "id": "control-ia-20261130-095339-delegation-review",
+    "started_at": "2026-11-30T09:53:39Z",
+    "ended_at": "2026-11-30T09:56:10Z",
+    "summary": "CONTROL 27 : plan multi-IA prévisualisé et approuvé avant enregistrement local ; aperçu exact et consentement avant copie des instructions. Suppression de Codex du plan proposé, sélection de projet stabilisée et cache PWA v119. Code sur main, 13 contrôles ciblés réussis ; recette publique et CI non confirmées.",
+    "objectives": [
+      {
+        "before": "Plan de délégation enregistré directement et proposait Codex ; consignes copiables sans aperçu.",
+        "after": "Plan local modifiable avant confirmation, quatre missions ChatGPT/Claude/Gemini, contenu visible avant partage, confirmation explicite.",
+        "acceptance": "Contrôles syntaxe et contrat, puis suite Node et recette Chromium sur le site public à confirmer."
+      }
+    ],
+    "done": [
+      "Ajout d’un aperçu de quatre missions et d’une validation explicite avant écriture locale.",
+      "Aperçu invalidé après modification du formulaire.",
+      "Aperçu du texte exact à partager dans Missions IA et Commander Claude/Gemini.",
+      "Blocage de la copie sans approbation ; projet conservé pendant la préparation multi-IA.",
+      "Mise à jour du cache PWA v119, tests de contrat et cahier des charges v1.19.",
+      "Commit direct sur main et 13 contrôles ciblés sur les sources relues."
+    ],
+    "blockers": [
+      "Publication GitHub Pages et suite CI finale non vérifiées ; site public inaccessible depuis l’outil de consultation.",
+      "Recette Chromium et tests physiques non exécutés.",
+      "Cloud inactif ; aucune connexion externe ni exécution autonome activée."
+    ],
+    "quality": {
+      "ci": "not_verified",
+      "real_browser_verified": false,
+      "checks_run": [
+        "13 vérifications ciblées sur le code relu depuis main, dont compilation JS et test de logique du plan"
+      ],
+      "checks_passed": [
+        "13/13 contrôles ciblés"
+      ],
+      "checks_failed": [],
+      "limitations": [
+        "Les contrôles de contrat et syntaxe ne remplacent pas un test navigateur ou la suite Node complète."
+      ]
+    },
+    "deliverables": [
+      {
+        "name": "Plan local et approbation avant partage ; PWA v119",
+        "kind": "code",
+        "stage": "merged",
+        "repository": "cosscoll/Avancement-Projet",
+        "ref": "d06d164221f97710394c4b3e00b5f80249dd4ba2",
+        "url": "https://github.com/cosscoll/Avancement-Projet/commit/d06d164221f97710394c4b3e00b5f80249dd4ba2",
+        "online_url": null,
+        "online_verified_at": null
+      },
+      {
+        "name": "Cahier des charges v1.19 et tests de contrat",
+        "kind": "documentation",
+        "stage": "merged",
+        "repository": "cosscoll/Avancement-Projet",
+        "ref": "d06d164221f97710394c4b3e00b5f80249dd4ba2",
+        "url": "https://github.com/cosscoll/Avancement-Projet/blob/d06d164221f97710394c4b3e00b5f80249dd4ba2/docs/CONTROL_CAHIER_DES_CHARGES_TPE_2026_11_03.md",
+        "online_url": null,
+        "online_verified_at": null
+      }
+    ],
+    "links": [
+      {
+        "label": "Commit CONTROL 27",
+        "url": "https://github.com/cosscoll/Avancement-Projet/commit/d06d164221f97710394c4b3e00b5f80249dd4ba2"
+      }
+    ],
+    "incidents": [],
+    "critique": [
+      "Le parcours ne garantit pas l’absence de secrets dans le contenu partagé : relecture humaine requise.",
+      "Le plan ne déclenche aucune IA et ne prouve pas une exécution autonome.",
+      "La publication et la recette Chromium restent à confirmer."
+    ],
+    "next": "Vérifier la recette publique v119 et la suite de tests, puis préparer les comptes et permissions Cloud sans réactivation ni dépense non autorisée."
   }
 ]
