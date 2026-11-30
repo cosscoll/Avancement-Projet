@@ -468,15 +468,42 @@ function clients(){
  });
 }
 
+const CLOUD_LAUNCH_LABELS=[
+ ['activeProjectVerified','Serveur CONTROL disponible'],
+ ['authAccountsABVerified','Deux comptes de test indépendants'],
+ ['jwtRlsABVerified','Isolation des données et permissions'],
+ ['sessionRevocationVerified','Déconnexion et révocation des sessions'],
+ ['accountDeletionVerified','Suppression des comptes et données'],
+ ['redirectPkceVerified','Redirections et authentification sécurisées'],
+ ['crossDeviceVerified','Synchronisation entre appareils'],
+ ['launchApproved','Autorisation explicite de lancement']
+];
+function cloudReadiness(config){
+ if(!config||typeof config!=='object'||Array.isArray(config)||typeof config.enabled!=='boolean'||!config.launchChecks||typeof config.launchChecks!=='object'||Array.isArray(config.launchChecks)||CLOUD_LAUNCH_LABELS.some(([key])=>!Object.hasOwn(config.launchChecks,key)||typeof config.launchChecks[key]!=='boolean'))return null;
+ const rows=CLOUD_LAUNCH_LABELS.map(([key,label])=>({label,declared:config.launchChecks[key]===true}));
+ const count=rows.filter(r=>r.declared).length;
+ const observation=config.lastObservedBackendStatus;
+ return {rows,count,enabled:config.enabled,observed:['ACTIVE_HEALTHY','INACTIVE','PAUSED'].includes(observation?.value)?observation.value:'Non renseigné',date:/^\d{4}-\d{2}-\d{2}$/.test(observation?.date||'')?observation.date:''};
+}
 function team(){
  const content=note('La collaboration multi-utilisateurs de CONTROL n’est pas encore activée. Cette page n’affiche pas de salariés connectés et ne partage aucune donnée privée.')+
  '<section class="panel"><h2>Votre futur espace Équipe</h2>'+
  '<p>CONTROL pourra permettre de répartir les tâches, attribuer les responsabilités, consulter les blocages et valider les travaux lorsque les comptes sécurisés seront disponibles.</p>'+
  '<div class="actions"><a class="button primary" href="#/control/inbox">Gérer mes tâches locales</a>'+
  '<a class="button" href="app.html">État des comptes CONTROL Cloud</a></div></section>'+
- '<section class="panel"><h2>Avant d’inviter des collaborateurs</h2>'+
- '<p>La séparation entre les comptes, les permissions et la synchronisation doivent être testées avec deux utilisateurs réels. Aucune invitation ne peut être envoyée depuis cette version personnelle.</p></section>';
+ '<section class="panel" id="control-team-readiness"><h2>Avant d’inviter des collaborateurs</h2>'+
+ '<p>La séparation entre les comptes, les permissions et la synchronisation doivent être testées avec deux utilisateurs réels. Aucune invitation ne peut être envoyée depuis cette version personnelle.</p>'+
+ '<div id="control-team-checks" aria-live="polite"><p class="muted">Lecture de la configuration publique…</p></div></section>';
  $('#main').innerHTML=view('Équipe','Collaboration en préparation · aucune invitation active',content);
+ const target=$('#control-team-checks');
+ fetch('./config/cloud.json',{cache:'no-store',credentials:'omit'}).then(r=>{if(!r.ok)throw Error('Configuration indisponible');return r.json()}).then(config=>{
+  if(!target.isConnected)return;
+  const state=cloudReadiness(config);if(!state)throw Error('Configuration incomplète');
+  target.innerHTML='<p><strong>'+state.count+' / 8 conditions déclarées validées</strong> · '+(state.enabled?'Activation déclarée dans la configuration':'Cloud désactivé')+'</p>'+
+   '<p class="muted">Dernier relevé serveur : '+h(state.observed)+(state.date?' · '+h(state.date):'')+'. Ce relevé n’est pas une vérification en direct.</p>'+
+   '<div class="links">'+state.rows.map(row=>'<div class="link"><span>'+h(row.label)+'</span><strong class="muted">'+(row.declared?'Déclaré validé':'À valider')+'</strong></div>').join('')+'</div>'+
+   '<p class="muted">Les déclarations ne constituent pas des preuves de sécurité. Aucun accès, compte ou invitation n’est créé depuis cet écran.</p>';
+ }).catch(()=>{if(target.isConnected)target.innerHTML='<p class="muted" role="status">État Cloud non vérifiable actuellement. Aucune condition ne peut être confirmée et aucune invitation n’est disponible.</p>'});
 }
 
 function missionShareText(m,projectName,rules){return 'MISSION '+m.provider+' — '+projectName+'\n'+m.title+'\n\n'+m.instruction+'\n\nPérimètre : '+(m.files||'À définir')+'\n\nCONTRAINTES\n'+rules+'\n\nAprès le travail, fournis des preuves (lien, tests, fichiers changés). Ne déclare pas une tâche terminée sans vérification.'}

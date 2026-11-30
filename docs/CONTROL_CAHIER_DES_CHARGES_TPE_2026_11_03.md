@@ -1,5 +1,9 @@
 # CONTROL — Cahier des charges TPE : priorités entrepreneur
-_Mise à jour : 30 novembre 2026 · version de travail 1.19 · ciblage indépendants et équipes de 2 à 10 personnes_
+_Mise à jour : 30 novembre 2026 · version de travail 1.20 · ciblage indépendants et équipes de 2 à 10 personnes_
+
+## CONTROL 28 — Préparation des comptes et permissions (30 novembre 2026)
+
+L’écran Équipe présente les huit conditions de lancement à partir de la configuration publique, en lecture seule. Une configuration invalide ou indisponible ne produit aucun état inventé ; les conditions sont des déclarations et non des preuves de sécurité. Le relevé du 30 novembre indique CONTROL Cloud INACTIVE, huit conditions non validées, aucune invitation possible. Tests ciblés de validation de configuration et scénario Chromium de délégation/Équipe ajoutés. PWA v120 ; recette navigateur et publication publique non confirmées. Aucun compte, service Cloud ni automatisation activé.
 
 ## CONTROL 27 — Prévisualisation et validation des missions (30 novembre 2026)
 

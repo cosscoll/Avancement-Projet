@@ -13,7 +13,7 @@
   },
   "lastObservedBackendStatus": {
     "value": "INACTIVE",
-    "date": "2026-11-03",
-    "observation": "Le projet CONTROL Cloud a été vérifié en lecture seule via son connecteur : INACTIVE. Aucun redémarrage, migration, connexion utilisateur ou activation publique."
+    "date": "2026-11-30",
+    "observation": "Vérifié en lecture seule via le connecteur Supabase pendant l’audit du 30 novembre 2026. Aucun redémarrage, migration, compte créé ni activation."
   }
 }

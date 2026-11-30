@@ -822,6 +822,29 @@ try{
  assert.equal(await js("document.querySelector('#mission-create').open"),true);
  assert.equal(await js("!!document.querySelector('#new-mission')"),true);
  log('mission creation expands on demand without concealing the existing mission overview');
+ // CONTROL 27: preview, consent, invalidation, persistence; no external provider call.
+ const missionBefore=await js("JSON.parse(localStorage.getItem('control-command-v1')||'{}').missions?.length||0");
+ await js("(()=>{const f=document.querySelector('#new-mission');f.elements.title.value='RECETTE-DELEGATION';f.elements.instruction.value='Vérifier un projet fictif';f.querySelector('[data-act=orchestrate]').click()})()");
+ assert.equal(await js("document.querySelector('#mission-plan-preview').hidden"),false);
+ assert.equal(await js("document.querySelectorAll('#mission-plan-preview details').length"),4);
+ await js("document.querySelector('#mission-plan-confirm').click()");
+ assert.equal(await js("JSON.parse(localStorage.getItem('control-command-v1')||'{}').missions?.length||0"),missionBefore);
+ await js("(()=>{const f=document.querySelector('#new-mission');f.elements.instruction.value='Vérifier le projet fictif modifié';f.elements.instruction.dispatchEvent(new Event('input',{bubbles:true}))})()");
+ assert.equal(await js("document.querySelector('#mission-plan-preview').hidden"),true);
+ await js("(()=>{document.querySelector('[data-act=orchestrate]').click();document.querySelector('#mission-plan-consent').checked=true;document.querySelector('#mission-plan-confirm').click()})()");
+ await ready(()=>js("(JSON.parse(localStorage.getItem('control-command-v1')||'{}').missions?.length||0)==="+String(missionBefore+4)),8000)();
+ const missionRows=await js("JSON.parse(localStorage.getItem('control-command-v1')).missions.filter(m=>m.title.startsWith('RECETTE-DELEGATION'))");
+ assert.equal(missionRows.length,4);
+ assert.deepEqual(missionRows.map(m=>m.provider),['ChatGPT','Claude','Gemini','ChatGPT']);
+ assert.ok(missionRows.every(m=>m.status==='todo'&&!m.result));
+ assert.equal(await js("document.querySelectorAll('.mission-share [data-mission-share-consent]:checked').length"),0);
+ log('delegation preview, consent, change invalidation and four local missions');
+ await js("location.hash='#/control/team'");
+ await ready(()=>js("document.querySelectorAll('#control-team-checks .link').length===8"),8000)();
+ assert.match(await js("document.querySelector('#control-team-checks').textContent"),/0 \/ 8 conditions déclarées validées/);
+ assert.match(await js("document.querySelector('#control-team-checks').textContent"),/Cloud désactivé/);
+ log('team screen presents eight actual declared Cloud gates without account activation');
+
 
  // A denied browser write must never claim that an action was saved.
  await js("location.hash='#/control/inbox'");
@@ -1706,7 +1729,7 @@ try{
  assert.ok(pilotMobile.link,'Tester guide must link to real assistant screen');
  log('CONTROL pilot guide: six real missions, optional feedback, responsive 320px');
  // The guide itself registers the PWA, even when it is a participant's first page.
- await ready(()=>js("(async()=>{if(!navigator.serviceWorker?.controller)return false;const keys=await caches.keys();if(!keys.includes('control-shell-v119'))return false;const cache=await caches.open('control-shell-v119');return !!(await cache.match(new URL('./testeurs.html',location.href)))&&!!(await cache.match(new URL('./assets/control-test-pilot.js',location.href)))})()"),30000)();
+ await ready(()=>js("(async()=>{if(!navigator.serviceWorker?.controller)return false;const keys=await caches.keys();if(!keys.includes('control-shell-v120'))return false;const cache=await caches.open('control-shell-v120');return !!(await cache.match(new URL('./testeurs.html',location.href)))&&!!(await cache.match(new URL('./assets/control-test-pilot.js',location.href)))})()"),30000)();
  await command('Network.enable');
  await command('Network.emulateNetworkConditions',{offline:true,latency:0,downloadThroughput:0,uploadThroughput:0});
  await command('Page.reload',{ignoreCache:false});

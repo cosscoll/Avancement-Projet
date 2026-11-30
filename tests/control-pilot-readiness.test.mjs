@@ -37,8 +37,8 @@ test('Synthetic ChatGPT fixture is parsed by the actual Studio core without pers
 });
 test('Participant guide and synthetic archive are precached with versioned PWA assets',()=>{
  for(const asset of ['testeurs.html','assets/control-test-pilot.css','assets/control-test-pilot.js','data/control-pilot-chatgpt.json'])assert.ok(sw.includes("'./"+asset+"'"),asset);
- assert.match(sw,/control-shell-v119/);
- assert.match(sw,/control-public-data-v119/);
+ assert.match(sw,/control-shell-v120/);
+ assert.match(sw,/control-public-data-v120/);
  assert.match(sw,/endsWith\('\.json'\)/);
 });
 test('Report exports only the intentional feedback fields and progress is reactive',async()=>{
@@ -98,4 +98,21 @@ test('CONTROL 27 : plan local relu, sans Codex et aperçu exact avant partage',(
  assert.match(multi,/shareApproved\(send\)/);
  assert.match(multi,/projectId:capturedProject/);
  new Function(source);new Function(multi);
+});
+
+test('CONTROL 28 : état des huit conditions Cloud strict, sans activation',()=>{
+ const source=read('assets/command-center.js'),start=source.indexOf('const CLOUD_LAUNCH_LABELS='),end=source.indexOf('function team(){',start);
+ const readiness=new Function(source.slice(start,end)+';return cloudReadiness')();
+ const config=JSON.parse(read('config/cloud.json'));
+ const state=readiness(config);
+ assert.equal(state.rows.length,8);
+ assert.equal(state.count,0);
+ assert.equal(state.enabled,false);
+ assert.equal(readiness(null),null);
+ assert.equal(readiness({enabled:false,launchChecks:{}}),null);
+ assert.equal(readiness({...config,launchChecks:{...config.launchChecks,launchApproved:'true'}}),null);
+ assert.equal(readiness({...config,enabled:'false'}),null);
+ assert.equal(readiness({...config,launchChecks:{...config.launchChecks,launchApproved:true}}).enabled,false);
+ assert.match(source,/credentials:'omit'/);
+ assert.match(source,/!target\.isConnected/);
 });
