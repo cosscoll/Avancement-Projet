@@ -37,8 +37,8 @@ test('Synthetic ChatGPT fixture is parsed by the actual Studio core without pers
 });
 test('Participant guide and synthetic archive are precached with versioned PWA assets',()=>{
  for(const asset of ['testeurs.html','assets/control-test-pilot.css','assets/control-test-pilot.js','data/control-pilot-chatgpt.json'])assert.ok(sw.includes("'./"+asset+"'"),asset);
- assert.match(sw,/control-shell-v124/);
- assert.match(sw,/control-public-data-v124/);
+ assert.match(sw,/control-shell-v125/);
+ assert.match(sw,/control-public-data-v125/);
  assert.match(sw,/endsWith\('\.json'\)/);
 });
 test('Report exports only the intentional feedback fields and progress is reactive',async()=>{
@@ -153,4 +153,22 @@ test('CONTROL 32 : références documentaires, partage explicite et sauvegarde',
  const box={window:{}};vm.runInNewContext(read('assets/control-backup-review.js'),box);
  const review=box.window.CONTROL_BACKUP_REVIEW.compare({command:{resources:[]},hub:{},automations:{}},{command:{resources:[{id:'a'}]},hub:{},automations:{}});
  assert.equal(review.changes.find(x=>x.key==='resources').removed,1);
+});
+
+test('CONTROL 33 : extraits documentaires approuvés et cloisonnés par projet',()=>{
+ const holder={};new Function('window',read('assets/control-ai-studio-core.js'))(holder);
+ const core=holder.CONTROL_AI_STUDIO_CORE,state=core.empty();
+ const sample={title:'Conditions',content:'Jalon de validation',projectId:'project-a',documentSource:'Cahier v2 p. 3',documentApproved:true};
+ const m=core.memory(state,sample);state.memories.push(m);
+ assert.equal(m.documentSource,sample.documentSource);
+ assert.throws(()=>core.memory(state,{...sample,documentApproved:false}));
+ assert.throws(()=>core.memory(state,{...sample,projectId:'general'}));
+ assert.throws(()=>core.memory(state,{...sample,content:'x'.repeat(1601)}));
+ assert.throws(()=>core.editMemory(state,m.id,{title:m.title,content:'Corrigé'}));
+ const a=core.agent(state,{name:'A',instructions:'Aide',projectId:'project-a',memoryIds:[m.id]});state.agents.push(a);
+ assert.match(core.context(state,a),/Cahier v2 p\. 3/);
+ assert.doesNotMatch(core.context(state,{...a,projectId:'project-b'}),/Cahier v2/);
+ assert.equal(core.validateBackupState(state),state);
+ assert.throws(()=>core.validateBackupState({...state,memories:[{...m,documentApproved:false}]}));
+ assert.doesNotMatch(core.context({...state,memories:[{...m,documentApproved:false}]},a),/Cahier v2/);
 });

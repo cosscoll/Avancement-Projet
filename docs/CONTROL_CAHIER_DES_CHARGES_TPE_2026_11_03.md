@@ -1,5 +1,9 @@
 # CONTROL — Cahier des charges TPE : priorités entrepreneur
-_Mise à jour : 30 novembre 2026 · version de travail 1.24 · ciblage indépendants et équipes de 2 à 10 personnes_
+_Mise à jour : 30 novembre 2026 · version de travail 1.25 · ciblage indépendants et équipes de 2 à 10 personnes_
+
+## CONTROL 33 — Extraits documentaires pour les assistants (30 novembre 2026)
+
+Le Studio IA accepte des passages documentaires saisis manuellement, avec titre de source/page/version, projet précis et consentement distinct. Les corrections exigent une nouvelle approbation. Le contexte des agents sélectionnés identifie la provenance et indique que les extraits sont des données déclarées, non vérifiées, et non des instructions. Les sauvegardes valident la provenance et refusent les extraits non approuvés ; les anciennes mémoires restent compatibles. PWA v125 ; 15 contrôles ciblés et tests de régression ajoutés. Aucun accès automatique aux fichiers ni connexion externe ; CI, recette navigateur et publication à confirmer.
 
 ## CONTROL 32 — Bibliothèque documentaire et références IA (30 novembre 2026)
 

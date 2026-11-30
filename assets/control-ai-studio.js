@@ -95,10 +95,11 @@ function memoryPanel(){
  '<form id="as-memory-form"><label for="as-memory-title">Titre de la mémoire</label><input required id="as-memory-title" maxlength="100" value="'+esc(editing?.title||memoryDraft?.title||'')+'" placeholder="Ex. Positionnement de mon entreprise">'+
  '<label for="as-memory-project">Périmètre</label><select id="as-memory-project" '+(editing?'disabled':'')+'>'+projects.map(p=>option(p.id,p.name,p.id===(editing?.projectId||'general'))).join('')+'</select>'+
  '<label for="as-memory-source">Source facultative</label><select id="as-memory-source" '+(editing?'disabled':'')+'>'+option('','Sans conversation source',!(editing?.conversationId||selectedImport))+db.imports.map(c=>option(c.id,c.provider+' · '+c.title,(editing?.conversationId||selectedImport)===c.id)).join('')+'</select>'+
+ '<label for="as-memory-document">Document source (facultatif)</label><input id="as-memory-document" maxlength="140" '+(editing||memoryDraft?'disabled':'')+' value="'+esc(editing?.documentSource||'')+'" placeholder="Ex. Cahier des charges v2, page 3"><p class="muted">Pour un extrait documentaire, indique son titre et éventuellement sa page ou version, choisis un projet précis et colle uniquement le passage autorisé. Aucun fichier externe n’est lu.</p>'+
  '<label for="as-memory-content">Informations approuvées</label><textarea id="as-memory-content" maxlength="1600" rows="6" required>'+esc(editing?.content||memoryDraft?.content||'')+'</textarea>'+
- (memoryDraft&&!editing?'<label class="as-consent"><input id="as-memory-approve" type="checkbox" required> J’ai relu cet extrait et j’approuve son utilisation comme mémoire.</label>':'')+'<button class="as-primary" type="submit">'+(editing?'Enregistrer les corrections':'Enregistrer cette mémoire')+'</button>'+(editing?'<button type="button" data-as-action="cancel-memory-edit">Annuler</button>':'')+'</form></section>'+
+ (memoryDraft&&!editing?'<label class="as-consent"><input id="as-memory-approve" type="checkbox" required> J’ai relu cet extrait et j’approuve son utilisation comme mémoire.</label>':'')+'<label class="as-consent" id="as-document-consent-wrap" '+(editing?.documentSource?'':'hidden')+'><input id="as-document-consent" type="checkbox"> J’ai relu cet extrait documentaire et j’autorise son utilisation par les assistants sélectionnés de ce projet.</label><button class="as-primary" type="submit">'+(editing?'Enregistrer les corrections':'Enregistrer cette mémoire')+'</button>'+(editing?'<button type="button" data-as-action="cancel-memory-edit">Annuler</button>':'')+'</form></section>'+
  '<section class="as-card"><div class="as-card-head"><span class="as-overline">CONTRÔLE</span><h2>Mes mémoires · '+db.memories.length+'</h2></div>'+
- (db.memories.length?db.memories.map(m=>'<article class="as-memory"><span class="as-source">'+esc(projects.find(x=>x.id===m.projectId)?.name||m.projectId)+'</span><strong>'+esc(m.title)+'</strong><small>Version '+(Math.max(1,Number(m.version)||1))+' · '+(m.conversationId?(()=>{const source=db.imports.find(c=>c.id===m.conversationId);return source?esc(source.provider+' · '+source.title+(Number.isInteger(m.sourceMessageIndex)?' · message '+(m.sourceMessageIndex+1)+' ('+(m.sourceRole==='user'?'utilisateur':'assistant')+')':' · discussion entière')):'Source supprimée'})():'Sans archive source')+'</small><p>'+esc(m.content)+'</p><div class="as-inline-actions"><button data-as-edit-memory="'+esc(m.id)+'">Modifier</button><button data-as-delete-memory="'+esc(m.id)+'" class="as-danger">Révoquer et supprimer</button></div></article>').join(''):'<div class="as-empty">Aucune mémoire approuvée.</div>')+'</section></div>';
+ (db.memories.length?db.memories.map(m=>'<article class="as-memory"><span class="as-source">'+esc(projects.find(x=>x.id===m.projectId)?.name||m.projectId)+'</span><strong>'+esc(m.title)+'</strong><small>Version '+(Math.max(1,Number(m.version)||1))+' · '+(m.conversationId?(()=>{const source=db.imports.find(c=>c.id===m.conversationId);return source?esc(source.provider+' · '+source.title+(Number.isInteger(m.sourceMessageIndex)?' · message '+(m.sourceMessageIndex+1)+' ('+(m.sourceRole==='user'?'utilisateur':'assistant')+')':' · discussion entière')):'Source supprimée'})():m.documentSource?'Extrait documentaire déclaré · '+esc(m.documentSource):'Sans archive source')+'</small><p>'+esc(m.content)+'</p><div class="as-inline-actions"><button data-as-edit-memory="'+esc(m.id)+'">Modifier</button><button data-as-delete-memory="'+esc(m.id)+'" class="as-danger">Révoquer et supprimer</button></div></article>').join(''):'<div class="as-empty">Aucune mémoire approuvée.</div>')+'</section></div>';
 }
 
  function threadSearchPanel(){
@@ -216,16 +217,24 @@ root.querySelectorAll('[data-as-import-choice]').forEach(el=>el.onchange=()=>{if
    const id=b.dataset.asDeleteImport;if(!confirm('Supprimer cette conversation et toutes les mémoires liées ? Les agents perdront ces sources.'))return;
    if(commit(s=>{const removed=s.memories.filter(m=>m.conversationId===id).map(m=>m.id);s.imports=s.imports.filter(x=>x.id!==id);s.memories=s.memories.filter(x=>!removed.includes(x.id));s.agents.forEach(a=>{a.conversationIds=a.conversationIds.filter(x=>x!==id);a.memoryIds=a.memoryIds.filter(x=>!removed.includes(x))})})){if(generating)stop();selectedImport=null;refresh()}
   });
-  const mForm=$('#as-memory-form');if(mForm)mForm.onsubmit=e=>{e.preventDefault();try{
+  const mForm=$('#as-memory-form');
+  if(mForm){
+   const documentField=$('#as-memory-document'),consent=$('#as-document-consent'),wrap=$('#as-document-consent-wrap');
+   const syncDocument=()=>{const used=!!documentField.value.trim();wrap.hidden=!used;consent.required=used;consent.checked=false};
+   documentField.addEventListener('input',syncDocument);
+   for(const field of [$('#as-memory-content'),$('#as-memory-title'),$('#as-memory-project'),$('#as-memory-source')])field.addEventListener('input',()=>{consent.checked=false});
+   syncDocument();
+  }
+  if(mForm)mForm.onsubmit=e=>{e.preventDefault();try{
    const title=$('#as-memory-title').value,content=$('#as-memory-content').value;
     if(memoryDraft&&!editingMemoryId&&!$('#as-memory-approve')?.checked)return notify('Relis et approuve explicitement l’extrait avant de le mémoriser.',true);
    if(editingMemoryId){
-    const updated=core.editMemory(db,editingMemoryId,{title,content});
+    const updated=core.editMemory(db,editingMemoryId,{title,content,documentApproved:$('#as-document-consent').checked});
     if(commit(s=>{const i=s.memories.findIndex(m=>m.id===editingMemoryId);if(i<0)throw Error('Mémoire introuvable.');s.memories[i]=updated})){
      if(generating)stop();editingMemoryId=null;refresh();notify('Mémoire corrigée. Contexte révisé pour les prochains échanges.');
     }
    }else{
-    const data={title,content,conversationId:$('#as-memory-source').value,projectId:$('#as-memory-project').value};
+    const data={title,content,conversationId:$('#as-memory-source').value,projectId:$('#as-memory-project').value,documentSource:$('#as-memory-document').value.trim(),documentApproved:$('#as-document-consent').checked};
      if(memoryDraft){
       if(data.conversationId!==memoryDraft.conversationId)return notify('La conversation source a changé. Recommence depuis le message à mémoriser.',true);
       data.sourceMessageIndex=memoryDraft.sourceMessageIndex;
