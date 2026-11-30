@@ -3722,5 +3722,69 @@
       "Publication non confirmée."
     ],
     "next": "Ajouter un bilan consolidé par objectif, préparer les actions et preuves à vérifier, confirmer le parcours navigateur."
+  },
+  {
+    "schema_version": 2,
+    "id": "control-ia-20261130-132111-goal-progress",
+    "started_at": "2026-11-30T13:21:11Z",
+    "ended_at": "2026-11-30T13:23:18Z",
+    "summary": "CONTROL 37 : tableau consolidé par objectif, missions et blocages, critères avec preuve et confirmation révocable, bilan local prévisualisé et approuvé. PWA v129, cahier v1.29, 15 contrôles ciblés réussis. Publication non confirmée.",
+    "objectives": [
+      {
+        "before": "Objectifs liés aux missions sans bilan commun ni suivi indépendant des critères.",
+        "after": "Progression distincte des missions, reçus de création et critères confirmés, preuves et bilan global.",
+        "acceptance": "Contrôles ciblés de périmètre, critères, preuves, intégrité des groupes et consentement ; navigateur à confirmer."
+      }
+    ],
+    "done": [
+      "Vue Objectifs et avancement, critères confirmés, reçus et missions validées.",
+      "Résultats et preuves déclarées, prochaines étapes et blocages, plans incomplets signalés.",
+      "Confirmation et révocation manuelle des critères.",
+      "Bilan consolidé local avec aperçu exact, contrôle de stockage et consentement avant copie.",
+      "Tests de régression, cache v129, cahier v1.29 ; commit main vérifié."
+    ],
+    "blockers": [
+      "CI native, Chromium et publication publique non confirmés.",
+      "Les reçus attestent la création locale, pas l’exécution ; preuves non certifiées."
+    ],
+    "quality": {
+      "ci": "not_verified",
+      "real_browser_verified": false,
+      "checks_run": [
+        "15 contrôles ciblés V8 et compilation JS"
+      ],
+      "checks_passed": [
+        "15/15 contrôles ciblés"
+      ],
+      "checks_failed": [],
+      "limitations": [
+        "Parcours navigateur et déploiement non validés ; pas de contrôle automatique des preuves."
+      ]
+    },
+    "deliverables": [
+      {
+        "name": "Bilan consolidé des objectifs",
+        "kind": "code",
+        "stage": "merged",
+        "repository": "cosscoll/Avancement-Projet",
+        "ref": "ef916858210b67b857e5bc7944b17d1c3d677f79",
+        "url": "https://github.com/cosscoll/Avancement-Projet/commit/ef916858210b67b857e5bc7944b17d1c3d677f79",
+        "online_url": null,
+        "online_verified_at": null
+      }
+    ],
+    "links": [
+      {
+        "label": "Commit CONTROL 37",
+        "url": "https://github.com/cosscoll/Avancement-Projet/commit/ef916858210b67b857e5bc7944b17d1c3d677f79"
+      }
+    ],
+    "incidents": [],
+    "critique": [
+      "Les critères sont confirmés manuellement, sans garantie de réussite réelle.",
+      "Les reçus historiques ne permettent pas de relier systématiquement une tâche à son état courant.",
+      "Publication non confirmée."
+    ],
+    "next": "Fiabiliser le rattachement des tâches et leur état réel, puis vérifier la recette publique avant la préparation des rapports périodiques locaux."
   }
 ]
