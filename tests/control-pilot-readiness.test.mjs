@@ -37,8 +37,8 @@ test('Synthetic ChatGPT fixture is parsed by the actual Studio core without pers
 });
 test('Participant guide and synthetic archive are precached with versioned PWA assets',()=>{
  for(const asset of ['testeurs.html','assets/control-test-pilot.css','assets/control-test-pilot.js','data/control-pilot-chatgpt.json'])assert.ok(sw.includes("'./"+asset+"'"),asset);
- assert.match(sw,/control-shell-v133/);
- assert.match(sw,/control-public-data-v133/);
+ assert.match(sw,/control-shell-v134/);
+ assert.match(sw,/control-public-data-v134/);
  assert.match(sw,/endsWith\('\.json'\)/);
 });
 test('Report exports only the intentional feedback fields and progress is reactive',async()=>{
@@ -269,11 +269,11 @@ test('CONTROL 40 : version chargée et marqueur public sans fausse certification
  const source=read('assets/command-center.js'),start=source.indexOf('function releaseState('),end=source.indexOf('function settings(){',start);
  const releaseState=new Function(source.slice(start,end)+';return releaseState')();
  const marker=JSON.parse(read('config/release.json'));
- assert.equal(marker.version,'133');
- assert.match(source,/const CONTROL_RELEASE='133'/);
- assert.match(releaseState('133',marker),/correspond/);
+ assert.equal(marker.version,'134');
+ assert.match(source,/const CONTROL_RELEASE='134'/);
+ assert.match(releaseState('134',marker),/correspond/);
  assert.match(releaseState('131',marker),/plus récente/);
- assert.match(releaseState('134',marker),/plus ancien/);
+ assert.match(releaseState('135',marker),/plus ancien/);
  assert.match(releaseState('132',{schema:1,version:132}),/non vérifiable/);
  assert.match(source,/cache:'no-store',credentials:'omit',signal:abort.signal/);
  assert.match(sw,/path\.startsWith\('config\/'\)/);
@@ -291,4 +291,18 @@ test('CONTROL 41 : alertes locales exclusives et rappels sur consentement appare
  assert.equal(notificationDecision('enabled','granted',1,today,null),true);
  assert.doesNotMatch(source,/if\(db\.notifications&&/);
  assert.match(source,/generation!==permissionGeneration/);
+});
+
+test('CONTROL 42 : simulation locale limitée au projet, jamais exécutée',()=>{
+ const source=read('assets/automations-hub.js'),a=source.indexOf('const SCENARIO_CONDITIONS'),b=source.indexOf('function scenarioRows()',a);
+ const {scenarioDraft,scenarioSimulation}=new Function(source.slice(a,b)+';return {scenarioDraft,scenarioSimulation}')();
+ const projects=[{id:'a'},{id:'b'}],input={title:'Retards',project:'a',condition:'overdue',threshold:2},now=new Date(2026,10,30,12);
+ const state={actions:[{title:'A',project:'a',status:'todo',due:'2026-11-29'},{title:'B',project:'b',status:'todo',due:'2026-11-29'},{title:'Done',project:'a',status:'done',due:'2026-11-29'}],missions:[]};
+ const result=scenarioSimulation(input,state,projects,now);
+ assert.equal(result.count,1);assert.equal(result.matched,false);assert.equal(result.executed,false);assert.equal(result.external,false);assert.equal(result.cost,0);
+ assert.equal(scenarioSimulation({...input,threshold:1},state,projects,now).matched,true);
+ assert.throws(()=>scenarioDraft({...input,project:'z'},projects));
+ assert.throws(()=>scenarioDraft({...input,threshold:0},projects));
+ assert.throws(()=>scenarioSimulation(input,{},projects,now));
+ assert.ok(source.indexOf('return scenarios(ctx)')<source.indexOf('await ensure()'));
 });

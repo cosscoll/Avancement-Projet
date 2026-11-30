@@ -2,7 +2,7 @@
    Aucune API privée, dépense, autorisation ou modification d'automatisation. */
 (()=>{'use strict';
 const KEY='control-command-v1',HUB='control-hub-v2',AUTOS='control-automations-v1',OWNER='cosscoll';
-const CONTROL_RELEASE='133';
+const CONTROL_RELEASE='134';
 const DEVICE_NOTIFICATIONS='control-device-notifications-v1',NOTIFIED_DAY='control-notified-day';
 let localStoreCorrupt=false,localLastLoadedRaw=null;
 let db,ctx={projects:[],state:{}},live={},sprints={},sprintLoaded={},sprintLoading=null;
@@ -161,6 +161,7 @@ function manager(){
  const content='<div class="dash-stats"><a href="#/control/inbox" class="stat"><strong>'+db.actions.filter(x=>x&&typeof x.title==='string'&&x.title.trim()&&x.status!=='done'&&x.status!=='cancelled').length+'</strong><span>Actions ouvertes</span></a><a href="#/control/missions" class="stat"><strong>'+db.missions.filter(x=>x.status!=='done').length+'</strong><span>Missions en cours</span></a><a href="#/control/calendar" class="stat"><strong>'+(db.events.filter(x=>x.date>=new Date().toISOString().slice(0,10)).length+db.meetings.filter(x=>Date.parse(x.startsAt)+Number(x.minutes||30)*60000>=Date.now()).length)+'</strong><span>Échéances enregistrées</span></a></div>'+
  note('Assistant de synthèse fondé sur les données disponibles dans CONTROL. Ce n’est pas un modèle IA connecté aux conversations privées : chaque réponse distingue les bilans importés et les données GitHub publiques vérifiées.')+
  '<section class="panel"><div class="sectionhead"><h2>Derniers sprints publics</h2>'+btn('Actualiser','refresh-sprints')+'</div><div id="sprint-overview"><p class="muted">Chargement des rapports enregistrés sur GitHub…</p></div></section>'+
+ box('Scénarios d’automatisation','<p class="muted">Prépare et simule des conditions locales, sans déclenchement automatique.</p><a class="button primary" href="#/automations/scenarios">Simuler un scénario →</a>')+
  box('Centre d’alertes','<p class="muted">Retards, échéances et missions à vérifier, même sans notification navigateur.</p><a class="button primary" href="#/control/alerts">Consulter les alertes →</a>')+
  box('Rapports de pilotage','<p class="muted">Consulte les changements datés, les retards et les priorités actuelles.</p><a class="button primary" href="#/control/reports">Générer un rapport journalier ou hebdomadaire →</a>')+
  box('Orchestrer un objectif','<p class="muted">Définis un objectif, prépare un plan multi-IA puis valide chaque étape avec ses résultats et ses preuves. Aucune IA externe ne se déclenche automatiquement.</p><a class="button primary" href="#/control/missions">Préparer un plan multi-IA →</a>')+

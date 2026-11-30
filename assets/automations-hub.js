@@ -39,7 +39,59 @@ function header(title,subtitle,back='#/automations'){return '<a class="back" hre
 function taskRow(t){const m=meta(t),status=t.source==='Fiche manuelle'?'Fiche locale · statut inconnu':'Archive · statut actuel inconnu';
 return '<a class="auto-task" href="#/automations/'+enc(t.provider)+'/'+enc(t.uid)+'"><div><strong>'+h(m.title||t.title)+'</strong><small>'+h(m.schedule||'Programmation inconnue')+' · '+h(t.projectName||t.project||'Projet non indiqué')+'</small></div><span class="chip">'+h(status)+'</span></a>';
 }
-function overview(ctx){const root=get('#main');root.innerHTML='<div class="toprow"><div><div class="quiet">CENTRE DE PILOTAGE</div><h1>Automatisations</h1><p class="muted">Tâches par IA · objectifs, contraintes, modèles, conversations et accès direct à la gestion.</p></div>'+l('https://chatgpt.com/scheduled','Ouvrir ChatGPT · Planifiées')+'</div>'+localOnlyTag()+'<div class="grid auto-grid">'+activeProviders(ctx).map(p=>cardProvider(ctx,p)).join('')+'</div><section class="panel"><h2>Ce que CONTROL peut gérer</h2><p class="muted">Clique sur une IA pour consulter ses fiches. Les fiches ChatGPT sont des archives datées : leur statut actuel n’est pas connu. Pour Claude, Gemini, Codex et les autres IA, ajoute manuellement les tâches que tu souhaites piloter.</p><p class="muted">Les catégories « modèle » et « quota » restent <strong>non vérifiées</strong> quand le fournisseur ne communique pas le modèle réellement exécuté ou le régime de facturation.</p></section><p id="auto-message" role="status" hidden></p>';}
+const SCENARIO_CONDITIONS=Object.freeze({overdue:'Tâches en retard',today:'Tâches dues aujourd’hui',critical:'Tâches critiques ouvertes',review:'Missions à vérifier'});
+function scenarioDay(date){return date.getFullYear()+'-'+String(date.getMonth()+1).padStart(2,'0')+'-'+String(date.getDate()).padStart(2,'0')}
+function scenarioDue(value){if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;const d=new Date(value+'T00:00:00Z');return Number.isFinite(+d)&&d.toISOString().slice(0,10)===value}
+function scenarioDraft(input,projects){
+ const title=String(input?.title||'').trim(),project=String(input?.project||''),condition=String(input?.condition||''),threshold=Number(input?.threshold);
+ if(!title||title.length>100||!project||!projects.some(p=>p.id===project)||!Object.hasOwn(SCENARIO_CONDITIONS,condition)||!Number.isInteger(threshold)||threshold<1||threshold>100)throw Error('Renseigne un titre, un projet précis, une condition et un seuil de 1 à 100.');
+ return {title,project,condition,threshold,action:'preview-local-summary',mode:'simulation-only'};
+}
+function scenarioSimulation(input,state,projects,now=new Date()){
+ const draft=scenarioDraft(input,projects);
+ if(!state||typeof state!=='object'||Array.isArray(state)||!Number.isFinite(+now)||!Array.isArray(state.actions)||!Array.isArray(state.missions))throw Error('Données locales non vérifiables.');
+ const day=scenarioDay(now),scoped=x=>x&&x.project===draft.project&&typeof x.title==='string'&&x.title.trim();
+ const open=state.actions.filter(x=>scoped(x)&&['todo','doing','review','blocked'].includes(x.status));
+ let rows=[];
+ if(draft.condition==='review')rows=state.missions.filter(x=>scoped(x)&&x.status==='review');
+ if(draft.condition==='overdue')rows=open.filter(x=>scenarioDue(x.due)&&x.due<day);
+ if(draft.condition==='today')rows=open.filter(x=>scenarioDue(x.due)&&x.due===day);
+ if(draft.condition==='critical')rows=open.filter(x=>x.priority==='Critique');
+ return {draft,at:now.toISOString(),count:rows.length,matched:rows.length>=draft.threshold,titles:rows.slice(0,20).map(x=>String(x.title).slice(0,180)),omitted:Math.max(0,rows.length-20),cost:0,external:false,executed:false};
+}
+function scenarioRows(){return Array.isArray(local.scenarios)?local.scenarios:[]}
+function scenarios(ctx){
+ const root=get('#main');
+ root.innerHTML=header('Scénarios locaux','Préparer et simuler une condition sans planification ni exécution')+
+ localOnlyTag()+'<section class="panel"><h2>Préparer un scénario</h2><p class="muted">Déclencheur : contrôle manuel des données présentes sur cet appareil. Action simulée : afficher un résumé local. Aucun accès aux IA, aucun quota et aucun coût facturé par cette simulation. Impossible de programmer ou d’activer un scénario ici.</p>'+
+ '<form id="scenario-form"><label>Nom<input class="field" name="title" maxlength="100" required></label><label>Projet<select class="field" name="project" required><option value="">Choisir un projet</option>'+ctx.projects.map(p=>'<option value="'+h(p.id)+'">'+h(p.name||p.id)+'</option>').join('')+'</select></label><label>Condition<select name="condition" class="field">'+Object.entries(SCENARIO_CONDITIONS).map(([k,v])=>'<option value="'+h(k)+'">'+h(v)+'</option>').join('')+'</select></label><label>Seuil minimum<input type="number" min="1" max="100" step="1" name="threshold" value="1" required class="field"></label><div class="actions"><button type="submit" class="primary">Simuler maintenant</button><button type="button" id="scenario-save">Enregistrer le brouillon</button></div></form><section id="scenario-preview" hidden aria-live="polite"></section></section>'+
+ '<section class="panel"><h2>Brouillons enregistrés</h2>'+(scenarioRows().length?scenarioRows().slice(0,100).map(s=>'<article class="auto-task"><div><strong>'+h(s.title)+'</strong><small>'+h(ctx.projects.find(p=>p.id===s.project)?.name||'Projet indisponible')+' · '+h(SCENARIO_CONDITIONS[s.condition]||'Condition inconnue')+' · seuil '+h(s.threshold)+' · simulation uniquement</small></div><div class="actions"><button type="button" data-scenario-load="'+h(s.id)+'">Charger</button><button type="button" data-scenario-delete="'+h(s.id)+'">Supprimer</button></div></article>').join(''):'<p class="empty">Aucun brouillon enregistré.</p>')+'</section>'+
+ '<section class="panel"><h2>Historique des simulations</h2><p class="muted">Seuls les compteurs, paramètres et dates sont conservés (30 dernières simulations). Aucun titre de tâche ni résultat privé détaillé.</p>'+
+ (Array.isArray(local.scenarioHistory)&&local.scenarioHistory.length?local.scenarioHistory.slice().reverse().slice(0,30).map(s=>'<div class="auto-task"><div><strong>'+h(s.title)+'</strong><small>'+h(s.at)+' · '+h(ctx.projects.find(p=>p.id===s.project)?.name||'Projet indisponible')+' · '+h(SCENARIO_CONDITIONS[s.condition]||'Condition inconnue')+' · '+h(s.count)+' / seuil '+h(s.threshold)+'</small></div><span class="chip">'+(s.matched===true?'Condition satisfaite':'Condition non satisfaite')+' · non exécuté</span></div>').join(''):'<p class="empty">Aucune simulation enregistrée.</p>')+'</section><p id="auto-message" role="status" hidden></p>';
+ const form=get('#scenario-form'),preview=get('#scenario-preview');let pending=null;
+ const read=()=>scenarioDraft(Object.fromEntries(new FormData(form)),ctx.projects);
+ const clear=()=>{pending=null;preview.hidden=true;preview.replaceChildren()};
+ form.addEventListener('input',clear);form.addEventListener('change',clear);
+ form.onsubmit=e=>{e.preventDefault();clear();try{
+  const raw=localStorage.getItem('control-command-v1'),state=raw===null?{actions:[],missions:[]}:JSON.parse(raw);
+  const result=scenarioSimulation(read(),state,ctx.projects);pending={result,raw};preview.hidden=false;
+  preview.innerHTML='<h3>Résultat de la simulation</h3><p><strong>'+result.count+' élément(s) · seuil '+result.draft.threshold+'</strong> · '+(result.matched?'Condition satisfaite':'Condition non satisfaite')+'</p><p>Action hypothétique : '+(result.matched?'afficher un résumé local':'aucune action')+'. Aucune action exécutée, aucune notification envoyée, aucun quota utilisé.</p>'+
+   (result.titles.length?'<ul>'+result.titles.map(t=>'<li>'+h(t)+'</li>').join('')+'</ul>':'')+(result.omitted?'<p>'+result.omitted+' autres éléments comptabilisés.</p>':'')+'<button type="button" id="scenario-history">Conserver le résultat dans l’historique</button>';
+  get('#scenario-history').onclick=()=>{try{
+   if(!pending||JSON.stringify(read())!==JSON.stringify(pending.result.draft)||localStorage.getItem('control-command-v1')!==pending.raw){clear();return toast('Simulation obsolète : recommence le contrôle.')}
+   const {draft,at,count,matched}=pending.result;
+   if(commitDraft(()=>{local.scenarioHistory=(Array.isArray(local.scenarioHistory)?local.scenarioHistory:[]).concat({id:'sim-'+Date.now()+'-'+Math.random().toString(36).slice(2),...draft,at,count,matched}).slice(-30)})){scenarios(ctx);toast('Simulation conservée, aucune action exécutée.')}
+  }catch(error){toast(error.message)}};
+ }catch(error){toast(error.message)}};
+ get('#scenario-save').onclick=()=>{try{
+  const draft=read();if(scenarioRows().length>=100)return toast('Limite de 100 brouillons atteinte.');
+  if(scenarioRows().some(s=>s.title===draft.title&&s.project===draft.project&&s.condition===draft.condition&&s.threshold===draft.threshold))return toast('Ce brouillon existe déjà.');
+  if(commitDraft(()=>{local.scenarios=scenarioRows().concat({id:'scenario-'+Date.now()+'-'+Math.random().toString(36).slice(2),...draft})})){scenarios(ctx);toast('Brouillon enregistré, non activable.')}
+ }catch(error){toast(error.message)}};
+ root.querySelectorAll('[data-scenario-load]').forEach(b=>b.onclick=()=>{try{const draft=scenarioDraft(scenarioRows().find(s=>s.id===b.dataset.scenarioLoad),ctx.projects);for(const key of ['title','project','condition','threshold'])form.elements[key].value=draft[key];clear();form.scrollIntoView({block:'nearest'})}catch(error){toast(error.message)}});
+ root.querySelectorAll('[data-scenario-delete]').forEach(b=>b.onclick=()=>{if(!confirm('Supprimer ce brouillon local ? Les simulations déjà enregistrées sont conservées.'))return;if(commitDraft(()=>{local.scenarios=scenarioRows().filter(s=>s.id!==b.dataset.scenarioDelete)})){scenarios(ctx);toast('Brouillon supprimé.')}});
+}
+function overview(ctx){const root=get('#main');root.innerHTML='<div class="toprow"><div><div class="quiet">CENTRE DE PILOTAGE</div><h1>Automatisations</h1><p class="muted">Tâches par IA · objectifs, contraintes, modèles, conversations et accès direct à la gestion.</p></div>'+l('https://chatgpt.com/scheduled','Ouvrir ChatGPT · Planifiées')+'</div>'+localOnlyTag()+'<section class="panel"><h2>Scénarios et simulations</h2><p class="muted">Préparer des conditions et simuler leurs résultats à la demande, sans activation.</p><a class="button primary" href="#/automations/scenarios">Ouvrir les scénarios locaux</a></section><div class="grid auto-grid">'+activeProviders(ctx).map(p=>cardProvider(ctx,p)).join('')+'</div><section class="panel"><h2>Ce que CONTROL peut gérer</h2><p class="muted">Clique sur une IA pour consulter ses fiches. Les fiches ChatGPT sont des archives datées : leur statut actuel n’est pas connu. Pour Claude, Gemini, Codex et les autres IA, ajoute manuellement les tâches que tu souhaites piloter.</p><p class="muted">Les catégories « modèle » et « quota » restent <strong>non vérifiées</strong> quand le fournisseur ne communique pas le modèle réellement exécuté ou le régime de facturation.</p></section><p id="auto-message" role="status" hidden></p>';}
 function provider(ctx,id){const root=get('#main'),p=activeProviders(ctx).find(x=>x.id===id);
 if(!p){root.innerHTML=header('IA introuvable','','#/automations');return}
 const items=listFor(ctx,id);
@@ -100,7 +152,7 @@ form.onsubmit=e=>{e.preventDefault();const v=values();for(const k of ['conversat
 get('#auto-copy').onclick=async()=>{const v=values();const draft='DEMANDE DE MODIFICATION — '+id+'\nAutomatisation : '+(v.title||task.title)+'\nFréquence : '+v.schedule+'\nProjet : '+(project?.name||'Non associé')+'\nModèle souhaité/indiqué : '+v.model+'\nType d’utilisation : '+v.usage+'\nObjectif :\n'+v.objective+'\nRègles :\n'+v.rules+'\nContraintes :\n'+v.constraints+'\n\nIMPORTANT : vérifier l’automatisation existante et ses limites, ne pas créer de doublon. Appliquer uniquement après mon approbation explicite et ne jamais engager de dépense.';try{await navigator.clipboard.writeText(draft);toast('Demande copiée. Ouvre ensuite '+id+' pour modifier réellement la tâche.')}catch{toast('Impossible de copier automatiquement : vérifie les permissions du navigateur.')}};
 }
 async function ensure(){if(fetched)return;if(!fetching)fetching=fetch('./data/automations.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('missing');return r.json()}).then(d=>{if(Array.isArray(d.tasks))seeded=d.tasks.filter(x=>x.active_at_last_check===true).map(t=>({...t,uid:'chatgpt-'+t.id,provider:'ChatGPT',project:t.id,projectName:t.projectName||t.title,snapshotStatus:'unknown',verified_at:d.verified_at,source:'Archive datée'}));fetched=true}).catch(()=>{seeded=[];fetched=true}).finally(()=>{fetching=null});await fetching;}
-async function render(ctx){const hash=decodeURIComponent(location.hash.slice(1)),parts=hash.split('/').filter(Boolean);if(parts[0]!=='automations')return;get('#main').innerHTML='<p class="muted">Chargement du registre d’automatisations…</p>';await ensure();if(decodeURIComponent(location.hash.slice(1))!==hash)return;
+async function render(ctx){const hash=decodeURIComponent(location.hash.slice(1)),parts=hash.split('/').filter(Boolean);if(parts[0]!=='automations')return;local=getLocal();if(parts.length===2&&parts[1]==='scenarios')return scenarios(ctx);get('#main').innerHTML='<p class="muted">Chargement du registre d’automatisations…</p>';await ensure();if(decodeURIComponent(location.hash.slice(1))!==hash)return;
 if(parts.length===1)return overview(ctx);
 if(parts.length===2)return provider(ctx,parts[1]);
 return detail(ctx,parts[1],parts.slice(2).join('/'));

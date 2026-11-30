@@ -25,6 +25,8 @@ function list(data){
  result.push({key:'custom-projects',label:'Projets personnalisés',after:customProjects});
  for(const [bucket,label] of [['imports','Conversations du Studio IA'],['memories','Mémoires du Studio IA'],['agents','Agents du Studio IA']])result.push({key:'studio-'+bucket,label,after:amount(studio[bucket])});
  result.push({key:'automations',label:'Brouillons de programmation',after:automationCount});
+ result.push({key:'scenarios',label:'Scénarios locaux',after:amount(automations.scenarios)});
+ result.push({key:'scenario-history',label:'Historique des simulations',after:amount(automations.scenarioHistory)});
  return result;
 }
 // Serialized data comes from verified JSON, never an executable object source.
@@ -66,6 +68,7 @@ function compare(next,current){
   if(x.key==='custom-projects'){
    return {...x,before:oldCount,...compareRecords(next.hub.custom,previous.hub?.custom)};
   }
+  if(x.key==='scenarios'||x.key==='scenario-history'){const field=x.key==='scenarios'?'scenarios':'scenarioHistory';return {...x,before:oldCount,...compareRecords(next.automations[field],previous.automations?.[field])};}
   if(x.key.startsWith('studio-')){
    const field=x.key.slice('studio-'.length);
    return {...x,before:oldCount,...compareRecords(keepStudio.studio?.[field],previous.studio?.[field])};

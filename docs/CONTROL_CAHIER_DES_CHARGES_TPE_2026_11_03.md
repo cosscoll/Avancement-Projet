@@ -1,5 +1,9 @@
 # CONTROL — Cahier des charges TPE : priorités entrepreneur
-_Mise à jour : 30 novembre 2026 · version de travail 1.33 · ciblage indépendants et équipes de 2 à 10 personnes_
+_Mise à jour : 30 novembre 2026 · version de travail 1.34 · ciblage indépendants et équipes de 2 à 10 personnes_
+
+## CONTROL 42 — Scénarios locaux et simulations manuelles (30 novembre 2026)
+
+Le registre des automatisations propose un espace distinct de scénarios à condition et seuil, limité à un projet identifié : retards, échéances du jour, tâches critiques ou missions à vérifier. L’action hypothétique est un résumé local ; aucune programmation, API, IA, quota ou activation. Les brouillons et les trente dernières simulations volontairement conservées sont inclus dans la comparaison de sauvegardes. Les titres des tâches ne figurent pas dans l’historique. PWA v134 ; 16 contrôles ciblés, recette navigateur et publication non confirmées.
 
 ## CONTROL 41 — Centre d’alertes et préférences par appareil (30 novembre 2026)
 
