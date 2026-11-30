@@ -3595,5 +3595,69 @@
       "Le déploiement reste non confirmé."
     ],
     "next": "Préparer un orchestrateur local de missions fondé sur les projets, preuves et permissions, et confirmer la recette publique."
+  },
+  {
+    "schema_version": 2,
+    "id": "control-ia-20261130-111310-ordered-orchestration",
+    "started_at": "2026-11-30T11:13:10Z",
+    "ended_at": "2026-11-30T11:14:54Z",
+    "summary": "CONTROL 35 : orchestration locale de quatre missions ordonnées, progression, étape suivante et vérification humaine des preuves. PWA v127, cahier v1.27, 14 contrôles ciblés réussis. Publication non confirmée.",
+    "objectives": [
+      {
+        "before": "Les quatre missions préparées étaient indépendantes, sans suivi commun ni validation des preuves.",
+        "after": "Plan lié, étapes dépendantes, résultat et preuve obligatoires pour validation, progression visible.",
+        "acceptance": "Contrôles ciblés d’ordre, preuves, intégrité et compatibilité ; recette navigateur à confirmer."
+      }
+    ],
+    "done": [
+      "Identifiant de plan et ordre de progression des quatre missions.",
+      "Accès depuis le centre de pilotage et suivi visible des étapes.",
+      "Blocage des étapes non prêtes, vérification humaine et preuve déclarée obligatoires.",
+      "Préservation des validations antérieures pendant les étapes suivantes.",
+      "Tests de régression, cache v127, cahier v1.27, commit main vérifié."
+    ],
+    "blockers": [
+      "CI native, Chromium et publication publique non confirmés.",
+      "Aucune exécution automatique des fournisseurs ni certification externe des preuves."
+    ],
+    "quality": {
+      "ci": "not_verified",
+      "real_browser_verified": false,
+      "checks_run": [
+        "14 contrôles ciblés V8 et compilation JS"
+      ],
+      "checks_passed": [
+        "14/14 contrôles ciblés"
+      ],
+      "checks_failed": [],
+      "limitations": [
+        "Parcours UI et déploiement non validés ; preuves uniquement déclaratives."
+      ]
+    },
+    "deliverables": [
+      {
+        "name": "Orchestrateur local ordonné et preuves",
+        "kind": "code",
+        "stage": "merged",
+        "repository": "cosscoll/Avancement-Projet",
+        "ref": "c43e7ee95ae7bee01bb15362a9e21373868e6d9e",
+        "url": "https://github.com/cosscoll/Avancement-Projet/commit/c43e7ee95ae7bee01bb15362a9e21373868e6d9e",
+        "online_url": null,
+        "online_verified_at": null
+      }
+    ],
+    "links": [
+      {
+        "label": "Commit CONTROL 35",
+        "url": "https://github.com/cosscoll/Avancement-Projet/commit/c43e7ee95ae7bee01bb15362a9e21373868e6d9e"
+      }
+    ],
+    "incidents": [],
+    "critique": [
+      "La séquence est fixe, pas une décomposition intelligente d’objectif par modèle.",
+      "La preuve et son approbation ne certifient pas la réalité de la livraison.",
+      "La publication reste non confirmée."
+    ],
+    "next": "Relier les plans d’objectifs et les missions, renforcer la transmission des résultats et confirmer le parcours réel sur navigateur."
   }
 ]
