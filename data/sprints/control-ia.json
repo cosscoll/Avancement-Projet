@@ -3659,5 +3659,68 @@
       "La publication reste non confirmée."
     ],
     "next": "Relier les plans d’objectifs et les missions, renforcer la transmission des résultats et confirmer le parcours réel sur navigateur."
+  },
+  {
+    "schema_version": 2,
+    "id": "control-ia-20261130-130525-mission-handoff",
+    "started_at": "2026-11-30T13:05:25Z",
+    "ended_at": "2026-11-30T13:07:04Z",
+    "summary": "CONTROL 36 : transmission sélective des résultats et preuves validés entre missions ; lien des objectifs enregistrés aux parcours multi-IA. PWA v128, cahier v1.28, 14 contrôles ciblés réussis. Publication non confirmée.",
+    "objectives": [
+      {
+        "before": "Missions ordonnées mais sans transmission structurée des résultats ni association aux objectifs.",
+        "after": "Préparation liée à un objectif, partage sélectif des résultats antérieurs validés, aperçu exact et consentement renouvelé.",
+        "acceptance": "Contrôles ciblés de sélection, périmètre, ordre et préparation des objectifs ; recette navigateur à confirmer."
+      }
+    ],
+    "done": [
+      "Choix facultatif des résultats et preuves antérieurs validés.",
+      "Réinitialisation du consentement après modification, contrôle du texte exact avant copie et blocage en cas de stockage modifié.",
+      "Préparation de missions depuis un objectif enregistré avec critères et association conservée si le contenu ne change pas.",
+      "Tests de régression, cache v128, cahier v1.28 ; commit main vérifié."
+    ],
+    "blockers": [
+      "CI native, Chromium et publication publique non confirmés.",
+      "Aucune exécution automatique ou transmission directe vers les comptes IA."
+    ],
+    "quality": {
+      "ci": "not_verified",
+      "real_browser_verified": false,
+      "checks_run": [
+        "14 contrôles ciblés V8 et compilation JS"
+      ],
+      "checks_passed": [
+        "14/14 contrôles ciblés"
+      ],
+      "checks_failed": [],
+      "limitations": [
+        "Parcours UI et déploiement non validés ; preuves déclaratives."
+      ]
+    },
+    "deliverables": [
+      {
+        "name": "Continuité des missions et liaison des objectifs",
+        "kind": "code",
+        "stage": "merged",
+        "repository": "cosscoll/Avancement-Projet",
+        "ref": "7ab7e7be9fdc113f2f12b2aeeef4ba65d0e289ae",
+        "url": "https://github.com/cosscoll/Avancement-Projet/commit/7ab7e7be9fdc113f2f12b2aeeef4ba65d0e289ae",
+        "online_url": null,
+        "online_verified_at": null
+      }
+    ],
+    "links": [
+      {
+        "label": "Commit CONTROL 36",
+        "url": "https://github.com/cosscoll/Avancement-Projet/commit/7ab7e7be9fdc113f2f12b2aeeef4ba65d0e289ae"
+      }
+    ],
+    "incidents": [],
+    "critique": [
+      "Les résultats restent copiés manuellement ; aucune IA externe déclenchée.",
+      "L’association est volontairement limitée aux objectifs dont le contenu initial est conservé.",
+      "Publication non confirmée."
+    ],
+    "next": "Ajouter un bilan consolidé par objectif, préparer les actions et preuves à vérifier, confirmer le parcours navigateur."
   }
 ]
