@@ -3850,5 +3850,69 @@
       "La publication reste non confirmée."
     ],
     "next": "Rapports journaliers et hebdomadaires à la demande, fondés sur les états locaux datés, puis recette navigateur."
+  },
+  {
+    "schema_version": 2,
+    "id": "control-ia-20261130-135026-period-reports",
+    "started_at": "2026-11-30T13:50:26Z",
+    "ended_at": "2026-11-30T13:52:35Z",
+    "summary": "CONTROL 39 : rapports journaliers et hebdomadaires à la demande, activité datée, état actuel, échéances et priorités par projet, aperçu et consentement avant copie. PWA v131, cahier v1.31, 15 contrôles ciblés réussis. Publication non confirmée.",
+    "objectives": [
+      {
+        "before": "Pas de rapport périodique consolidé à la demande depuis le centre de pilotage.",
+        "after": "Rapport local d'aujourd'hui ou des sept derniers jours, filtrable par projet, avec distinction entre historique disponible et état actuel.",
+        "acceptance": "Contrôles ciblés des périodes, données, périmètre et consentement ; navigateur à confirmer."
+      }
+    ],
+    "done": [
+      "Rapports accessibles depuis le centre de pilotage et les outils.",
+      "Activité datée, état actuel, retards et priorités proposées.",
+      "Filtre par projet et exclusion signalée des éléments sans projet identifié.",
+      "Prévisualisation, consentement et contrôle d'obsolescence avant copie.",
+      "Tests de régression, cache v131, cahier v1.31 ; commit main vérifié."
+    ],
+    "blockers": [
+      "CI native, Chromium et publication publique non confirmés.",
+      "Historique incomplet : modifications et suppressions passées non reconstructibles, aucune synchronisation externe."
+    ],
+    "quality": {
+      "ci": "not_verified",
+      "real_browser_verified": false,
+      "checks_run": [
+        "15 contrôles ciblés V8 et compilation JS"
+      ],
+      "checks_passed": [
+        "15/15 contrôles ciblés"
+      ],
+      "checks_failed": [],
+      "limitations": [
+        "Pas de parcours navigateur complet ni de vérification du déploiement."
+      ]
+    },
+    "deliverables": [
+      {
+        "name": "Rapports de pilotage locaux",
+        "kind": "code",
+        "stage": "merged",
+        "repository": "cosscoll/Avancement-Projet",
+        "ref": "b3d58a8ebdac30fe82213cbab9a13f61d69b2fd6",
+        "url": "https://github.com/cosscoll/Avancement-Projet/commit/b3d58a8ebdac30fe82213cbab9a13f61d69b2fd6",
+        "online_url": null,
+        "online_verified_at": null
+      }
+    ],
+    "links": [
+      {
+        "label": "Commit CONTROL 39",
+        "url": "https://github.com/cosscoll/Avancement-Projet/commit/b3d58a8ebdac30fe82213cbab9a13f61d69b2fd6"
+      }
+    ],
+    "incidents": [],
+    "critique": [
+      "Période de sept jours calendaires glissants, non semaine ISO.",
+      "Les rapports sont des instantanés locaux et ne certifient pas la réalisation effective.",
+      "Aucune automatisation créée ou activée."
+    ],
+    "next": "Fiabiliser le parcours de publication et la recette navigateur, puis renforcer les notifications locales et la préparation d'automatisations sans activation."
   }
 ]
