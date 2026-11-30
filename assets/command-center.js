@@ -89,11 +89,77 @@ function reply(question,project){const q=question.toLowerCase(),guess=project?[]
  }
  return blocks.join('\n\n————\n\n')+'\n\nSources : rapports renseignés, données locales et références publiques datées. Aucune lecture automatique de conversations privées ; vérifie les preuves avant toute décision.';
 }
+function reportDay(value){
+ const d=new Date(value);if(!Number.isFinite(+d))return '';
+ const p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());
+}
+function reportDateValid(value){
+ if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;
+ const d=new Date(value+'T12:00:00');return reportDay(d)===value;
+}
+function buildPeriodReport(state,projects,project,days,now=new Date()){
+ if(![1,7].includes(days)||!Number.isFinite(+now))throw Error('Période invalide.');
+ const names=new Map(projects.filter(p=>p&&typeof p.id==='string'&&p.id).map(p=>[p.id,String(p.name||p.id)]));
+ if(project&&!names.has(project))throw Error('Projet introuvable.');
+ const from=new Date(+now);from.setHours(0,0,0,0);from.setDate(from.getDate()-(days-1));
+ const today=reportDay(now),end=new Date(+now);end.setDate(end.getDate()+7);const nextDay=reportDay(end);
+ const rows=k=>Array.isArray(state[k])?state[k].filter(Boolean):[];
+ const inScope=x=>names.has(x.project)&&(!project||x.project===project);
+ const inPeriod=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}T/.test(v)&&Number.isFinite(Date.parse(v))&&Date.parse(v)>=+from&&Date.parse(v)<=+now;
+ const tasks=rows('actions').filter(inScope),missions=rows('missions').filter(inScope),goals=rows('goalPlans').filter(inScope),decisions=rows('decisions').filter(inScope);
+ const open=tasks.filter(t=>['todo','doing','review','blocked'].includes(t.status));
+ const overdue=open.filter(t=>reportDateValid(t.due)&&t.due<today);
+ const soon=open.filter(t=>reportDateValid(t.due)&&t.due>=today&&t.due<=nextDay);
+ const priority=t=>({'Critique':0,'Haute':1,'Normale':2,'Basse':3})[t.priority]??4;
+ const sorted=open.slice().sort((a,b)=>Number(overdue.includes(b))-Number(overdue.includes(a))||priority(a)-priority(b)||String(reportDateValid(a.due)?a.due:'9999').localeCompare(String(reportDateValid(b.due)?b.due:'9999')));
+ const byProject=[...names].filter(([pid])=>!project||pid===project).map(([pid,name])=>({name,open:open.filter(t=>t.project===pid).length,overdue:overdue.filter(t=>t.project===pid).length,missions:missions.filter(m=>m.project===pid&&['todo','doing','review'].includes(m.status)).length,goals:goals.filter(g=>g.project===pid).length}));
+ const criteria=goals.flatMap(g=>goalProgress(g,rows('missions'),rows('operatorAudit'),rows('actions')).criteria.map(r=>({...r,project:g.project})));
+ const activity=[
+ ['Tâches créées',tasks.filter(t=>inPeriod(t.at))],
+ ['Tâches actuellement terminées, clôture datée dans la période',tasks.filter(t=>t.status==='done'&&inPeriod(t.closedAt))],
+ ['Missions dont le dernier suivi est daté dans la période',missions.filter(m=>inPeriod(m.updated))],
+ ['Décisions dont la dernière version est datée dans la période',decisions.filter(d=>inPeriod(d.updatedAt||d.at))],
+ ['Objectifs créés',goals.filter(g=>inPeriod(g.at))],
+ ['Critères actuellement confirmés, confirmation datée dans la période',criteria.filter(r=>r.review&&inPeriod(r.review.at)).map(r=>({project:r.project,title:r.step.title}))]];
+ const uncertain=tasks.filter(t=>!['todo','doing','review','blocked','done','cancelled'].includes(t.status)).length;
+ const excluded=['actions','missions','goalPlans','decisions'].reduce((n,k)=>n+rows(k).filter(x=>!names.has(x.project)).length,0);
+ const label=x=>String(x.title||x.goal||'Sans intitulé').replace(/[\r\n\t]+/g,' ').slice(0,180);
+ const line=x=>'• '+names.get(x.project)+' — '+label(x);
+ const lines=['RAPPORT DE PILOTAGE LOCAL',project?names.get(project):'Tous les projets identifiés','Période : '+reportDay(from)+' au '+today+' (heure locale du navigateur)','Établi le '+now.toLocaleString('fr-FR'),'','ACTIVITÉ DATÉE — données encore présentes dans CONTROL'];
+ for(const [title,items] of activity){lines.push(title+' : '+items.length,...items.slice(0,20).map(line));if(items.length>20)lines.push('… '+(items.length-20)+' autres éléments comptabilisés.')}
+ lines.push('','ÉTAT ACTUEL — distinct de la période','Tâches ouvertes : '+open.length+' · En retard : '+overdue.length+' · Échéance dans les 7 prochains jours (aujourd’hui inclus) : '+soon.length,'Missions ouvertes : '+missions.filter(m=>['todo','doing','review'].includes(m.status)).length+' · À vérifier : '+missions.filter(m=>m.status==='review').length,'Critères confirmés manuellement : '+criteria.filter(r=>r.review).length+' / '+criteria.length,'Tâches au statut inconnu : '+uncertain,'','PAR PROJET',...byProject.map(p=>p.name+' : '+p.open+' tâche(s) ouverte(s), '+p.overdue+' en retard, '+p.missions+' mission(s) ouverte(s), '+p.goals+' objectif(s)'));
+ lines.push('','PRIORITÉS PROPOSÉES — tâches ouvertes (retard, priorité déclarée, échéance)',...sorted.slice(0,5).map(t=>line(t)+' · '+String(t.priority||'Priorité non renseignée')+' · '+(reportDateValid(t.due)?t.due:'Échéance inconnue')));
+ if(!sorted.length)lines.push('Aucune tâche ouverte identifiable.');
+ lines.push('','LIMITES','Instantané local : les suppressions, changements d’état antérieurs et clôtures sans date ne peuvent pas être reconstruits. Les dernières mises à jour ne prouvent pas un travail exécuté. Les preuves externes ne sont pas certifiées. '+excluded+' élément(s) sans projet identifié exclus du périmètre global. Aucune lecture des comptes IA ou synchronisation externe.');
+ return {text:lines.join('\n'),open:open.length,overdue:overdue.length,criteriaVerified:criteria.filter(r=>r.review).length,criteriaTotal:criteria.length,activity:activity.map(([label,items])=>({label,count:items.length})),from:reportDay(from),to:today};
+}
+function reports(){
+ const wanted=new URLSearchParams(location.hash.split('?')[1]||'').get('project')||'';
+ $('#main').innerHTML=view('Rapports de pilotage','Synthèses journalières et hebdomadaires à la demande',note('Rapport local, sans programmation ni envoi automatique. Les dates correspondent au fuseau horaire de cet appareil. Les détails et preuves privées ne sont pas repris.')+
+ box('Préparer le rapport','<form id="period-report-form"><label>Projet<select name="project" class="field">'+projopts(wanted)+'</select></label><label>Période<select name="days" class="field"><option value="1">Aujourd’hui</option><option value="7">Sept derniers jours calendaires</option></select></label><button class="primary">Générer le rapport</button></form>')+
+ '<section id="period-report-preview" class="panel" hidden><h2>Rapport généré</h2><div id="period-report-counts" class="dash-stats"></div><pre id="period-report-text" class="auto-text" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre><label><input id="period-report-consent" type="checkbox"> J’ai relu le rapport et je suis autorisé à le partager.</label><div class="actions"><button type="button" class="primary" id="period-report-copy">Copier le rapport</button><button type="button" id="period-report-cancel">Fermer le rapport</button></div></section><p id="period-report-status" role="status" aria-live="polite"></p>');
+ const form=$('#period-report-form'),preview=$('#period-report-preview'),status=$('#period-report-status'),consent=$('#period-report-consent');let draft=null;
+ const clear=()=>{draft=null;preview.hidden=true;consent.checked=false;$('#period-report-text').textContent=''};
+ form.addEventListener('change',clear);$('#period-report-cancel').onclick=clear;
+ registerForm('#period-report-form',f=>{
+  clear();
+  if(localStoreCorrupt){status.textContent='Stockage illisible : aucun rapport généré.';return}
+  if(localStorage.getItem(KEY)!==localLastLoadedRaw){status.textContent='Données modifiées ailleurs : recharge CONTROL.';return}
+  try{
+   const report=buildPeriodReport(db,ctx.projects,String(f.get('project')||''),Number(f.get('days')),new Date());
+   draft={text:report.text,raw:localLastLoadedRaw};$('#period-report-text').textContent=report.text;
+   $('#period-report-counts').innerHTML=[['Tâches ouvertes',report.open],['Retards',report.overdue],['Critères confirmés',report.criteriaVerified+' / '+report.criteriaTotal]].map(([label,n])=>'<div class="stat"><strong>'+h(n)+'</strong><span>'+h(label)+'</span></div>').join('');
+   preview.hidden=false;status.textContent='Rapport généré localement. Rien n’est envoyé.';
+  }catch(error){status.textContent=String(error.message||error)}
+ });
+ $('#period-report-copy').onclick=()=>{if(!draft||!consent.checked||preview.hidden)return toast('Relis et approuve le rapport avant de le copier.');if(localStorage.getItem(KEY)!==draft.raw||$('#period-report-text').textContent!==draft.text){clear();status.textContent='Rapport devenu obsolète : recharge et génère un nouveau rapport.';return}copy(draft.text)};
+}
 function manager(){
  const k=new URLSearchParams(location.hash.split('?')[1]||'').get('project')||'',options=projopts(k,true);
  const content='<div class="dash-stats"><a href="#/control/inbox" class="stat"><strong>'+db.actions.filter(x=>x&&typeof x.title==='string'&&x.title.trim()&&x.status!=='done'&&x.status!=='cancelled').length+'</strong><span>Actions ouvertes</span></a><a href="#/control/missions" class="stat"><strong>'+db.missions.filter(x=>x.status!=='done').length+'</strong><span>Missions en cours</span></a><a href="#/control/calendar" class="stat"><strong>'+(db.events.filter(x=>x.date>=new Date().toISOString().slice(0,10)).length+db.meetings.filter(x=>Date.parse(x.startsAt)+Number(x.minutes||30)*60000>=Date.now()).length)+'</strong><span>Échéances enregistrées</span></a></div>'+
  note('Assistant de synthèse fondé sur les données disponibles dans CONTROL. Ce n’est pas un modèle IA connecté aux conversations privées : chaque réponse distingue les bilans importés et les données GitHub publiques vérifiées.')+
  '<section class="panel"><div class="sectionhead"><h2>Derniers sprints publics</h2>'+btn('Actualiser','refresh-sprints')+'</div><div id="sprint-overview"><p class="muted">Chargement des rapports enregistrés sur GitHub…</p></div></section>'+
+ box('Rapports de pilotage','<p class="muted">Consulte les changements datés, les retards et les priorités actuelles.</p><a class="button primary" href="#/control/reports">Générer un rapport journalier ou hebdomadaire →</a>')+
  box('Orchestrer un objectif','<p class="muted">Définis un objectif, prépare un plan multi-IA puis valide chaque étape avec ses résultats et ses preuves. Aucune IA externe ne se déclenche automatiquement.</p><a class="button primary" href="#/control/missions">Préparer un plan multi-IA →</a>')+
  '<section class="panel"><div class="sectionhead"><h2>Chef de projet central</h2>'+tag('Sources vérifiables')+'</div><label>Périmètre<select id="c-project" class="field">'+options+'</select></label><div class="messages" id="c-messages">'+(db.messages.length?db.messages.slice(-12).map(m=>'<div class="pilot-message '+(m.role==='user'?'pilot-user':'pilot-answer')+'"><span class="muted">'+h(m.role==='user'?'Vous':'CONTROL · synthèse locale')+' · '+date(m.at)+'</span><p>'+h(m.text)+'</p></div>').join(''):'<p class="empty">Demande « Où en sont mes projets ? » ou « Quelles sont les prochaines priorités ? ».</p>')+'</div>'+
  '<form id="c-ask"><label>Question<input class="field" name="question" required maxlength="900" placeholder="Où en est UCP sur chaque IA ?"></label><div class="actions"><button class="primary">Interroger CONTROL</button>'+btn('Préparer un briefing ChatGPT','brief')+href('https://chatgpt.com/','Ouvrir ChatGPT')+'</div></form></section>'+
@@ -1071,7 +1137,7 @@ function tools(){
  const groups=[
   {name:'Essentiels',subtitle:'Ce que tu utilises au quotidien',open:true,tools:[['aistudio','Comptes IA & agents','Importer des conversations et personnaliser des assistants'],['localai','CONTROL IA locale','Discuter avec un vrai modèle gratuit'],['command','Claude & Gemini','Préparer et centraliser les missions'],['lab','Laboratoire IA','Créer des briefs et contrôler les réponses'],['library','Ressources','Tes liens et documents'],['search','Rechercher','Retrouver un projet ou un fichier']]},
   {name:'Explorer',subtitle:'Apprendre, créer et publier',open:false,tools:[['webbuilder','Constructeur de sites','Modèles éditables, aperçu et export HTML/CSS'],['catalog','Bibliothèques IA','87 outils et 12 kits pratiques'],['deploy','Mise en ligne','Guides GitHub, IONOS et autres'],['activity','GitHub et tests','Suivi des dépôts publics']]},
-  {name:'Organiser',subtitle:'Planifier et garder le contrôle',open:false,tools:[['missions','Toutes les missions','Suivi détaillé et historique'],['meetings','Visios et rendez-vous','Équipe, clients et prospects'],['calendar','Calendrier','Échéances enregistrées'],['memory','Décisions','Historique de projet'],['goals','Planifier un objectif','Étapes modifiables et sources locales'],['budget','Budget et quotas','Suivi déclaratif des coûts'],['backup','Sauvegardes','Exporter ou importer tes données'],['settings','Paramètres','Règles et confidentialité'],['inbox','À traiter','Actions prioritaires']]}
+  {name:'Organiser',subtitle:'Planifier et garder le contrôle',open:false,tools:[['missions','Toutes les missions','Suivi détaillé et historique'],['meetings','Visios et rendez-vous','Équipe, clients et prospects'],['calendar','Calendrier','Échéances enregistrées'],['memory','Décisions','Historique de projet'],['goals','Planifier un objectif','Étapes modifiables et sources locales'],['reports','Rapports de pilotage','Synthèses journalières et hebdomadaires'],['budget','Budget et quotas','Suivi déclaratif des coûts'],['backup','Sauvegardes','Exporter ou importer tes données'],['settings','Paramètres','Règles et confidentialité'],['inbox','À traiter','Actions prioritaires']]}
  ];
  const markup=groups.map((group,index)=>'<details class="clarity-toolgroup" '+(group.open?'open':'')+'><summary><span><strong>'+h(group.name)+'</strong><small>'+h(group.subtitle)+'</small></span><span class="clarity-chevron">⌄</span></summary><div class="clarity-toolcards">'+group.tools.map(([route,title,description])=>'<a class="clarity-tool-link" href="#/control/'+h(route)+'"><strong>'+h(title)+'</strong><small>'+h(description)+'</small><span aria-hidden="true">→</span></a>').join('')+'</div></details>').join('');
  const finder='<section class="shell-tools-search" aria-label="Rechercher un outil">'+
@@ -1664,6 +1730,6 @@ function paintSprints(selector,onlyBlockers=false){const out=$(selector);if(!out
  const n=Object.keys(sprintLoaded).length;if(n<SPRINT_IDS.length)out.innerHTML+=tiny((SPRINT_IDS.length-n)+' source(s) non vérifiée(s), information potentiellement partielle.');
  out.innerHTML+=tiny('Ces données sont des journaux GitHub, pas un suivi en direct de ChatGPT. Le statut en ligne nécessite une preuve de recette réelle.');
 }
-function render(input){ctx=input||ctx;init();try{const today=window.CONTROL_TASKS?.localDay()||new Date().toISOString().slice(0,10),n=db.actions.filter(a=>a&&typeof a.title==='string'&&a.title.trim()&&a.status!=='done'&&a.status!=='cancelled'&&window.CONTROL_TASKS?.category(a,today)==='overdue').length;if(db.notifications&&n>0&&typeof Notification!=='undefined'&&Notification.permission==='granted'&&localStorage.getItem('control-notified-day')!==today){new Notification('CONTROL · Échéances',{body:n+' action(s) locale(s) en retard. Ouvre « À traiter ».',tag:'control-overdue'});localStorage.setItem('control-notified-day',today)}}catch{}const page=route().page;const pages={manager,team,clients,audit:auditData,tools,aistudio,webbuilder,meetings,command,localai,lab,inbox:intake,missions,calendar,activity,library,catalog,deploy,memory,goals,budget,backup,settings,search};(pages[page]||manager)()}
+function render(input){ctx=input||ctx;init();try{const today=window.CONTROL_TASKS?.localDay()||new Date().toISOString().slice(0,10),n=db.actions.filter(a=>a&&typeof a.title==='string'&&a.title.trim()&&a.status!=='done'&&a.status!=='cancelled'&&window.CONTROL_TASKS?.category(a,today)==='overdue').length;if(db.notifications&&n>0&&typeof Notification!=='undefined'&&Notification.permission==='granted'&&localStorage.getItem('control-notified-day')!==today){new Notification('CONTROL · Échéances',{body:n+' action(s) locale(s) en retard. Ouvre « À traiter ».',tag:'control-overdue'});localStorage.setItem('control-notified-day',today)}}catch{}const page=route().page;const pages={manager,team,clients,audit:auditData,tools,aistudio,webbuilder,meetings,command,localai,lab,inbox:intake,missions,calendar,activity,library,catalog,deploy,memory,goals,reports,budget,backup,settings,search};(pages[page]||manager)()}
 window.CONTROL_CENTER={render};
 })();

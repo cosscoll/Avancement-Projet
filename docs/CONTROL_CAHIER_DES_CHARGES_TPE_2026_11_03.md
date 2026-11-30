@@ -1,5 +1,9 @@
 # CONTROL — Cahier des charges TPE : priorités entrepreneur
-_Mise à jour : 30 novembre 2026 · version de travail 1.30 · ciblage indépendants et équipes de 2 à 10 personnes_
+_Mise à jour : 30 novembre 2026 · version de travail 1.31 · ciblage indépendants et équipes de 2 à 10 personnes_
+
+## CONTROL 39 — Rapports locaux à la demande (30 novembre 2026)
+
+Le centre de pilotage donne accès aux rapports d’aujourd’hui et des sept derniers jours calendaires, filtrables par projet. Les activités datées encore présentes sont séparées des états actuels, échéances, critères et priorités proposées. Les données sans projet identifié sont exclues et signalées ; les détails des preuves ne sont pas repris. Copie après aperçu et consentement, contrôle de l’obsolescence du stockage, aucune programmation ni transmission automatique. PWA v131, 15 contrôles ciblés ; CI, navigateur et publication non confirmés.
 
 ## CONTROL 38 — État réel des tâches locales liées (30 novembre 2026)
 

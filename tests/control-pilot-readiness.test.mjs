@@ -37,8 +37,8 @@ test('Synthetic ChatGPT fixture is parsed by the actual Studio core without pers
 });
 test('Participant guide and synthetic archive are precached with versioned PWA assets',()=>{
  for(const asset of ['testeurs.html','assets/control-test-pilot.css','assets/control-test-pilot.js','data/control-pilot-chatgpt.json'])assert.ok(sw.includes("'./"+asset+"'"),asset);
- assert.match(sw,/control-shell-v130/);
- assert.match(sw,/control-public-data-v130/);
+ assert.match(sw,/control-shell-v131/);
+ assert.match(sw,/control-public-data-v131/);
  assert.match(sw,/endsWith\('\.json'\)/);
 });
 test('Report exports only the intentional feedback fields and progress is reactive',async()=>{
@@ -248,4 +248,17 @@ test('CONTROL 38 : état des tâches liées par identifiant durable',()=>{
  assert.equal(goalProgress(plan,[],[],[task,task]).criteria[0].state,'conflict');
  assert.equal(goalProgress(plan,[],[],[{...task,status:'done'}]).verified,0);
  assert.equal(goalProgress({...plan,taskLinks:[]},[],[],[{...task,goalApprovalId:undefined,title:'A'}]).criteria[0].state,'none');
+});
+
+test('CONTROL 39 : rapports locaux datés et périmètre projet',()=>{
+ const source=read('assets/command-center.js'),a=source.indexOf('function reportDay('),b=source.indexOf('function reports(){',a),d=source.indexOf('function missionPlanState('),e=source.indexOf('function missions(){',d),g=source.indexOf('function goalTaskState('),j=source.indexOf('function goals(){',g);
+ const {buildPeriodReport,reportDateValid}=new Function(source.slice(a,b)+source.slice(d,e)+source.slice(g,j)+';return {buildPeriodReport,reportDateValid}')();
+ const now=new Date(2026,10,30,12),today=new Date(2026,10,30,9).toISOString(),yesterday=new Date(2026,10,29,9).toISOString(),future=new Date(2026,10,30,14).toISOString();
+ const state={actions:[{project:'a',title:'Retard',status:'todo',at:yesterday,due:'2026-11-29'},{project:'a',title:'Clôture',status:'done',closedAt:today},{project:'a',title:'Future',status:'todo',at:future},{project:'b',title:'Privé B',status:'todo',at:today}]};
+ const projects=[{id:'a',name:'A'},{id:'b',name:'B'}];
+ const daily=buildPeriodReport(state,projects,'a',1,now),weekly=buildPeriodReport(state,projects,'a',7,now);
+ assert.equal(daily.activity[0].count,0);assert.equal(weekly.activity[0].count,1);
+ assert.equal(daily.activity[1].count,1);assert.equal(daily.overdue,1);
+ assert.equal(weekly.from,'2026-11-24');assert.doesNotMatch(daily.text,/Privé B/);
+ assert.equal(reportDateValid('2026-02-30'),false);
 });
