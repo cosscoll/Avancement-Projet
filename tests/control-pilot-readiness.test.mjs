@@ -37,8 +37,8 @@ test('Synthetic ChatGPT fixture is parsed by the actual Studio core without pers
 });
 test('Participant guide and synthetic archive are precached with versioned PWA assets',()=>{
  for(const asset of ['testeurs.html','assets/control-test-pilot.css','assets/control-test-pilot.js','data/control-pilot-chatgpt.json'])assert.ok(sw.includes("'./"+asset+"'"),asset);
- assert.match(sw,/control-shell-v125/);
- assert.match(sw,/control-public-data-v125/);
+ assert.match(sw,/control-shell-v126/);
+ assert.match(sw,/control-public-data-v126/);
  assert.match(sw,/endsWith\('\.json'\)/);
 });
 test('Report exports only the intentional feedback fields and progress is reactive',async()=>{
@@ -171,4 +171,20 @@ test('CONTROL 33 : extraits documentaires approuvés et cloisonnés par projet',
  assert.equal(core.validateBackupState(state),state);
  assert.throws(()=>core.validateBackupState({...state,memories:[{...m,documentApproved:false}]}));
  assert.doesNotMatch(core.context({...state,memories:[{...m,documentApproved:false}]},a),/Cahier v2/);
+});
+
+test('CONTROL 34 : contexte lexical limité, pertinent et cloisonné',()=>{
+ const holder={};new Function('window',read('assets/control-ai-studio-core.js'))(holder);
+ const core=holder.CONTROL_AI_STUDIO_CORE,state=core.empty();
+ const mem=(title,content,projectId='a')=>core.memory(state,{title,content,projectId});
+ state.memories=[mem('Budget','Dépenses '+ 'x'.repeat(180)),mem('Communication','Publications '+ 'x'.repeat(180)),mem('Sécurité','Permissions et révocation'),mem('Secret','Autre projet','b')];
+ const agent=core.agent(state,{name:'A',instructions:'Aide',projectId:'a',memoryIds:state.memories.map(m=>m.id)});
+ const report=core.contextReport(state,agent,'permissions securite');
+ assert.equal(report.includedMemories[0].title,'Sécurité');
+ assert.equal(core.contextReport(state,agent).includedMemories[0].title,'Budget');
+ assert.equal(report.includedMemories.length,report.memoriesIncluded);
+ assert.doesNotMatch(report.text,/Autre projet/);
+ assert.ok(report.text.length<=1800);
+ const long=mem('Long','x'.repeat(500)+' extraordinaire '+ 'x'.repeat(200));state.memories.push(long);
+ assert.match(core.contextReport(state,{...agent,memoryIds:[long.id]},'extraordinaire').text,/extraordinaire/);
 });

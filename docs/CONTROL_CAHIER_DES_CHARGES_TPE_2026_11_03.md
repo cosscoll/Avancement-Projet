@@ -1,5 +1,9 @@
 # CONTROL — Cahier des charges TPE : priorités entrepreneur
-_Mise à jour : 30 novembre 2026 · version de travail 1.25 · ciblage indépendants et équipes de 2 à 10 personnes_
+_Mise à jour : 30 novembre 2026 · version de travail 1.26 · ciblage indépendants et équipes de 2 à 10 personnes_
+
+## CONTROL 34 — Sélection contextuelle et traçabilité locale (30 novembre 2026)
+
+Le contexte des assistants classe les mémoires et archives autorisées par pertinence lexicale selon la question, avec extrait autour des termes recherchés et limite inchangée de 1 800 caractères. L’aperçu se met à jour avec le brouillon. Le modèle reçoit ce contexte précis et une trace temporaire indique les références incluses dans le dernier prompt réussi, sans prétendre qu’elles ont été consultées ou citées. PWA v126, 14 contrôles ciblés et tests de régression ajoutés ; qualité des générations, CI, Chromium et publication restent à confirmer.
 
 ## CONTROL 33 — Extraits documentaires pour les assistants (30 novembre 2026)
 
