@@ -3139,5 +3139,79 @@
       "La publication et la recette Chromium restent à confirmer."
     ],
     "next": "Vérifier la recette publique v119 et la suite de tests, puis préparer les comptes et permissions Cloud sans réactivation ni dépense non autorisée."
+  },
+  {
+    "schema_version": 2,
+    "id": "control-ia-20261130-100053-cloud-readiness",
+    "started_at": "2026-11-30T10:00:53Z",
+    "ended_at": "2026-11-30T10:02:39Z",
+    "summary": "CONTROL 28 : écran Équipe avec huit conditions déclarées de lancement Cloud, lecture stricte de la configuration, relevé daté, aucun compte ni accès activé. PWA v120, cahier v1.20, scénarios navigateur de délégation et Équipe ajoutés. 13 contrôles ciblés réussis ; publication et CI non vérifiées.",
+    "objectives": [
+      {
+        "before": "L’écran Équipe ne détaillait pas les conditions de lancement Cloud ; recette navigateur de délégation incomplète.",
+        "after": "Huit conditions visibles, état inconnu si configuration invalide, relevé daté et scénarios Chromium de validation ajoutés.",
+        "acceptance": "Lecture seule, aucune activation, vérifications de contrat réussies ; exécuter ensuite la suite native et la recette publique."
+      }
+    ],
+    "done": [
+      "Écran Équipe : état des huit conditions issu de config/cloud.json, sans credentials ni mutation.",
+      "Validation stricte du format de configuration, repli explicite en cas de panne, protection contre les réponses après navigation.",
+      "Relevé CONTROL Cloud INACTIVE du 30 novembre documenté, huit conditions toujours non validées.",
+      "Scénarios Chromium ajoutés pour aperçu, refus sans consentement, invalidation, enregistrement local de quatre missions et écran Équipe.",
+      "PWA v120 et cahier des charges v1.20 enregistrés sur main ; 13 contrôles ciblés réussis."
+    ],
+    "blockers": [
+      "GitHub Pages non accessible depuis les outils disponibles ; CI et recette Chromium non confirmées.",
+      "Supabase CONTROL Cloud inactif ; aucune recette réelle A/B ni activation autorisée."
+    ],
+    "quality": {
+      "ci": "not_verified",
+      "real_browser_verified": false,
+      "checks_run": [
+        "13 contrôles ciblés de logique, lecture seule, navigation et cache ; compilation JavaScript"
+      ],
+      "checks_passed": [
+        "13/13 contrôles ciblés"
+      ],
+      "checks_failed": [],
+      "limitations": [
+        "Tests de navigateur ajoutés mais non exécutés ; aucun résultat de CI finale ni preuve de mise en ligne."
+      ]
+    },
+    "deliverables": [
+      {
+        "name": "Écran Équipe et configuration publique de préparation Cloud",
+        "kind": "code",
+        "stage": "merged",
+        "repository": "cosscoll/Avancement-Projet",
+        "ref": "25453f9b62500c1feb1041d533c32f7d3d02e7c5",
+        "url": "https://github.com/cosscoll/Avancement-Projet/commit/25453f9b62500c1feb1041d533c32f7d3d02e7c5",
+        "online_url": null,
+        "online_verified_at": null
+      },
+      {
+        "name": "Scénarios de recette et cahier v1.20",
+        "kind": "documentation",
+        "stage": "merged",
+        "repository": "cosscoll/Avancement-Projet",
+        "ref": "25453f9b62500c1feb1041d533c32f7d3d02e7c5",
+        "url": "https://github.com/cosscoll/Avancement-Projet/blob/25453f9b62500c1feb1041d533c32f7d3d02e7c5/docs/CONTROL_CAHIER_DES_CHARGES_TPE_2026_11_03.md",
+        "online_url": null,
+        "online_verified_at": null
+      }
+    ],
+    "links": [
+      {
+        "label": "Commit CONTROL 28",
+        "url": "https://github.com/cosscoll/Avancement-Projet/commit/25453f9b62500c1feb1041d533c32f7d3d02e7c5"
+      }
+    ],
+    "incidents": [],
+    "critique": [
+      "La configuration déclarative ne constitue pas une preuve de contrôle d’accès serveur.",
+      "Aucun compte réel ni synchronisation disponible ; ne pas présenter la préparation comme un backend opérationnel.",
+      "Les nouveaux scénarios Chromium restent à exécuter."
+    ],
+    "next": "Vérifier la publication et les tests natifs, préparer les flux d’authentification et le protocole A/B sans activer le Cloud."
   }
 ]
