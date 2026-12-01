@@ -1130,12 +1130,12 @@ try{
  assert.equal(await js("document.querySelector('#import-preview').hidden"),true);
  log('backup detects same-count content edits and shows only redacted change counts');
  // Real Hub scopes and local automation drafts are part of the backup.
- await js("(()=>{const original=JSON.parse(localStorage.getItem('control-hub-v2')||'{}');const current={...original,'backup-test-scope':{memo:'PRIVATE-OLD-MEMO',chats:[],links:[]}};localStorage.setItem('control-hub-v2',JSON.stringify(current));const hub={...current,'backup-test-scope':{memo:'PRIVATE-NEW-MEMO',chats:[],links:[]}};const command=JSON.parse(localStorage.getItem('control-command-v1'));const automations=JSON.parse(localStorage.getItem('control-automations-v1')||'{}');window.__scopeBefore=JSON.stringify(current);const dt=new DataTransfer();dt.items.add(new File([JSON.stringify({format:'control-v2-plain',data:{command,hub,automations}})],'scope-diff.json',{type:'application/json'}));const form=document.querySelector('#import-data');form.elements.file.files=dt.files;form.requestSubmit()})()");
+ await js("(()=>{window.__scopeOriginal=localStorage.getItem('control-hub-v2');const original=JSON.parse(window.__scopeOriginal||'{}');const current={...original,'backup-test-scope':{memo:'PRIVATE-OLD-MEMO',chats:[],links:[]}};localStorage.setItem('control-hub-v2',JSON.stringify(current));const hub={...current,'backup-test-scope':{memo:'PRIVATE-NEW-MEMO',chats:[],links:[]}};const command=JSON.parse(localStorage.getItem('control-command-v1'));const automations=JSON.parse(localStorage.getItem('control-automations-v1')||'{}');window.__scopeBefore=JSON.stringify(current);const dt=new DataTransfer();dt.items.add(new File([JSON.stringify({format:'control-v2-plain',data:{command,hub,automations}})],'scope-diff.json',{type:'application/json'}));const form=document.querySelector('#import-data');form.elements.file.files=dt.files;form.requestSubmit()})()");
  await ready(()=>js("!document.querySelector('#import-preview').hidden"),10000)();
  assert.match(await js("Array.from(document.querySelectorAll('.backup-diff-table tbody tr')).find(r=>r.textContent.includes('Contenu des espaces projets'))?.lastElementChild.textContent"),/^1$/);
  assert.doesNotMatch(await js("document.querySelector('#import-comparison').textContent"),/PRIVATE-OLD-MEMO|PRIVATE-NEW-MEMO|backup-test-scope/);
  assert.equal(await js("localStorage.getItem('control-hub-v2')"),await js("window.__scopeBefore"));
- await js("document.querySelector('#import-cancel').click();delete window.__scopeBefore");
+ await js("document.querySelector('#import-cancel').click();if(window.__scopeOriginal===null)localStorage.removeItem('control-hub-v2');else localStorage.setItem('control-hub-v2',window.__scopeOriginal);delete window.__scopeOriginal;delete window.__scopeBefore");
  await js("(()=>{const command=JSON.parse(localStorage.getItem('control-command-v1'));const hub={'broken-scope':{chats:{bad:true}}};const dt=new DataTransfer();dt.items.add(new File([JSON.stringify({format:'control-v2-plain',data:{command,hub,automations:{}}})],'broken-scope.json',{type:'application/json'}));const form=document.querySelector('#import-data');form.elements.file.files=dt.files;form.requestSubmit()})()");
  await ready(()=>js("document.querySelector('#import-status').textContent.includes('Impossible de lire')"),10000)();
  assert.equal(await js("document.querySelector('#import-preview').hidden"),true);
@@ -1160,7 +1160,7 @@ try{
  await js("localStorage.setItem('control-hub-v2',window.__legacyHubBefore)");
  await js("(()=>{const hub=JSON.parse(window.__legacyHubBefore);hub.ucp={...(hub.ucp||{}),memo:'PRIVATE-LEGACY-FIXTURE'};const dt=new DataTransfer();dt.items.add(new File([JSON.stringify(hub)],'control-projets.json',{type:'application/json'}));const input=document.querySelector('#import-json');input.files=dt.files;input.dispatchEvent(new Event('change'))})()");
  await ready(()=>js("!document.querySelector('#project-import-preview').hidden"),10000)();
- await js("document.querySelector('#project-import-ack').click();const old=window.confirm;window.confirm=()=>true;try{document.querySelector('#project-import-apply').click()}finally{window.confirm=old}");
+ await js("(()=>{document.querySelector('#project-import-ack').click();const old=window.confirm;window.confirm=()=>true;try{document.querySelector('#project-import-apply').click()}finally{window.confirm=old}})()");
  await ready(()=>js("location.hash==='#/'"),10000)();
  assert.equal(await js("JSON.parse(localStorage.getItem('control-hub-v2')).ucp.memo"),'PRIVATE-LEGACY-FIXTURE');
  assert.equal(await js("localStorage.getItem('control-command-v1')"),await js("window.__legacyCommandBefore"));

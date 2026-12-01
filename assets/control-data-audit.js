@@ -6,6 +6,7 @@
 const DATE=/^\d{4}-\d{2}-\d{2}$/;
 const TASK_STATUS=new Set(['todo','doing','review','blocked','done','cancelled']);
 const PRIORITIES=new Set(['Normale','Haute','Critique']);
+const RESERVED_PROJECT_IDS=new Set(['custom','projects','uxRecent','memo',...Object.getOwnPropertyNames(Object.prototype),'prototype']);
 const CLIENT_STATUS=new Set(['Prospect','En cours','Terminé']);
 function isRecord(x){return x!==null&&typeof x==='object'&&!Array.isArray(x)}
 function validDate(x){
@@ -106,7 +107,7 @@ function inspectBackup(data,{catalogProjects}={}){
  // A corrupted personalized-project list cannot be applied safely: the
  // personal Hub would ignore or overwrite it on subsequent edits.
  const invalidCustom=Object.hasOwn(hub,'custom')&&(
-  !Array.isArray(hub.custom)||hub.custom.some(x=>!object(x)||!safeId(x.id)||typeof x.name!=='string'||!x.name.trim())
+  !Array.isArray(hub.custom)||hub.custom.some(x=>!object(x)||!safeId(x.id)||RESERVED_PROJECT_IDS.has(x.id)||typeof x.name!=='string'||!x.name.trim())
  );
  const customIds=custom.filter(object).map(x=>x.id).filter(safeId);
  const duplicateCustomIds=new Set(customIds).size!==customIds.length;

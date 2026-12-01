@@ -305,3 +305,10 @@ test('supported blocked/review tasks are not flagged as unknown, missing state i
  const result=ctx.module.exports.inspect({actions:[{id:'blocked',title:'Blocked',status:'blocked'},{id:'review',title:'Review',status:'review'},{id:'missing',title:'Missing'}]});
  assert.equal(result.issues.filter(x=>x.code==='unknown_status').length,1);assert.equal(result.issues.find(x=>x.code==='unknown_status').id,'missing');
 });
+
+test('reserved project IDs cannot be restored even when structurally valid',()=>{
+ for(const id of ['custom','projects','uxRecent','memo','__proto__','constructor','prototype','toString','hasOwnProperty']){
+  const data={command:{actions:[],missions:[]},hub:{custom:[{id,name:'Synthetic'}]},automations:{}};
+  assert.equal(ctx.module.exports.inspectBackup(data,{catalogProjects:[]}).unrestorable,true,id);
+ }
+});
