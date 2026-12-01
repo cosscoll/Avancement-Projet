@@ -28,25 +28,28 @@ function ui(root,adapter={}){
  handlers.get(root)?.abort();
  const listeners=new AbortController();handlers.set(root,listeners);
  const projects=(typeof adapter.projects==='function'?adapter.projects():adapter.projects||[]).filter(p=>p?.id&&p?.name).slice(0,150);
- let projectId=projects.find(x=>x.id===adapter.projectId)?.id||projects[0]?.id||'';
- let selected={Claude:true,Gemini:true},selectedRun='',busy=false;
- const opts=()=>projects.map(p=>'<option value="'+E(p.id)+'" '+(p.id===projectId?'selected':'')+'>'+E(p.name)+'</option>').join('');
+ let projectId=projects.find(x=>x.id===adapter.projectId)?.id||(adapter.projectId?'':projects[0]?.id)||'';
+ let selected={Claude:true,Gemini:true},selectedRun='',busy=false,query='',statusFilter='';
+ const opts=()=>'<option value="" '+(!projectId?'selected':'')+'>Choisir un projet</option>'+projects.map(p=>'<option value="'+E(p.id)+'" '+(p.id===projectId?'selected':'')+'>'+E(p.name)+'</option>').join('');
  root.innerHTML='<div class="cmd-shell"><div class="cmd-top"><div><span class="cmd-eyebrow">CONTROL / CENTRE DE COMMANDE</span><h1>Commander mes IA</h1><p>Une mission, deux IA, tous les résultats réunis au même endroit.</p></div><span class="cmd-tag">Claude + Gemini</span></div>'+
  '<div class="cmd-hint"><strong>État des connexions :</strong> la liaison API directe n’est pas encore activée. Tu peux préparer une mission, l’envoyer via le site officiel et enregistrer son résultat ici. « Terminé » signifie validé dans CONTROL, pas vérifié automatiquement auprès du fournisseur.</div>'+
  (projects.length?'<div class="cmd-builder"><label>Projet<select id="cmd-project" class="cmd-input">'+opts()+'</select></label><label>Mission à confier<textarea id="cmd-task" class="cmd-input" rows="4" maxlength="6000" placeholder="Ex. Compare l’architecture du projet et propose des améliorations concrètes…"></textarea></label><div class="cmd-toggle"><span>IA destinataires</span><label><input type="checkbox" data-ai="Claude" checked> Claude</label><label><input type="checkbox" data-ai="Gemini" checked> Gemini</label></div><button id="cmd-prepare" type="button" class="cmd-primary">Préparer les missions</button><p class="cmd-small">Aucune commande n’est envoyée ni facturée par ce bouton.</p></div>':'<div class="cmd-hint">Crée d’abord un projet CONTROL pour y associer des missions.</div>')+
- '<section class="cmd-main"><div class="cmd-sectiontop"><h2>Avancement par IA</h2><span id="cmd-count"></span></div><div id="cmd-results"></div></section>'+
- '<section class="cmd-guide"><details><summary>Comment fonctionne la centralisation ?</summary><p>Les missions indépendantes sont enregistrées par projet. <a href="#/control/missions">Les plans ordonnés se suivent dans Missions IA</a>, avec leurs validations et preuves. Les réponses Claude et Gemini sont importées dans leurs fiches respectives : elles ne sont ni inventées ni récupérées dans tes anciennes conversations privées. Une connexion API sécurisée pourra plus tard envoyer les demandes et enregistrer les réponses automatiquement dans CONTROL, mais uniquement après activation explicite.</p></details></section>'+
+ '<section class="cmd-main"><div class="cmd-sectiontop"><h2>Avancement par IA</h2><span id="cmd-count" role="status" aria-live="polite"></span></div>'+(adapter.mode==='personal'?'<p class="cmd-small">Les plans ordonnés se suivent dans <a href="#/control/missions">Missions IA</a>, avec leurs validations et preuves.</p>':'')+'<div class="cmd-filters"><label>Rechercher une mission<input type="search" id="cmd-search" class="cmd-input" placeholder="Intitulé ou IA"></label><label>Statut<select id="cmd-status-filter" class="cmd-input"><option value="">Tous les statuts</option>'+Object.entries(statuses).map(([v,label])=>'<option value="'+E(v)+'">'+E(label)+'</option>').join('')+'</select></label></div><div id="cmd-results"></div></section>'+
+ '<section class="cmd-guide"><details><summary>Comment fonctionne la centralisation ?</summary><p>Les missions indépendantes sont enregistrées par projet. '+(adapter.mode==='personal'?'<a href="#/control/missions">Les plans ordonnés se suivent dans Missions IA</a>, avec leurs validations et preuves. ':'')+' Les réponses Claude et Gemini sont importées dans leurs fiches respectives : elles ne sont ni inventées ni récupérées dans tes anciennes conversations privées. Une connexion API sécurisée pourra plus tard envoyer les demandes et enregistrer les réponses automatiquement dans CONTROL, mais uniquement après activation explicite.</p></details></section>'+
  '<p id="cmd-message" role="status" aria-live="polite" class="cmd-message"></p></div>';
  const one=s=>root.querySelector(s);
- const alert=(msg,bad=false)=>{const el=one('#cmd-message');if(el){el.textContent=msg;el.className='cmd-message'+(bad?' cmd-error':'')}};
- const getRuns=()=>typeof adapter.listMissions==='function'?adapter.listMissions(projectId).filter(m=>m?.projectId===projectId&&supported.includes(m.provider)&&!m.planId):[],
+ const alert=(msg,bad=false)=>{if(listeners.signal.aborted)return;const el=one('#cmd-message');if(el){el.textContent=msg;el.className='cmd-message'+(bad?' cmd-error':'')}};
+ const getRuns=()=>projectId&&typeof adapter.listMissions==='function'?adapter.listMissions(projectId).filter(m=>m?.projectId===projectId&&supported.includes(m.provider)&&!m.planId):[],
   current=()=>projects.find(p=>p.id===projectId)||null;
  const icon=t=>t==='Claude'?'C':'G';
  const countText=rows=>{const groups=Object.fromEntries(supported.map(provider=>[provider,rows.filter(x=>x.provider===provider)]));
   return supported.map(p=>p+': '+groups[p].length+' mission(s)').join(' · ')};
  function paint(){
-  const rows=getRuns().slice().sort((a,b)=>new Date(b.updatedAt||0)-new Date(a.updatedAt||0));
-  one('#cmd-count').textContent=countText(rows);
+  if(listeners.signal.aborted)return;
+  const all=getRuns(),rows=all.filter(m=>(!statusFilter||m.status===statusFilter)&&(!query||norm(m.title+' '+m.provider).includes(query))).slice().sort((a,b)=>new Date(b.updatedAt||0)-new Date(a.updatedAt||0));
+  one('#cmd-count').textContent=(query||statusFilter?rows.length+' / '+all.length+' · ':'')+countText(rows);
+  if(!projectId){one('#cmd-results').innerHTML='<p class="cmd-empty">Choisis un projet pour afficher ses missions. Aucun autre projet n’est sélectionné automatiquement.</p>';return}
+  if(!rows.length&&all.length){one('#cmd-results').innerHTML='<p class="cmd-empty">Aucune mission ne correspond aux filtres.</p>';return}
   if(!rows.length){one('#cmd-results').innerHTML='<p class="cmd-empty">Aucune mission pour ce projet. Définis un objectif puis sélectionne Claude et/ou Gemini.</p>';return}
   one('#cmd-results').innerHTML='<div class="cmd-columns">'+supported.map(provider=>{
    const items=rows.filter(m=>m.provider===provider);
@@ -65,22 +68,24 @@ function ui(root,adapter={}){
  }
  const shareApproved=(button,mission)=>{const details=button.closest('details.cmd-share'),consent=details?.querySelector('[data-cmd-share-consent]'),preview=details?.querySelector('pre');if(!details?.open||!consent?.checked||!preview)return false;if(preview.textContent!==String(mission.prompt||'')){consent.checked=false;preview.textContent=String(mission.prompt||'');return false}return true};
  const copy=async content=>{try{await navigator.clipboard.writeText(content);alert('Mission copiée. Ouvre l’IA pour l’exécuter.')}catch{alert('Copie indisponible dans ce navigateur.',true)}};
- if(projects.length)one('#cmd-project').addEventListener('change',e=>{if(busy){e.target.value=projectId;return}projectId=e.target.value;selectedRun='';paint()});
+ if(projects.length)one('#cmd-project').addEventListener('change',e=>{if(busy){e.target.value=projectId;return}projectId=projects.some(p=>p.id===e.target.value)?e.target.value:'';selectedRun='';query='';statusFilter='';one('#cmd-search').value='';one('#cmd-status-filter').value='';paint()},{signal:listeners.signal});
+ one('#cmd-search')?.addEventListener('input',e=>{query=norm(e.target.value).trim();selectedRun='';paint()},{signal:listeners.signal});
+ one('#cmd-status-filter')?.addEventListener('change',e=>{statusFilter=Object.hasOwn(statuses,e.target.value)?e.target.value:'';selectedRun='';paint()},{signal:listeners.signal});
  root.addEventListener('change',e=>{const ai=e.target.closest('[data-ai]');if(ai)selected[ai.dataset.ai]=ai.checked},{signal:listeners.signal});
  one('#cmd-prepare')?.addEventListener('click',async()=>{
-  if(busy)return;const objective=clean(one('#cmd-task')?.value,6000);if(!projectId||objective.length<12){alert('Choisis un projet et décris un objectif d’au moins 12 caractères.',true);return}
+  if(busy||listeners.signal.aborted)return;const objective=clean(one('#cmd-task')?.value,6000);if(!projectId||objective.length<12){alert('Choisis un projet et décris un objectif d’au moins 12 caractères.',true);return}
   const providers=supported.filter(x=>selected[x]);if(!providers.length){alert('Choisis au moins une IA.',true);return}
   if(!adapter.createMission){alert('Enregistrement indisponible : cet espace n’a pas de stockage associé.',true);return}
   const capturedProject=projectId,capturedContext=current();
-  busy=true;one('#cmd-prepare').disabled=true;let count=0;
+  busy=true;const prepareButton=one('#cmd-prepare');prepareButton.disabled=true;let count=0;
   try{
-   for(const provider of providers){const prompt=missionPrompt(capturedContext,objective,provider);
+   for(const provider of providers){if(listeners.signal.aborted)return;const prompt=missionPrompt(capturedContext,objective,provider);
     const created=await adapter.createMission({projectId:capturedProject,provider,title:objective.slice(0,120),prompt});if(created!==false)count++;
    }
-   if(count===providers.length)one('#cmd-task').value='';alert(count+' mission(s) préparée(s) dans CONTROL. '+(count<providers.length?'Les doublons n’ont pas été recréés. ':'')+'Vérifie le contenu avant de le copier.');paint();
+   if(listeners.signal.aborted)return;if(count===providers.length)one('#cmd-task').value='';alert(count+' mission(s) préparée(s) dans CONTROL. '+(count<providers.length?'Certaines créations ne sont pas confirmées (doublon ou accès indisponible). ':'')+'Vérifie le contenu avant de le copier.',count<providers.length);paint();
   }catch(e){alert('Enregistrement partiel possible : '+(e?.message||'échec')+'. Vérifie les missions avant de recommencer.',true);paint()}
-  finally{busy=false;one('#cmd-prepare').disabled=false}
- });
+  finally{busy=false;prepareButton.disabled=false}
+ },{signal:listeners.signal});
  root.addEventListener('click',async e=>{
   const send=e.target.closest('[data-dispatch]');
   if(send){

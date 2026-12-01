@@ -2,7 +2,7 @@
    Aucune API privée, dépense, autorisation ou modification d'automatisation. */
 (()=>{'use strict';
 const KEY='control-command-v1',HUB='control-hub-v2',AUTOS='control-automations-v1',OWNER='cosscoll';
-const CONTROL_RELEASE='141';
+const CONTROL_RELEASE='142';
 const DEVICE_NOTIFICATIONS='control-device-notifications-v1',NOTIFIED_DAY='control-notified-day';
 let localStoreCorrupt=false,localLastLoadedRaw=null;
 let db,ctx={projects:[],state:{}},live={},sprints={},sprintLoaded={},sprintLoading=null;
@@ -1092,10 +1092,10 @@ function command(){
  createMission:async({projectId,provider,title,prompt})=>{
   if(!ctx.projects.some(x=>x.id===projectId))throw Error('Projet introuvable.');
   if(!['Claude','Gemini'].includes(provider))throw Error('Fournisseur inconnu.');
-  if(db.missions.some(x=>x.project===projectId&&x.provider===provider&&x.instruction===prompt))return false;
+  if(db.missions.some(x=>x.project===projectId&&!x.planId&&x.provider===provider&&x.instruction===prompt))return false;
   if(prompt.length>8000)throw Error('Instruction trop longue : raccourcis le contexte.');
   const row={id:id(),project:projectId,title,provider,files:'',instruction:prompt,status:'todo',result:'',at:new Date().toISOString(),resultOrigin:'manual'};
-  db.missions.push(row);if(!save()){db.missions.pop();throw Error('Impossible d’enregistrer cette mission.')}return true;
+  if(!commitLocal(()=>db.missions.push(row)))throw Error('Impossible d’enregistrer cette mission.');return true;
  },
  updateMission:async(m,patch)=>{
   const orig=db.missions.find(x=>x.id===m.id&&x.project===m.projectId&&x.provider===m.provider);if(!orig||orig.planId)throw Error('Mission introuvable ou intégrée à un plan : utilise Missions IA.');

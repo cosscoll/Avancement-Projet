@@ -103,3 +103,24 @@ test('A meeting can be prepared, displayed and kept out of another project', asy
   assert.ok(!root.innerHTML.includes('data-embed="'));
   assert.equal(rows[0].notes,'');
 });
+
+ test('independent mission filters stay within the project and invalid project does not fall back',()=>{
+ const window={}, {root,get}=fakeDOM();let reads=0;
+ new Function('window','navigator','FormData',read('assets/multi-ai-command.js'))(window,{},FormMap);
+ const rows=[{id:'one',projectId:'a',provider:'Claude',title:'Résumé local',status:'todo'},{id:'two',projectId:'a',provider:'Gemini',title:'Livrable final',status:'done'},{id:'other',projectId:'b',provider:'Claude',title:'Secret étranger',status:'todo'},{id:'plan',projectId:'a',provider:'Claude',title:'Plan ordonné',status:'todo',planId:'p'}];
+ window.CONTROL_MULTI_AI.mount(root,{mode:'personal',projects:[{id:'a',name:'A'},{id:'b',name:'B'}],projectId:'absent',listMissions:()=>{reads++;return rows}});
+ assert.equal(reads,0);assert.match(get('#cmd-results').innerHTML,/Choisis un projet/);
+ get('#cmd-project').events.change({target:{value:'a'}});
+ assert.match(get('#cmd-results').innerHTML,/Résumé local/);assert.doesNotMatch(get('#cmd-results').innerHTML,/Secret étranger|Plan ordonné/);
+ get('#cmd-search').events.input({target:{value:'resume'}});assert.match(get('#cmd-results').innerHTML,/Résumé local/);assert.doesNotMatch(get('#cmd-results').innerHTML,/Livrable final/);
+ get('#cmd-status-filter').events.change({target:{value:'done'}});assert.match(get('#cmd-results').innerHTML,/Aucune mission ne correspond/);
+ get('#cmd-project').events.change({target:{value:'b'}});assert.match(get('#cmd-results').innerHTML,/Secret étranger/);assert.doesNotMatch(get('#cmd-results').innerHTML,/Résumé local/);
+ });
+ test('unmount during preparation stops the next provider and avoids rewriting the next page',async()=>{
+ const window={}, {root,get}=fakeDOM();let resolve;const gate=new Promise(r=>resolve=r),calls=[];
+ new Function('window','navigator','FormData',read('assets/multi-ai-command.js'))(window,{},FormMap);
+ window.CONTROL_MULTI_AI.mount(root,{projects:[{id:'a',name:'A'}],listMissions:()=>[],createMission:async row=>{calls.push(row);await gate;return true}});
+ get('#cmd-task').value='Préparer un objectif fictif';const pending=get('#cmd-prepare').events.click();
+ assert.equal(calls.length,1);window.CONTROL_MULTI_AI.unmount(root);get('#cmd-message').textContent='Nouvel écran';resolve();await pending;
+ assert.equal(calls.length,1);assert.equal(get('#cmd-message').textContent,'Nouvel écran');
+ });

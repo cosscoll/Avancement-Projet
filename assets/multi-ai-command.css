@@ -47,3 +47,5 @@ textarea.cmd-input{min-height:92px;resize:vertical}
 .cmd-message.cmd-error{color:#a13f3f}
 .cmd-shell :is(button,input,textarea,select):focus-visible{outline:3px solid #8eafe0;outline-offset:2px}
 @media(max-width:660px){.cmd-columns{grid-template-columns:1fr}.cmd-column{padding:11px}.cmd-builder{padding:14px}.cmd-top h1{font-size:28px}.cmd-tag{font-size:11px}.cmd-sectiontop{align-items:flex-start}.cmd-sectiontop span{max-width:140px;text-align:right}.cmd-actions>*{flex:1;text-align:center}}
+
+.cmd-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0 16px}.cmd-filters label{min-width:0;font-size:12px;font-weight:700;color:inherit}.cmd-filters .cmd-input{box-sizing:border-box;min-width:0}@media(max-width:500px){.cmd-filters{grid-template-columns:minmax(0,1fr)}}

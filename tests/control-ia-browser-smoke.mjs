@@ -839,6 +839,20 @@ try{
  assert.ok(missionRows.every(m=>m.status==='todo'&&!m.result));
  assert.equal(await js("document.querySelectorAll('.mission-share [data-mission-share-consent]:checked').length"),0);
  log('delegation preview, consent, change invalidation and four local missions');
+ // CONTROL 49: a stale project route must not select another project. Filters stay local.
+ await js("location.hash='#/control/command?project=control-smoke-absent'");
+ await ready(()=>js("!!document.querySelector('#cmd-project')"),8000)();
+ assert.equal(await js("document.querySelector('#cmd-project').value"),'');
+ assert.match(await js("document.querySelector('#cmd-results').textContent"),/Choisis un projet/);
+ await js("(()=>{const s=document.querySelector('#cmd-project');s.value=[...s.options].find(o=>o.value).value;s.dispatchEvent(new Event('change',{bubbles:true}));document.querySelector('#cmd-task').value='RECETTE-INDEPENDANTE-MISSION';document.querySelector('#cmd-prepare').click()})()");
+ await ready(()=>js("document.querySelector('#cmd-results').textContent.includes('RECETTE-INDEPENDANTE-MISSION')"),8000)();
+ await js("(()=>{const s=document.querySelector('#cmd-search');s.value='inexistante-xyz';s.dispatchEvent(new Event('input',{bubbles:true}))})()");
+ assert.match(await js("document.querySelector('#cmd-results').textContent"),/Aucune mission ne correspond/);
+ await js("(()=>{const s=document.querySelector('#cmd-search');s.value='recette-independante';s.dispatchEvent(new Event('input',{bubbles:true}))})()");
+ assert.equal(await js("document.querySelectorAll('#cmd-results .cmd-item').length"),2);
+ assert.equal(await js("document.querySelectorAll('#cmd-results [data-cmd-share-consent]:checked').length"),0);
+ log('independent missions: explicit project, two stored rows, search and sharing consent');
+
  await js("location.hash='#/control/team'");
  await ready(()=>js("document.querySelectorAll('#control-team-checks .link').length===8"),8000)();
  assert.match(await js("document.querySelector('#control-team-checks').textContent"),/0 \/ 8 conditions déclarées validées/);
@@ -921,6 +935,7 @@ try{
   ['#/control/webbuilder','#builder-form'],
   ['#/control/calendar','#new-event'],
   ['#/control/missions','#mission-create'],
+  ['#/control/command','#cmd-search'],
   ['#/control/settings','#global-rules'],
   ['#/control/localai','[data-control-operator]']
  ]){
