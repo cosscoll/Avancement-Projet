@@ -2,7 +2,7 @@
   "id": "banque-ia",
   "name": "Banque Outils IA",
   "short": "Business 02",
-  "description": "Vitrine de pré-lancement, six collections, quatre démonstrateurs publics (Rédaction, Cadrage Site, Cartographe du flux et Brief Visuel) et quatre candidats privés à valider.",
+  "description": "Vitrine de pré-lancement, six collections, quatre démonstrateurs publics confirmés ; Storyboard en recette CI et cinq candidats privés à valider.",
   "status": "Développement",
   "objectives": [
     {
@@ -86,6 +86,14 @@
         {
           "name": "Candidat Design V0.1 : 10 SVG et 3 cas adaptés testés",
           "done": true
+        },
+        {
+          "name": "Candidat Vidéo & audio V0.1 : 10 scripts et 3 cas testés",
+          "done": true
+        },
+        {
+          "name": "Storyboard : recette technique et publication vérifiées",
+          "done": false
         }
       ]
     },
@@ -115,7 +123,7 @@
   "alerts": [
     {
       "title": "3 tests utilisateurs à organiser",
-      "description": "Quatre candidats privés : aucun débutant extérieur testé. Notice, accord des participants et tests physiques restent nécessaires.",
+      "description": "Cinq candidats privés : aucun débutant extérieur testé. Notice, accord des participants et tests physiques restent nécessaires.",
       "level": "warning"
     },
     {
@@ -131,6 +139,6 @@
       "state": "pending"
     }
   ],
-  "baseline_source": "État revu le 01/12/2026 : PR #20 à #25, candidats privés Rédaction V0.4, Sites web V0.1, Automatisation V0.1 et Design V0.1. Recettes humaines et autorisation commerciale non acquises.",
+  "baseline_source": "État revu le 01/12/2026 : PR #20 à #25 publiées ; #26 en recette ; candidats privés Rédaction V0.4, Sites web, Automatisation, Design et Vidéo & audio V0.1. Recettes humaines et autorisation commerciale non acquises.",
   "baseline_date": "2026-12-01"
 }
