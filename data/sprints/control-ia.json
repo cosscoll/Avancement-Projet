@@ -5175,5 +5175,129 @@
       "Le dépôt partagé peut recevoir un commit concurrent ; contrôler la tête et conserver toute modification d'un autre projet."
     ],
     "next": "Préparer des parcours de test physiques et améliorer les fonctions locales selon les blocages réels ; comptes Cloud, synchronisation et connecteurs restent conditionnés par une validation distincte."
+  },
+  {
+    "schema_version": 2,
+    "id": "control-ia-20261201-1332-backup-integrity-v152",
+    "started_at": "2026-12-01T13:32:03Z",
+    "ended_at": "2026-12-01T13:43:35Z",
+    "summary": "CONTROL 58–59 : sauvegardes complètes, diagnostic cohérent et import des anciennes associations protégé. V151–V152 ; 864/864 tests natifs, Chromium local, déploiement et Chromium public final réussis.",
+    "objectives": [
+      {
+        "before": "Comparaison des sauvegardes ignorant les véritables espaces de travail, certaines fiches/brouillons d'automatisation et règles générales.",
+        "after": "Différences de contenu redigées par catégorie, détection des changements à nombre constant, validation des structures imbriquées et lecture exacte de l'instantané.",
+        "acceptance": "V151 corrigée : 862/862 tests natifs, Chromium push, Pages, contrôle public, Chromium public (46658390530)."
+      },
+      {
+        "before": "Ancien import d'associations sans aperçu complet, risque de remplacement silencieux et de collision de projets.",
+        "after": "Aperçu chiffré sans contenus privés, contrôle des relations, consentement, contrôle concurrentiel des quatre espaces, écriture Hub uniquement, export limité au stockage enregistré.",
+        "acceptance": "V152 : 864/864 tests natifs, Chromium avec aperçu, annulation, collision, conflit et restauration confirmée, Pages et Chromium public sur le SHA b408b5ce."
+      },
+      {
+        "before": "Diagnostic incorrect des états bloqué/à vérifier et identifiants réservés acceptés dans certaines sauvegardes.",
+        "after": "États reconnus, états manquants signalés et identifiants réservés interdits dans les deux parcours de restauration.",
+        "acceptance": "Tests de non-régression et Chromium finaux réussis."
+      }
+    ],
+    "done": [
+      "Comparaison des espaces projet, fiches et brouillons locaux, règles globales et anciennes notes ; aucune divulgation des valeurs dans le résumé.",
+      "Préflight des structures projets et brouillons, récupération brute lorsqu'un espace devient illisible, garde de changement concurrent.",
+      "Ancien import : contrôle des liens avec les tâches, consentement et refus des identifiants réservés, préservation des autres espaces.",
+      "Tests de validation, concurrence, isolation des fixtures et scénario navigateur réel ; cache PWA v152.",
+      "Les commits concurrents de Banque IA sont conservés sans écrasement."
+    ],
+    "blockers": [
+      "Recettes humaines et appareils physiques non réalisés.",
+      "Cloud et synchronisation multi-appareils non activés ; connexions natives des IA non opérationnelles."
+    ],
+    "quality": {
+      "ci": "verified",
+      "real_browser_verified": true,
+      "checks_run": [
+        "V151 initiale CI 46657822289 : 5 échecs",
+        "V151 corrigée CI 46658300719 et Chromium public 46658390530",
+        "V152 première recette Chromium 46658784599 : échec par fixture divergente",
+        "V152 corrigée CI 46659121063, Chromium 46659120943, Pages 46659118534",
+        "Recette publique 46659303406 après commit concurrent Banque IA, code CONTROL inchangé"
+      ],
+      "checks_passed": [
+        "862/862 tests V151 corrigée",
+        "864/864 tests V152 corrigée",
+        "Chromium push et Pages V152",
+        "Chromium public avec comparaison des octets déployés et contrôle de synthèse projet (46659303406)"
+      ],
+      "checks_failed": [
+        "Cinq tests natifs V151 initiaux : harnais et fixture mis à jour ; relance verte.",
+        "Première recette Chromium V152 : instantané de test précédent laissé divergent. Restauration de la fixture puis relance verte. Le contrôle de conflit reste actif.",
+        "Recette publique directe du SHA 59960b9d ignorée car main avait avancé sur Banque IA ; recette réelle réussie sur son descendant b408b5ce."
+      ],
+      "limitations": [
+        "Les statistiques de diff décrivent les catégories et espaces modifiés, pas le nombre de modifications internes.",
+        "Ancien import remplace les associations, ne fusionne pas ; absence de synchronisation Cloud.",
+        "Aucune automatisation, dépense ou activation de comptes externes."
+      ]
+    },
+    "deliverables": [
+      {
+        "name": "Sauvegardes et diagnostic v151 corrigés",
+        "kind": "code",
+        "stage": "merged",
+        "repository": "cosscoll/Avancement-Projet",
+        "ref": "bbf004896c5a4bee63b719f3a1ad06742a56a852",
+        "url": "https://github.com/cosscoll/Avancement-Projet/commit/bbf004896c5a4bee63b719f3a1ad06742a56a852",
+        "online_url": null,
+        "online_verified_at": null
+      },
+      {
+        "name": "Import des associations v152 corrigé",
+        "kind": "code",
+        "stage": "merged",
+        "repository": "cosscoll/Avancement-Projet",
+        "ref": "59960b9d798ec76c1f563e05d240fbdabbdb00ae",
+        "url": "https://github.com/cosscoll/Avancement-Projet/commit/59960b9d798ec76c1f563e05d240fbdabbdb00ae",
+        "online_url": null,
+        "online_verified_at": null
+      }
+    ],
+    "links": [
+      {
+        "label": "CI v151 corrigée",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46658300719"
+      },
+      {
+        "label": "Chromium public v151",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46658390530"
+      },
+      {
+        "label": "Échec initial v151",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46657822289"
+      },
+      {
+        "label": "Échec initial navigateur v152",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46658784599"
+      },
+      {
+        "label": "CI v152",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46659121063"
+      },
+      {
+        "label": "Chromium v152",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46659120943"
+      },
+      {
+        "label": "Pages v152",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46659118534"
+      },
+      {
+        "label": "Recette publique finale",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46659303406"
+      }
+    ],
+    "critique": [
+      "Les erreurs intermédiaires sont documentées et retestées ; aucune assertion de sécurité supprimée.",
+      "La restauration locale est une protection de continuité, non une sauvegarde automatique ou un service Cloud.",
+      "Les mesures techniques ne remplacent pas la recette humaine."
+    ],
+    "next": "Renforcer la continuité locale dans les parcours critiques et la qualité des données importées, puis tester sur appareils physiques et poursuivre les prérequis Cloud distincts."
   }
 ]
