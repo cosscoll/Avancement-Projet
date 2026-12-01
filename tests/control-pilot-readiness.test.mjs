@@ -8,6 +8,8 @@ test('A participant finds ten real missions and a visible homepage entry without
  assert.match(home,/control-home-v6-pilot/);
  assert.match(home,/href="testeurs\.html"/);
  assert.equal((html.match(/class="pilot-task"/g)||[]).length,10);
+ assert.equal((html.match(/data-pilot-blocked=/g)||[]).length,10);
+ assert.equal((html.match(/value="not_attempted" checked/g)||[]).length,10);
  for(const path of ['index.html#/','index.html#/control/inbox/new','index.html#/control/clients','index.html#/control/search','index.html#/control/aistudio','index.html#/control/backup','index.html#/control/goals','index.html#/control/missions','index.html#/control/alerts','index.html#/control/reports','index.html#/automations/scenarios'])
   assert.ok(html.includes('href="'+path+'"'),'Missing real route: '+path);
  assert.doesNotMatch(html,/href="app\.html"/);
@@ -37,8 +39,8 @@ test('Synthetic ChatGPT fixture is parsed by the actual Studio core without pers
 });
 test('Participant guide and synthetic archive are precached with versioned PWA assets',()=>{
  for(const asset of ['testeurs.html','assets/control-test-pilot.css','assets/control-test-pilot.js','data/control-pilot-chatgpt.json'])assert.ok(sw.includes("'./"+asset+"'"),asset);
- assert.match(sw,/control-shell-v136/);
- assert.match(sw,/control-public-data-v136/);
+ assert.match(sw,/control-shell-v137/);
+ assert.match(sw,/control-public-data-v137/);
  assert.match(sw,/endsWith\('\.json'\)/);
 });
 test('Report exports only the intentional feedback fields and progress is reactive',async()=>{
@@ -58,7 +60,10 @@ test('Report exports only the intentional feedback fields and progress is reacti
  };
  let linkClicks=0,downloads=0,output;
  const fakeLink={click:()=>{linkClicks++},remove:()=>{}};
- const root={querySelectorAll:()=>checks,querySelector:key=>nodes[key]||null};
+ const blocked={checked:false,addEventListener:(event,fn)=>handlers.set('blockedchange',fn)};
+ nodes['#pilot-outcomes']={textContent:''};
+ nodes['[data-pilot-blocked="create-task"]']=blocked;
+ const root={querySelectorAll:selector=>selector==='[data-pilot-check]'?checks:[blocked],querySelector:key=>nodes[key]||null};
  const document={querySelector:()=>root,body:{appendChild:()=>{}},createElement:()=>fakeLink};
  const URLMock={createObjectURL:blob=>{output=blob;downloads++;return'blob:pilot'},revokeObjectURL:()=>{}};
  const window={};
@@ -66,6 +71,12 @@ test('Report exports only the intentional feedback fields and progress is reacti
  assert.equal(nodes['#pilot-progress'].textContent,'1 / 10');
  const report=JSON.parse(JSON.stringify(window.CONTROL_PILOT_REPORT.collect()));
  assert.equal(report.steps.length,10);
+ assert.equal(report.steps[0].statut,'success');
+ assert.equal(report.steps[1].statut,'not_attempted');
+ blocked.checked=true;handlers.get('blockedchange')();
+ assert.match(nodes['#pilot-outcomes'].textContent,/1 bloquée/);
+ assert.equal(window.CONTROL_PILOT_REPORT.collect().steps[1].statut,'blocked');
+ blocked.checked=false;
  assert.equal(report.steps.filter(x=>x.terminee).length,1);
  assert.equal(report.ease,4);
  assert.equal(report.device,'android');
@@ -269,9 +280,9 @@ test('CONTROL 40 : version chargée et marqueur public sans fausse certification
  const source=read('assets/command-center.js'),start=source.indexOf('function releaseState('),end=source.indexOf('function settings(){',start);
  const releaseState=new Function(source.slice(start,end)+';return releaseState')();
  const marker=JSON.parse(read('config/release.json'));
- assert.equal(marker.version,'136');
- assert.match(source,/const CONTROL_RELEASE='136'/);
- assert.match(releaseState('136',marker),/correspond/);
+ assert.equal(marker.version,'137');
+ assert.match(source,/const CONTROL_RELEASE='137'/);
+ assert.match(releaseState('137',marker),/correspond/);
  assert.match(releaseState('131',marker),/plus récente/);
  assert.match(releaseState('137',marker),/plus ancien/);
  assert.match(releaseState('132',{schema:1,version:132}),/non vérifiable/);

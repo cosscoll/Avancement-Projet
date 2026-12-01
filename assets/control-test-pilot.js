@@ -6,14 +6,21 @@ if(typeof navigator!=='undefined' && 'serviceWorker' in navigator &&
 }
 const checks=Array.from(root.querySelectorAll('[data-pilot-check]'));
 const progress=root.querySelector('#pilot-progress');
-const update=()=>{progress.textContent=checks.filter(item=>item.checked).length+' / '+checks.length};
-checks.forEach(item=>item.addEventListener('change',update));update();
+const blockedFor=item=>root.querySelector('[data-pilot-blocked="'+item.dataset.pilotCheck+'"]');
+const outcome=item=>item.checked?'success':blockedFor(item)?.checked?'blocked':'not_attempted';
+const update=()=>{const states=checks.map(outcome),success=states.filter(x=>x==='success').length,blocked=states.filter(x=>x==='blocked').length;
+ progress.textContent=success+' / '+checks.length;
+ const summary=root.querySelector('#pilot-outcomes');if(summary)summary.textContent=blocked+' bloquée(s) · '+(checks.length-success-blocked)+' non essayée(s)';
+};
+checks.forEach(item=>item.addEventListener('change',update));
+root.querySelectorAll('.pilot-outcome input:not([data-pilot-check])').forEach(item=>item.addEventListener('change',update));
+update();
 const field=id=>(root.querySelector('#'+id)?.value||'').trim();
 function collect(){
  const rating=root.querySelector('input[name="pilot-rating"]:checked')?.value||null;
  return {format:'control-test-pilot-v1',date:new Date().toISOString(),device:field('pilot-device')||'non_precise',
   ease:rating?Number(rating):null,
-  steps:checks.map(c=>({mission:c.dataset.pilotCheck,terminee:c.checked})),
+  steps:checks.map(c=>({mission:c.dataset.pilotCheck,terminee:c.checked,statut:outcome(c)})),
   answers:{difficultes:field('pilot-confusing'),blocages:field('pilot-bug'),fonction_utile:field('pilot-useful')},
   information:'Rapport de formulaire uniquement, aucune donnee CONTROL ni historique IA inclus.'};
 }
