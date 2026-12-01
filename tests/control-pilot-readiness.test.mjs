@@ -39,8 +39,8 @@ test('Synthetic ChatGPT fixture is parsed by the actual Studio core without pers
 });
 test('Participant guide and synthetic archive are precached with versioned PWA assets',()=>{
  for(const asset of ['testeurs.html','assets/control-test-pilot.css','assets/control-test-pilot.js','data/control-pilot-chatgpt.json'])assert.ok(sw.includes("'./"+asset+"'"),asset);
- assert.match(sw,/control-shell-v138/);
- assert.match(sw,/control-public-data-v138/);
+ assert.ok(sw.includes('control-shell-v'+JSON.parse(read('config/release.json')).version+"'"));
+ assert.ok(sw.includes('control-public-data-v'+JSON.parse(read('config/release.json')).version+"'"));
  assert.match(sw,/endsWith\('\.json'\)/);
 });
 test('Report exports only the intentional feedback fields and progress is reactive',async()=>{
@@ -280,10 +280,10 @@ test('CONTROL 40 : version chargée et marqueur public sans fausse certification
  const source=read('assets/command-center.js'),start=source.indexOf('function releaseState('),end=source.indexOf('function settings(){',start);
  const releaseState=new Function(source.slice(start,end)+';return releaseState')();
  const marker=JSON.parse(read('config/release.json'));
- assert.equal(marker.version,'138');
- assert.match(source,/const CONTROL_RELEASE='138'/);
+ assert.match(marker.version,/^\d+$/);
+ assert.ok(source.includes("const CONTROL_RELEASE='"+marker.version+"'"));
  assert.match(releaseState(marker.version,marker),/correspond/);
- assert.match(releaseState('131',marker),/plus récente/);
+ assert.match(releaseState(String(Number(marker.version)-1),marker),/plus récente/);
  assert.match(releaseState(String(Number(marker.version)+1),marker),/plus ancien/);
  assert.match(releaseState('132',{schema:1,version:132}),/non vérifiable/);
  assert.match(source,/cache:'no-store',credentials:'omit',signal:abort.signal/);

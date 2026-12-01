@@ -55,8 +55,8 @@ test('Known feature pages, help and inner screens all have theme scopes',()=>{
 });
 test('New stylesheet participates in reliable PWA offline install',()=>{
  const sw=read('service-worker.js');
- assert.match(sw,/const CACHE_SHELL='control-shell-v138'/);
- assert.match(sw,/const CACHE_PUBLIC='control-public-data-v138'/);
+ assert.ok(sw.includes("const CACHE_SHELL='control-shell-v"+JSON.parse(read('config/release.json')).version+"'"));
+ assert.ok(sw.includes("const CACHE_PUBLIC='control-public-data-v"+JSON.parse(read('config/release.json')).version+"'"));
  const parts=sw.match(/const (?:ASSETS|CRITICAL_SHELL)=.+/g)||[];
  assert.ok(parts.length>=2);
  for(const part of parts)assert.match(part,/control-brand-global\.css/);
