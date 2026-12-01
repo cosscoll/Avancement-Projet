@@ -5412,5 +5412,125 @@
       "Les liens et réponses sont bornés au périmètre local. L'historique ne prouve pas une activité fournisseur en direct."
     ],
     "next": "Améliorer la synthèse des sources locales et la traçabilité des résultats, sans prétendre à une connexion externe. Poursuivre les prérequis V1 et les essais humains."
+  },
+  {
+    "schema_version": 2,
+    "id": "control-ia-20261201-1503-studio-source-trace-v156",
+    "started_at": "2026-12-01T15:03:34Z",
+    "ended_at": "2026-12-01T15:13:05Z",
+    "summary": "CONTROL 62–63 : provenance persistante des réponses locales, partage approuvé, recherche d'archives et accès à leur message exact. V155–V156 ; 870/870 tests natifs, Chromium local, Pages et recette publique réelle réussis.",
+    "objectives": [
+      {
+        "before": "Sources listées temporairement sans index précis ni version persistante.",
+        "after": "Trace par réponse : identifiants, versions, indices, omissions et raccourcissement, sans copie d'extraits. Sources révoquées masquées.",
+        "acceptance": "Tests natifs et injection d'une réponse fictive dans le véritable gestionnaire de worker Chromium ; vérification de la persistance et de la révocation."
+      },
+      {
+        "before": "Copie de contexte privé directe et structures imbriquées peu contrôlées.",
+        "after": "Aperçu, approbation explicite, annulation si données ou brouillon changent ; validation des lectures et écritures Studio.",
+        "acceptance": "Copie exacte instrumentée, refus avant consentement et invalidation ; corruption imbriquée refusée."
+      },
+      {
+        "before": "Lecture limitée aux 80 derniers messages.",
+        "after": "Recherche de tout le corpus, filtre fournisseur, pages de 80 et navigation à l'index exact depuis la réponse.",
+        "acceptance": "Recherche accent-insensible, sélection d'un message ancien et test navigateur de navigation."
+      }
+    ],
+    "done": [
+      "10 fichiers CONTROL modifiés ; versions 155 et 156 ; cahier des charges 1.46.",
+      "Traçabilité persistante avec références minimales, compatibilité des anciennes réponses.",
+      "Recherche et pagination des archives, ouverture exacte des sources autorisées.",
+      "Régression du précédent sprint documentée : 867/867 tests natifs sur le commit journal ; une recette publique ultérieure a expiré sur un module, diagnostic renforcé sans retirer l'assertion.",
+      "Les modifications Banque IA concurrentes ont été préservées."
+    ],
+    "blockers": [
+      "Essai de qualité d'un véritable modèle local sur appareil physique non réalisé ; recette worker avec réponse fictive uniquement.",
+      "Connexions natives aux comptes IA et synchronisation Cloud non activées.",
+      "Recette humaine V1 à réaliser."
+    ],
+    "quality": {
+      "ci": "verified",
+      "real_browser_verified": true,
+      "checks_run": [
+        "V154 CI du journal 46672874178 : 867/867",
+        "V154 recette publique ultérieure 46672980410 : expiration d'une cible",
+        "V155 CI 46675441102, Chromium 46675441194, Pages 46675436837, public 46675553546",
+        "V156 CI 46676003669, Chromium 46676003701, Pages 46676000644, contrôle public 46676003780",
+        "Recette Chromium publique 46676298284 sur le descendant be8b759c, code CONTROL inchangé"
+      ],
+      "checks_passed": [
+        "869/869 tests natifs V155",
+        "870/870 tests natifs V156",
+        "Chromium push et Pages V156",
+        "Contrôle public et Chromium post-déploiement : étapes de comparaison des octets et synthèse projet réussies"
+      ],
+      "checks_failed": [
+        "La recette publique ultérieure du journal V154 a expiré ; V155 puis V156 retestées."
+      ],
+      "limitations": [
+        "Le reçu documente le contexte fourni, pas l'utilisation effective des sources par le modèle.",
+        "Les anciennes réponses ne sont pas effacées à la révocation.",
+        "Aucun modèle téléchargé ni fournisseur déclenché pendant cette recette.",
+        "Aucune dépense ni automatisation."
+      ]
+    },
+    "deliverables": [
+      {
+        "name": "Studio IA v155",
+        "kind": "code",
+        "stage": "merged",
+        "repository": "cosscoll/Avancement-Projet",
+        "ref": "0678fad1a1d7097ddaff57a7541877e8cd23f298",
+        "url": "https://github.com/cosscoll/Avancement-Projet/commit/0678fad1a1d7097ddaff57a7541877e8cd23f298",
+        "online_url": null,
+        "online_verified_at": null
+      },
+      {
+        "name": "Archives et accès exact v156",
+        "kind": "code",
+        "stage": "merged",
+        "repository": "cosscoll/Avancement-Projet",
+        "ref": "d31964ac8584ebbdd0f9f3ed9eafad1daaa53625",
+        "url": "https://github.com/cosscoll/Avancement-Projet/commit/d31964ac8584ebbdd0f9f3ed9eafad1daaa53625",
+        "online_url": null,
+        "online_verified_at": null
+      }
+    ],
+    "links": [
+      {
+        "label": "CI v155",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46675441102"
+      },
+      {
+        "label": "Chromium public v155",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46675553546"
+      },
+      {
+        "label": "CI v156",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46676003669"
+      },
+      {
+        "label": "Chromium v156",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46676003701"
+      },
+      {
+        "label": "Pages v156",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46676000644"
+      },
+      {
+        "label": "Contrôle public v156",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46676003780"
+      },
+      {
+        "label": "Recette publique finale",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46676298284"
+      }
+    ],
+    "critique": [
+      "La trace ne garantit pas la fiabilité de la réponse IA ; le test ne charge pas le modèle.",
+      "La limite de contexte demeure et est maintenant explicitée.",
+      "Les tests publics portent sur le descendant dont les seuls changements supplémentaires sont Banque IA."
+    ],
+    "next": "Améliorer le classement du contexte et la gestion des sources approuvées, puis vérifier les parcours réels avec des utilisateurs et appareils physiques."
   }
 ]
