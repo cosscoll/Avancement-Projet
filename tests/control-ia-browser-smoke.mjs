@@ -1040,6 +1040,23 @@ try{
  assert.equal(await js("localStorage.getItem('control-command-v1')"),backupBefore.command);
  log('CONTROL 12: imported broken client references require explicit opt-in, cancellation preserves storage');
 
+ // CONTROL 50: review a broken multi-IA plan without applying it.
+ await js("(()=>{const command=JSON.parse(localStorage.getItem('control-command-v1')||'{}');const current=command.missions||[];const project=current.find(x=>x.project)?.project||'';command.missions=[...current,...['ChatGPT','Claude','Gemini','ChatGPT'].map((provider,i)=>({id:'restore-workflow-test-'+i,project,provider,title:'Mission de test confidentielle',planId:'restore-workflow-plan',planStep:i+1,status:i===1?'done':'todo',result:i===1?'Compte rendu fictif privé':'',evidenceApproved:false}))];const envelope={format:'control-v2-plain',data:{command,hub:JSON.parse(localStorage.getItem('control-hub-v2')||'{}'),automations:JSON.parse(localStorage.getItem('control-automations-v1')||'{}')}};const dt=new DataTransfer();dt.items.add(new File([JSON.stringify(envelope)],'workflow-test.json',{type:'application/json'}));const form=document.querySelector('#import-data');form.elements.file.files=dt.files;form.requestSubmit()})()");
+ await ready(()=>js("document.querySelector('#import-preview')?.hidden===false"),10000)();
+ const workflowReview=await js("({disabled:document.querySelector('#import-apply').disabled,warning:document.querySelector('#import-integrity').textContent,consent:document.querySelector('#import-integrity-consent').hidden})");
+ assert.equal(workflowReview.disabled,true);
+ assert.equal(workflowReview.consent,false);
+ assert.match(workflowReview.warning,/plan\(s\) multi-IA examinés/);
+ assert.match(workflowReview.warning,/Mission déclarée terminée sans preuve et confirmation/);
+ assert.match(workflowReview.warning,/Étape commencée avant validation de la précédente/);
+ assert.doesNotMatch(workflowReview.warning,/Compte rendu fictif privé|Mission de test confidentielle/);
+ await js("document.querySelector('#import-apply').onclick()");
+ assert.equal(await js("localStorage.getItem('control-command-v1')"),backupBefore.command);
+ await js("document.querySelector('#import-cancel').click()");
+ assert.equal(await js("document.querySelector('#import-preview').hidden"),true);
+ log('CONTROL 50: backup workflow violations are visible, acknowledgement is required and cancellation preserves storage');
+
+
  await js("(()=>{const command=JSON.parse(localStorage.getItem('control-command-v1')||'{}');command.actions=Array.isArray(command.actions)?command.actions:[];command.missions=Array.isArray(command.missions)?command.missions:[];command.actions.push({id:'recette-import-confirmation',title:'RECETTE-IMPORT-UNIQUEMENT',status:'todo'});const envelope={format:'control-v2-plain',created:'2026-10-22T10:00:00Z',data:{command,hub:JSON.parse(localStorage.getItem('control-hub-v2')||'{}'),automations:JSON.parse(localStorage.getItem('control-automations-v1')||'{}')}};const dt=new DataTransfer();dt.items.add(new File([JSON.stringify(envelope)],'recette.json',{type:'application/json'}));const form=document.querySelector('#import-data');form.elements.file.files=dt.files;form.requestSubmit()})()");
  await ready(()=>js("document.querySelector('#import-preview')?.hidden===false"),10000)();
  await approveIntegrity();
