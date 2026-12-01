@@ -594,11 +594,11 @@ try{
  await ready(()=>js("JSON.parse(localStorage.getItem('control-command-v1')||'{}').actions?.some(a=>a.title==='Tâche de validation contrôlée'&&a.project==='ucp')"),9000)();
  assert.equal(await js("JSON.parse(localStorage.getItem('control-command-v1')||'{}').actions?.length||0"),actionsBeforePlan+1);
  assert.equal(await js("JSON.parse(localStorage.getItem('control-command-v1')||'{}').operatorAudit?.filter(a=>a.title==='Tâche de validation contrôlée'&&a.outcome==='saved').length||0"),1);
- assert.match(await js("document.querySelector('#main').textContent"),/Une tâche locale a déjà été créée pour cette étape/);
+ assert.match(await js("document.querySelector('#main').textContent"),/Tâche ouverte/);
  await js("location.hash='#/control/manager'");
  await js("location.hash='#/control/goals'");
  await ready(()=>js("!!document.querySelector('#goal-request')"),9000)();
- assert.match(await js("document.querySelector('#main').textContent"),/Une tâche locale a déjà été créée pour cette étape/);
+ assert.match(await js("document.querySelector('#main').textContent"),/Tâche ouverte/);
  assert.equal(await js("JSON.parse(localStorage.getItem('control-command-v1')||'{}').actions?.length||0"),actionsBeforePlan+1,'Opening a saved proposal must not replay task creation');
  log('one plan step approved through IMP-05 review and IMP-10 receipt without duplicates after reopening');
  await js("location.hash='#/control/localai'");
@@ -1736,7 +1736,7 @@ try{
  assert.ok(pilotMobile.link,'Tester guide must link to real assistant screen');
  log('CONTROL pilot guide: ten missions, three outcomes, optional feedback, responsive 320px');
  // The guide itself registers the PWA, even when it is a participant's first page.
- await ready(()=>js("(async()=>{if(!navigator.serviceWorker?.controller)return false;const keys=await caches.keys();if(!keys.includes('control-shell-v137'))return false;const cache=await caches.open('control-shell-v137');return !!(await cache.match(new URL('./testeurs.html',location.href)))&&!!(await cache.match(new URL('./assets/control-test-pilot.js',location.href)))})()"),30000)();
+ await ready(()=>js("(async()=>{if(!navigator.serviceWorker?.controller)return false;const keys=await caches.keys();if(!keys.includes('control-shell-v138'))return false;const cache=await caches.open('control-shell-v138');return !!(await cache.match(new URL('./testeurs.html',location.href)))&&!!(await cache.match(new URL('./assets/control-test-pilot.js',location.href)))})()"),30000)();
  await command('Network.enable');
  await command('Network.emulateNetworkConditions',{offline:true,latency:0,downloadThroughput:0,uploadThroughput:0});
  await command('Page.reload',{ignoreCache:false});

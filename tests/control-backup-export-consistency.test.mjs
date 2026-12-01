@@ -78,16 +78,16 @@ test('a change during asynchronous encryption cancels download before creating a
  const handler=source.slice(source.indexOf("registerForm('#export-data'"),source.indexOf("$('#main [data-act=\"download-corrupt\"]')"));
  let run=null,downloads=0,blobs=0;
  const notices=[];
- const reviewer={unchanged:()=>false};
+ const reviewer={...reviewerWindow.CONTROL_BACKUP_REVIEW,unchanged:()=>false};
  const factory=new Function('registerForm','localStoreCorrupt','backupStorageIssues','toast','pack','prepareBackupExport','window','localStorage','Blob','document','URL','setTimeout','Date','const $=()=>null;\n'+handler);
  factory((selector,fn)=>{assert.equal(selector,'#export-data');run=fn},false,()=>[],x=>notices.push(x),
   async()=>({format:'control-v2-aes-gcm'}),()=>({data:{command:{}},original:[null,null,null]}),
   {CONTROL_BACKUP_REVIEW:reviewer},{},
-  class{constructor(){blobs++}},
+  class{constructor(){blobs++;this.size=100}},
   {createElement(){downloads++;return{click(){},remove(){}}},body:{appendChild(){}}},
   {createObjectURL(){downloads++;return'blob:example'},revokeObjectURL(){}},()=>{},Date);
  assert.equal(typeof run,'function');
- await run({get:()=>''});
+ await run({get:()=>''},{isConnected:true});
  assert.equal(blobs,0);
  assert.equal(downloads,0);
  assert.match(notices.join(' '),/changé pendant le chiffrement/);
@@ -100,11 +100,11 @@ test('unchanged snapshot still produces a normal downloaded backup',async()=>{
  new Function('registerForm','localStoreCorrupt','backupStorageIssues','toast','pack','prepareBackupExport','window','localStorage','Blob','document','URL','setTimeout','Date','const $=()=>null;\n'+handler)(
   (_,fn)=>{run=fn},false,()=>[],x=>notices.push(x),async()=>({format:'control-v2-plain'}),
   ()=>({data:{command:{actions:[]}},original:[null,null,null]}),
-  {CONTROL_BACKUP_REVIEW:{unchanged:()=>true}},{},
-  class{constructor(){blobs++}},
+  {CONTROL_BACKUP_REVIEW:{...reviewer,unchanged:()=>true}},{},
+  class{constructor(){blobs++;this.size=100}},
   {createElement(){return{click(){clicks++},remove(){}}},body:{appendChild(){}}},
   {createObjectURL(){return 'blob:example'},revokeObjectURL(){}},()=>{},Date);
- await run({get:()=>''});
+ await run({get:()=>''},{isConnected:true});
  assert.equal(blobs,1);
  assert.equal(clicks,1);
  assert.match(notices.join(' '),/Fichier téléchargé/);

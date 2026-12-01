@@ -5,11 +5,12 @@ import vm from 'node:vm';
 const source=readFileSync('assets/command-center.js','utf8');
 const start=source.indexOf('function searchResults('),end=source.indexOf('function search(){',start);
 assert.ok(start>0&&end>start,'Extract live production search');
-const code=source.slice(start,end);
+const resource=source.slice(source.indexOf('function resourceURL('),source.indexOf('function resourceDraft('));
+const code=resource+'\n'+source.slice(start,end);
 function setup(){
  const ctx={projects:[{id:'a',name:'Projet Alpha'},{id:'b',name:'Projet Beta'}]};
  const db={actions:[{project:'a',title:'Action Alpha',status:'todo',at:'2026-10-20T08:00:00Z'},{project:'b',title:'Secret Beta'}],missions:[{project:'a',title:'Mission Alpha',status:'review'}],events:[{project:'a',title:'Événement Alpha',date:'2030-01-01T14:00'}],decisions:[{id:'a1',project:'a',title:'Décision stratégique',version:2,source:'Réunion validée (déclarée)',at:'2020-01-01T00:00:00Z',details:'Plan Alpha'},{id:'b1',project:'b',title:'Décision Beta',version:1,source:'Privée'}],resources:[{project:'a',label:'Document Alpha',url:'https://example.org/document'},{project:'b',label:'Doc Beta',url:'https://example.org/secret'}]};
- const search=vm.runInNewContext(code+'\nsearchResults',{ctx,db,linksPage:()=>[],safe:u=>/^https:\/\//.test(u)?u:'',decisionVersion:x=>x.version||1,date:v=>v?.slice(0,10)||'',Date,encodeURIComponent});
+ const search=vm.runInNewContext(code+'\nsearchResults',{ctx,db,linksPage:()=>[],safe:u=>/^https:\/\//.test(u)?u:'',decisionVersion:x=>x.version||1,date:v=>v?.slice(0,10)||'',Date,URL,encodeURIComponent});
  return {ctx,db,search};
 }
 test('decision result identifies source, version, freshness and exact target',()=>{

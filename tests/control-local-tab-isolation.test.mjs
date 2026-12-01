@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 
 const source=readFileSync(new URL('../assets/command-center.js',import.meta.url),'utf8');
+const shape=source.slice(source.indexOf('function goalRecordShape('),source.indexOf('function storage(){'));
 const storage=source.match(/function storage\(\)\{[^\n]+/)?.[0];
 const save=source.match(/function save\(\)\{[^\n]+/)?.[0];
 const commit=source.match(/function commitLocal\(change\)\{[\s\S]*?\n\}/)?.[0];
@@ -19,7 +20,7 @@ function tab(store){
  const KEY='control-command-v1';
  let localStoreCorrupt=false,localLastLoadedRaw=null;
  let db={actions:[],decisions:[],meetings:[]};
- `+storage+'\n'+save+'\n'+commit+`
+ `+shape+'\n'+storage+'\n'+save+'\n'+commit+`
  function reload(){db={actions:[],decisions:[],meetings:[],...storage()};}
  reload();
  return {save,commitLocal,reload,read:()=>db,baseline:()=>localLastLoadedRaw};

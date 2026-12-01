@@ -28,7 +28,8 @@ function createHarness(unpack){
   });
   return nodes.get(selector);
  };
- const review={
+ const realReview={};new Function('window',readFileSync(new URL('../assets/control-backup-review.js',import.meta.url),'utf8'))(realReview);
+ const review={...realReview.CONTROL_BACKUP_REVIEW,
   snapshot:()=>['command','hub','automations','studio'],
   compare:()=>({
    changes:[],totalBefore:0,totalAfter:0,totalRemoved:0,totalModified:0,

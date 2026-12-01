@@ -12,7 +12,7 @@ const nextId=()=>String(++sequence);
 const k=i=>'local-'+String(i).padStart(16,'0');
 function harness(state={}){
  const ctx=state.ctx||{projects:[{id:'a',name:'Alpha'},{id:'b',name:'Beta'}]};
- const db=state.db||{actions:[],events:[],operatorAudit:[],missions:[],meetings:[]};
+ const db=state.db||{actions:[],events:[],operatorAudit:[],missions:[],meetings:[],goalPlans:[]};
  let saveCount=0,saveOk=state.saveOk!==false;
  const sandbox=vm.createContext({ctx,db,window:{CONTROL_OPERATOR_CORE:{validateLocalDateTime:d=>/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(d)}},Date,id:nextId,save:()=>{saveCount++;return saveOk}});
  vm.runInContext(implementation,sandbox);

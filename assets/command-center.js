@@ -2,7 +2,7 @@
    Aucune API privée, dépense, autorisation ou modification d'automatisation. */
 (()=>{'use strict';
 const KEY='control-command-v1',HUB='control-hub-v2',AUTOS='control-automations-v1',OWNER='cosscoll';
-const CONTROL_RELEASE='137';
+const CONTROL_RELEASE='138';
 const DEVICE_NOTIFICATIONS='control-device-notifications-v1',NOTIFIED_DAY='control-notified-day';
 let localStoreCorrupt=false,localLastLoadedRaw=null;
 let db,ctx={projects:[],state:{}},live={},sprints={},sprintLoaded={},sprintLoading=null;
@@ -20,12 +20,16 @@ const agents=[{id:'ChatGPT',url:'https://chatgpt.com/'},{id:'Claude',url:'https:
 function sourceLink(project,provider){const x=openProject(project);return provider==='ChatGPT'?(x.projectUrl||x.spaces?.ChatGPT||''):(x.spaces?.[provider]||'')}
 function availableAgents(){const ids=new Set(agents.map(a=>a.id));for(const p of ctx.projects){const d=openProject(p.id);for(const key of Object.keys(d.spaces||{}))ids.add(key);for(const key of (d.customProviders||[]))ids.add(key)}return [...ids]}
 function providerURL(project,provider){return safe(sourceLink(project,provider))||agents.find(x=>x.id===provider)?.url||''}
+function goalRecordShape(g){
+ const object=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
+ return object(g)&&typeof g.id==='string'&&!!g.id&&typeof g.project==='string'&&Array.isArray(g.steps)&&g.steps.length>=2&&g.steps.length<=8&&g.steps.every(s=>object(s)&&typeof s.title==='string'&&typeof s.criterion==='string'&&typeof s.source==='string')&&['taskLinks','criteriaReviews'].every(k=>g[k]===undefined||Array.isArray(g[k])&&g[k].every(object));
+}
 function commandShapeIssues(value){
  const keys=['actions','missions','events','meetings','expenses','income','decisions','goalPlans','websites','messages','clients','resources','operatorAudit'];
- return keys.filter(k=>Object.hasOwn(value,k)&&(!Array.isArray(value[k])||value[k].some(x=>!x||typeof x!=='object'||Array.isArray(x))));
+ return keys.filter(k=>Object.hasOwn(value,k)&&(!Array.isArray(value[k])||value[k].some(x=>!x||typeof x!=='object'||Array.isArray(x)||(k==='goalPlans'&&!goalRecordShape(x)))));
 }
 function storage(){try{const raw=localStorage.getItem(KEY);if(raw===null){localStoreCorrupt=false;localLastLoadedRaw=null;return {}}const a=JSON.parse(raw);if(!a||typeof a!=='object'||Array.isArray(a))throw Error('Invalid local data');localStoreCorrupt=commandShapeIssues(a).length>0;localLastLoadedRaw=raw;return a}catch{localStoreCorrupt=true;return{}}}
-function init(){db=Object.assign({version:1,actions:[],missions:[],events:[],expenses:[],decisions:[],goalPlans:[],websites:[],messages:[],clients:[],resources:[],globalRules:'Aucune dépense, abonnement, achat de crédits ou action engageante sans autorisation explicite. Ne pas utiliser de quotas partagés interdits par les consignes du projet. Ne pas publier de données sensibles. Vérifier les résultats avant de les annoncer terminés.',notifications:false},storage());for(const key of ['actions','missions','events','meetings','expenses','income','decisions','goalPlans','websites','messages','clients','resources','operatorAudit']){if(!Array.isArray(db[key]))db[key]=[];else if(localStoreCorrupt)db[key]=db[key].filter(x=>x&&typeof x==='object'&&!Array.isArray(x))}}
+function init(){db=Object.assign({version:1,actions:[],missions:[],events:[],expenses:[],decisions:[],goalPlans:[],websites:[],messages:[],clients:[],resources:[],globalRules:'Aucune dépense, abonnement, achat de crédits ou action engageante sans autorisation explicite. Ne pas utiliser de quotas partagés interdits par les consignes du projet. Ne pas publier de données sensibles. Vérifier les résultats avant de les annoncer terminés.',notifications:false},storage());for(const key of ['actions','missions','events','meetings','expenses','income','decisions','goalPlans','websites','messages','clients','resources','operatorAudit']){if(!Array.isArray(db[key]))db[key]=[];else if(localStoreCorrupt)db[key]=db[key].filter(x=>x&&typeof x==='object'&&!Array.isArray(x)&&(key!=='goalPlans'||goalRecordShape(x)))}}
 function save(){if(localStoreCorrupt){toast('Stockage local illisible : restaure une sauvegarde avant toute modification.');return false}try{if(localStorage.getItem(KEY)!==localLastLoadedRaw){toast('Données modifiées dans un autre onglet : enregistrement annulé. Recharge CONTROL pour récupérer la dernière version.');return false}db.lastChanged=new Date().toISOString();const serialized=JSON.stringify(db);localStorage.setItem(KEY,serialized);localLastLoadedRaw=serialized;return true}catch{toast('Stockage indisponible ou plein. Effectue une sauvegarde.');return false}}
 // A local operation is confirmed only after durable storage has accepted the full state.
 // Roll back the in-memory changes too: rerendering an unpersisted state would mislead users.
@@ -1368,9 +1372,11 @@ function validateBackupData(data){
  const command=data.command;
  for(const [key,limit] of [['scenarios',100],['scenarioHistory',30]]){const rows=data.automations[key];if(rows!==undefined&&(!Array.isArray(rows)||rows.length>limit||rows.some(x=>!obj(x)||typeof x.id!=='string'||!x.id||typeof x.title!=='string'||!x.title.trim()||x.title.length>100||typeof x.project!=='string'||!x.project||!['overdue','today','critical','review'].includes(x.condition)||!Number.isInteger(x.threshold)||x.threshold<1||x.threshold>100||x.mode!=='simulation-only'||x.action!=='preview-local-summary'||(key==='scenarioHistory'&&(!Number.isSafeInteger(x.count)||x.count<0||typeof x.matched!=='boolean'||x.matched!==(x.count>=x.threshold)||typeof x.at!=='string'||!Number.isFinite(Date.parse(x.at)))) )||new Set(rows.map(x=>x.id)).size!==rows.length))return false;}
  if(!Array.isArray(command.actions)||!Array.isArray(command.missions))return false;
- for(const key of ['actions','missions','events','meetings','expenses','income','decisions','goalPlans','websites','messages','clients','resources']){
+ for(const key of ['actions','missions','events','meetings','expenses','income','decisions','goalPlans','websites','messages','clients','resources','operatorAudit']){
   if(command[key]!==undefined&&(!Array.isArray(command[key])||command[key].length>15000||command[key].some(x=>!obj(x))))return false;
  }
+ // A malformed nested goal would crash the goals screen; reject before restore.
+ if((command.goalPlans||[]).some(g=>typeof g.id!=='string'||!g.id||typeof g.project!=='string'||!Array.isArray(g.steps)||g.steps.length<2||g.steps.length>8||g.steps.some(s=>!obj(s)||typeof s.title!=='string'||typeof s.criterion!=='string'||typeof s.source!=='string')||['taskLinks','criteriaReviews'].some(k=>g[k]!==undefined&&(!Array.isArray(g[k])||g[k].some(x=>!obj(x))))))return false;
  // Reject prototype-mutating JSON keys, including inside imported project records.
  const stack=[data];let visited=0;
  while(stack.length){
@@ -1618,7 +1624,7 @@ function goalReportText(plan,progress,projectName){
  return lines.join('\n');
 }
 function goals(){
- const records=db.goalPlans.filter(x=>ctx.projects.some(p=>p.id===x.project)).slice().reverse();
+ const records=db.goalPlans.filter(x=>goalRecordShape(x)&&ctx.projects.some(p=>p.id===x.project)).slice().reverse();
  $('#main').innerHTML=view('Planifier un objectif','Proposer un plan, puis approuver chaque éventuelle création de tâche',
  note('Les plans et leurs étapes restent des propositions. Chaque création de tâche exige un contrôle avant/après, un consentement explicite et une confirmation. Aucune action externe ni IA payante.')+
  box('Préparer un objectif','<form id="goal-request">'+

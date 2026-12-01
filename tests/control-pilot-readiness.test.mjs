@@ -39,8 +39,8 @@ test('Synthetic ChatGPT fixture is parsed by the actual Studio core without pers
 });
 test('Participant guide and synthetic archive are precached with versioned PWA assets',()=>{
  for(const asset of ['testeurs.html','assets/control-test-pilot.css','assets/control-test-pilot.js','data/control-pilot-chatgpt.json'])assert.ok(sw.includes("'./"+asset+"'"),asset);
- assert.match(sw,/control-shell-v137/);
- assert.match(sw,/control-public-data-v137/);
+ assert.match(sw,/control-shell-v138/);
+ assert.match(sw,/control-public-data-v138/);
  assert.match(sw,/endsWith\('\.json'\)/);
 });
 test('Report exports only the intentional feedback fields and progress is reactive',async()=>{
@@ -280,11 +280,11 @@ test('CONTROL 40 : version chargée et marqueur public sans fausse certification
  const source=read('assets/command-center.js'),start=source.indexOf('function releaseState('),end=source.indexOf('function settings(){',start);
  const releaseState=new Function(source.slice(start,end)+';return releaseState')();
  const marker=JSON.parse(read('config/release.json'));
- assert.equal(marker.version,'137');
- assert.match(source,/const CONTROL_RELEASE='137'/);
- assert.match(releaseState('137',marker),/correspond/);
+ assert.equal(marker.version,'138');
+ assert.match(source,/const CONTROL_RELEASE='138'/);
+ assert.match(releaseState(marker.version,marker),/correspond/);
  assert.match(releaseState('131',marker),/plus récente/);
- assert.match(releaseState('137',marker),/plus ancien/);
+ assert.match(releaseState(String(Number(marker.version)+1),marker),/plus ancien/);
  assert.match(releaseState('132',{schema:1,version:132}),/non vérifiable/);
  assert.match(source,/cache:'no-store',credentials:'omit',signal:abort.signal/);
  assert.match(sw,/path\.startsWith\('config\/'\)/);
@@ -332,7 +332,7 @@ test('CONTROL 43 : consentement masqué et validation stricte des scénarios res
 });
 
 test('CONTROL 44 : diagnostic des plans et collections locales protégées',()=>{
- const source=read('assets/command-center.js'),a=source.indexOf('function commandShapeIssues('),b=source.indexOf('function storage(){',a);
+ const source=read('assets/command-center.js'),a=source.indexOf('function goalRecordShape('),b=source.indexOf('function storage(){',a);
  const shape=new Function(source.slice(a,b)+';return commandShapeIssues')();
  assert.deepEqual(shape({actions:[]}),[]);
  assert.deepEqual(shape({missions:{},actions:[null]}),['actions','missions']);
@@ -346,3 +346,13 @@ test('CONTROL 44 : diagnostic des plans et collections locales protégées',()=>
  assert.ok(inspect({...fixture,missions:m.slice(0,3)}).issues.some(x=>x.code==='plan_structure'));
  assert.ok(inspect({...fixture,missions:m.map((x,i)=>i===1?{...x,status:'doing'}:x)}).issues.some(x=>x.code==='mission_order'));
 });
+
+ test('CONTROL 46 : structures imbriquées invalides refusées avant restauration',()=>{
+ const source=read('assets/command-center.js'),a=source.indexOf('function goalRecordShape('),b=source.indexOf('function storage(){',a),c=source.indexOf('function validateBackupData('),d=source.indexOf('\nfunction ',c+10);
+ const shape=new Function(source.slice(a,b)+';return commandShapeIssues')(),validate=new Function('window',source.slice(c,d)+';return validateBackupData')({});
+ const g={id:'goal-1',project:'p',steps:[{title:'A',criterion:'A ok',source:'local'},{title:'B',criterion:'B ok',source:'local'}]};
+ const wrap=goal=>({command:{actions:[],missions:[],goalPlans:[goal]},hub:{},automations:{}});
+ assert.deepEqual(shape(wrap(g).command),[]);assert.equal(validate(wrap(g)),true);
+ for(const invalid of [{...g,steps:null},{...g,steps:[null,g.steps[1]]},{...g,id:3},{...g,taskLinks:[null]},{...g,criteriaReviews:{}}]){assert.deepEqual(shape(wrap(invalid).command),['goalPlans']);assert.equal(validate(wrap(invalid)),false)}
+ assert.equal(validate({...wrap(g),command:{...wrap(g).command,operatorAudit:[null]}}),false);
+ });

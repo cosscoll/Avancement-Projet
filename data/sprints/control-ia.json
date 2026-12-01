@@ -4234,7 +4234,12 @@
       }
     ],
     "incidents": [
-      "Première préparation interrompue par une erreur de syntaxe avant écriture ; corrigée avant commit."
+      {
+        "blocker_id": "CONTROL-44-PREP-SYNTAX",
+        "consecutive_sprints": 1,
+        "status": "resolved",
+        "summary": "Première préparation interrompue par une erreur de syntaxe avant écriture ; corrigée avant commit."
+      }
     ],
     "critique": [
       "Les contrôles locaux ne constituent pas une certification de sécurité.",
