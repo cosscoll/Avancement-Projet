@@ -72,6 +72,7 @@ test('Report exports only the intentional feedback fields and progress is reacti
  const report=JSON.parse(JSON.stringify(window.CONTROL_PILOT_REPORT.collect()));
  assert.equal(report.steps.length,10);
  assert.equal(report.guide_version,JSON.parse(read('config/release.json')).version);
+ assert.deepEqual(report.measurements,{});assert.equal(report.priority_observed,false);
  const second=JSON.parse(JSON.stringify(report));second.date='2035-01-01T10:00:00Z';second.steps[0].terminee=false;second.steps[0].statut='blocked';second.answers.blocages='Contenu privé non agrégé';
  const bad=JSON.parse(JSON.stringify(second));bad.steps[0].terminee=true;
  const summary=window.CONTROL_PILOT_REPORT.summarize([report,report,second,bad]);
@@ -84,6 +85,23 @@ test('Report exports only the intentional feedback fields and progress is reacti
  const empty=window.CONTROL_PILOT_REPORT.summarize([report,other],{device:'iphone',version:report.guide_version});
  assert.equal(empty.reports,0);assert.equal(empty.meanEase,null);assert.ok(empty.rows.every(x=>x.blockedRate===null));
  assert.doesNotMatch(JSON.stringify(cohort),/Contenu privé/);
+ const fast=JSON.parse(JSON.stringify(report));fast.measurements={project:119};
+ const slow=JSON.parse(JSON.stringify(fast));slow.date='2035-02-01T10:00:00Z';slow.measurements.project=120;
+ const invalid=JSON.parse(JSON.stringify(fast));invalid.measurements={task:20};
+ const timed=window.CONTROL_PILOT_REPORT.summarize([fast,slow,invalid,report]);
+ assert.equal(timed.invalid,1);assert.equal(timed.reports,3);assert.equal(timed.attemptedReports,3);assert.equal(timed.coveredMissions,1);assert.equal(timed.fullReports,0);
+ const projectTiming=timed.timings.find(t=>t.id==='project');assert.equal(projectTiming.samples,2);assert.equal(projectTiming.median,119.5);assert.equal(projectTiming.withinTarget,1);
+ assert.equal(timed.timings.find(t=>t.id==='search').median,null);
+ for(const measurements of [{project:0},{project:3601},{project:2.5},{project:'10'},{private:'do not include'},{priorities:12}]){
+  const invalid=window.CONTROL_PILOT_REPORT.summarize([{...report,measurements}]);assert.equal(invalid.invalid,1);
+ }
+ const priority=window.CONTROL_PILOT_REPORT.summarize([{...report,priority_observed:true,measurements:{priorities:12}}]);
+ assert.equal(priority.timings.find(t=>t.id==='priorities').withinTarget,1);
+ const first=window.CONTROL_PILOT_REPORT.summarize([{...report,measurements:{first_value:100}}]);assert.equal(first.invalid,1);
+ nodes['#pilot-time-project']={value:'50'};assert.equal(window.CONTROL_PILOT_REPORT.collect().measurements.project,50);
+ nodes['#pilot-time-task']={value:'30'};assert.throws(()=>window.CONTROL_PILOT_REPORT.collect(),/exercice réussi/);
+ handlers.get('download')();assert.equal(downloads,0);assert.match(nodes['#pilot-status'].textContent,/exercice réussi/);
+ delete nodes['#pilot-time-task'];delete nodes['#pilot-time-project'];
  assert.equal(summary.rows[0].mission,'create-project');assert.equal(summary.rows[0].blockedRate,0.5);assert.equal(summary.rows.find(x=>x.mission==='create-task').blockedRate,null);
  assert.doesNotMatch(JSON.stringify(summary),/Contenu privé|Le menu de recherche/);
  const legacy=JSON.parse(JSON.stringify(report));delete legacy.guide_version;legacy.steps.forEach(x=>delete x.statut);assert.equal(window.CONTROL_PILOT_REPORT.summarize([legacy]).versions[0][0],'non précisée');

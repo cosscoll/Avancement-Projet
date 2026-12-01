@@ -1,5 +1,9 @@
 # CONTROL — Cahier des charges TPE : priorités entrepreneur
-_Mise à jour : 1 décembre 2026 · version de travail 1.38 · ciblage indépendants et équipes de 2 à 10 personnes_
+_Mise à jour : 1 décembre 2026 · version de travail 1.39 · ciblage indépendants et équipes de 2 à 10 personnes_
+
+## CONTROL 56 — Recette mesurable, synthèse exploitable et conditions de lancement (1 décembre 2026)
+
+Le guide recueille cinq durées facultatives déclarées : projet <120 s, tâche locale <45 s, recherche <30 s, premier résultat utile <300 s, trois priorités <15 s. Le temps local de création d'une tâche ne valide pas l'attribution Cloud. Mesures entières entre 1 et 3600 secondes, réservées aux exercices réussis ; le repérage des priorités nécessite une observation explicite. Les anciennes réponses restent compatibles. L'organisateur dispose de la médiane, de l'effectif mesuré, du nombre sous le seuil strict, de la couverture des missions et de l'export JSON agrégé filtré, sans commentaires ni rapport individuel. Une absence de données n'est jamais un succès. La cible de 8 à 12 participants non initiés, les appareils physiques, l'adoption à 7/30 jours et les huit critères Cloud restent à vérifier séparément. PWA v149 ; tests et publication à vérifier. Aucune donnée envoyée, aucun abonnement ni automatisation activé.
 
 ## CONTROL 55 — Priorités cohérentes et accès direct aux validations (1 décembre 2026)
 
