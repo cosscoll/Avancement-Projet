@@ -2,7 +2,7 @@
   "id": "banque-ia",
   "name": "Banque Outils IA",
   "short": "Business 02",
-  "description": "Vitrine de pré-lancement, six collections, démonstrateurs Rédaction, Cadrage Site et Cartographe du flux ; trois candidats privés à valider.",
+  "description": "Vitrine de pré-lancement, six collections, quatre démonstrateurs publics (Rédaction, Cadrage Site, Cartographe du flux et Brief Visuel) et quatre candidats privés à valider.",
   "status": "Développement",
   "objectives": [
     {
@@ -78,6 +78,14 @@
         {
           "name": "Candidat Automatisation V0.1 : 10 modèles et 3 cas testés",
           "done": true
+        },
+        {
+          "name": "Brief Visuel et exports SVG/PNG/Markdown testés",
+          "done": true
+        },
+        {
+          "name": "Candidat Design V0.1 : 10 SVG et 3 cas adaptés testés",
+          "done": true
         }
       ]
     },
@@ -107,7 +115,7 @@
   "alerts": [
     {
       "title": "3 tests utilisateurs à organiser",
-      "description": "Trois candidats privés : aucun débutant extérieur testé. Notice, accord des participants et tests physiques restent nécessaires.",
+      "description": "Quatre candidats privés : aucun débutant extérieur testé. Notice, accord des participants et tests physiques restent nécessaires.",
       "level": "warning"
     },
     {
@@ -123,6 +131,6 @@
       "state": "pending"
     }
   ],
-  "baseline_source": "État revu le 01/12/2026 : PR #20 à #24, candidats privés Rédaction V0.4, Sites web V0.1 et Automatisation V0.1. Recettes humaines et autorisation commerciale non acquises.",
+  "baseline_source": "État revu le 01/12/2026 : PR #20 à #25, candidats privés Rédaction V0.4, Sites web V0.1, Automatisation V0.1 et Design V0.1. Recettes humaines et autorisation commerciale non acquises.",
   "baseline_date": "2026-12-01"
 }
