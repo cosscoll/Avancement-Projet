@@ -4882,5 +4882,85 @@
       "Aucun compte externe ni automatisation activé."
     ],
     "next": "Préparer une recette utilisateur V1 sur données fictives et vérifier les parcours de lancement."
+  },
+  {
+    "schema_version": 2,
+    "id": "control-ia-20261201-0853-pilot-feedback-v146",
+    "started_at": "2026-12-01T08:53:43Z",
+    "ended_at": "2026-12-01T08:55:55Z",
+    "summary": "CONTROL 53 : synthèse locale des retours de recette, identification des blocages et version du guide ; v146, 855/855 tests, Chromium et Pages réussis.",
+    "objectives": [
+      {
+        "before": "Dix missions et export individuel, sans synthèse exploitable des retours reçus.",
+        "after": "Analyse locale de 50 fichiers au maximum, validation du format, dédoublonnage des résultats identiques, classement par blocage, distinction entre essais et non-essais.",
+        "acceptance": "855/855 tests natifs, Chromium et Pages réussis ; contrôle public réussi."
+      }
+    ],
+    "done": [
+      "Ajout de la version du guide aux rapports, compatible avec les anciens fichiers.",
+      "Synthèse par mission, taux de blocage sur les essais, note moyenne et répartition des versions.",
+      "Rejet des fichiers incompatibles ou incohérents, absence d'affichage des commentaires privés.",
+      "Limites de sélection et taille, annulation de lecture périmée, effacement manuel de la synthèse.",
+      "Test Chromium dédié sur fichiers synthétiques."
+    ],
+    "blockers": [
+      "Aucun retour utilisateur réel collecté dans cette session.",
+      "Recettes Cloud et appareils physiques non validées."
+    ],
+    "quality": {
+      "ci": "verified",
+      "real_browser_verified": true,
+      "checks_run": [
+        "CI 46611472461",
+        "Chromium 46611472454",
+        "Pages 46611469894",
+        "Contrôle public 46611472230"
+      ],
+      "checks_passed": [
+        "855/855 tests natifs",
+        "Chromium",
+        "Pages",
+        "Contrôle public"
+      ],
+      "checks_failed": [],
+      "limitations": [
+        "Statistiques sur rapports sélectionnés et non sur personnes uniques ; version du guide et non preuve de version applicative ; données de test fictives."
+      ]
+    },
+    "deliverables": [
+      {
+        "name": "Guide de recette et synthèse des retours v146",
+        "kind": "code",
+        "stage": "merged",
+        "repository": "cosscoll/Avancement-Projet",
+        "ref": "3b44a94187e46ca4fd874adb665d900dc73a51be",
+        "url": "https://github.com/cosscoll/Avancement-Projet/commit/3b44a94187e46ca4fd874adb665d900dc73a51be",
+        "online_url": null,
+        "online_verified_at": null
+      }
+    ],
+    "links": [
+      {
+        "label": "CI v146",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46611472461"
+      },
+      {
+        "label": "Chromium",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46611472454"
+      },
+      {
+        "label": "Pages",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46611469894"
+      },
+      {
+        "label": "Contrôle public",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46611472230"
+      }
+    ],
+    "critique": [
+      "Les résultats ne certifient pas la V1 sans essais humains ; la synthèse ne compte pas les participants uniques.",
+      "Aucun compte externe ni automatisation activé."
+    ],
+    "next": "Finaliser la grille de décision V1, renforcer les fonctions prioritaires et documenter les tests physiques restants."
   }
 ]

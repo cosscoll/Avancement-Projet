@@ -1,3 +1,7 @@
+## 1er décembre 2026 — CONTROL 53 : synthèse locale des retours utilisateurs
+
+PWA v146 : import local des rapports de recette, validation des résultats, synthèse par mission et version du guide, taux calculés sur les essais déclarés. Aucun commentaire privé affiché, aucun transfert ni stockage de rapports. **855/855 tests natifs**, [Chromium](https://github.com/cosscoll/Avancement-Projet/actions/runs/46611472454) et [Pages](https://github.com/cosscoll/Avancement-Projet/actions/runs/46611469894) réussis. [Contrôle public](https://github.com/cosscoll/Avancement-Projet/actions/runs/46611472230) réussi. [CI](https://github.com/cosscoll/Avancement-Projet/actions/runs/46611472461). Aucun retour humain réel collecté ; Cloud et appareils physiques non validés.
+
 ## 1er décembre 2026 — CONTROL 52 : assistant central, périmètre et priorités
 
 PWA v145 : agenda et suggestions limités au projet demandé, vraies échéances et priorités, exclusion des tâches annulées, refus des cibles ambiguës avant confirmation et écriture. **854/854 tests natifs**, [Chromium](https://github.com/cosscoll/Avancement-Projet/actions/runs/46606015704) et [Pages](https://github.com/cosscoll/Avancement-Projet/actions/runs/46606013651) réussis. Contrôle public final non confirmé. [CI](https://github.com/cosscoll/Avancement-Projet/actions/runs/46606015620). Assistant local déterministe ; Cloud et appareils physiques non validés.
