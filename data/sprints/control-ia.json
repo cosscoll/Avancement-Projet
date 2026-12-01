@@ -4730,5 +4730,78 @@
       "Aucun compte externe ni automatisation activé."
     ],
     "next": "Renforcer la reprise après restauration et l'accès aux parcours prioritaires ; organiser la recette V1 sur données fictives."
+  },
+  {
+    "schema_version": 2,
+    "id": "control-ia-20261201-0813-restore-resume-v144",
+    "started_at": "2026-12-01T08:13:59Z",
+    "ended_at": "2026-12-01T08:17:54Z",
+    "summary": "CONTROL 51 : reprise immédiate après restauration et actualisation des projets dans l'onglet ; v144, 850/850 tests natifs et scénario Chromium dédié réussis ; Pages du code applicatif confirmée.",
+    "objectives": [
+      {
+        "before": "Après restauration, le catalogue de projets pouvait rester obsolète jusqu'au rechargement, sans parcours explicite de reprise.",
+        "after": "Actualisation en lecture seule du catalogue et de la référence de stockage après restauration confirmée, raccourcis vers le diagnostic, projets, tâches et assistants.",
+        "acceptance": "850/850 tests natifs réussis, scénario Chromium d'accès immédiat au projet restauré réussi, déploiement Pages du code applicatif réussi."
+      }
+    ],
+    "done": [
+      "Actualisation du catalogue personnalisé après restauration confirmée, avec vérification de la version de stockage et des collisions d'identifiants.",
+      "Panneau Reprendre mon travail et solution de repli par rechargement explicite.",
+      "Signalement des changements Studio IA dans les autres onglets.",
+      "Tests de concurrence, de récupération et scénario Chromium sur projet restauré."
+    ],
+    "blockers": [
+      "Recette utilisateurs sur téléphones physiques et Cloud non validés.",
+      "Contrôle public final de la version après derniers commits de tests non encore confirmé."
+    ],
+    "quality": {
+      "ci": "verified",
+      "real_browser_verified": true,
+      "checks_run": [
+        "CI 46605613323",
+        "Chromium 46605488868",
+        "Pages 46605486947"
+      ],
+      "checks_passed": [
+        "850/850 tests natifs",
+        "Chromium : accès immédiat à un projet restauré",
+        "Pages du code applicatif"
+      ],
+      "checks_failed": [],
+      "limitations": [
+        "Première recette interrompue par une erreur de syntaxe du test, corrigée ; un test de comptage des accès au stockage a été adapté sans supprimer les vérifications d'écriture. Aucune recette physique ou Cloud."
+      ]
+    },
+    "deliverables": [
+      {
+        "name": "Reprise après restauration v144",
+        "kind": "code",
+        "stage": "merged",
+        "repository": "cosscoll/Avancement-Projet",
+        "ref": "8d8a5e84ae46deed629405ddac9aef84085bec2e",
+        "url": "https://github.com/cosscoll/Avancement-Projet/commit/8d8a5e84ae46deed629405ddac9aef84085bec2e",
+        "online_url": null,
+        "online_verified_at": null
+      }
+    ],
+    "links": [
+      {
+        "label": "CI v144",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46605613323"
+      },
+      {
+        "label": "Chromium reprise",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46605488868"
+      },
+      {
+        "label": "Pages v144",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46605486947"
+      }
+    ],
+    "critique": [
+      "L'actualisation peut échouer si le stockage change simultanément : rechargement explicite proposé.",
+      "Aucun compte externe ni automatisation activé."
+    ],
+    "next": "Renforcer la recette de l'assistant central et préparer les parcours utilisateurs V1 sur données fictives."
   }
 ]
