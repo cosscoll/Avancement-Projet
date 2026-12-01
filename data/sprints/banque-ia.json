@@ -695,5 +695,37 @@
         "url": "https://cosscoll.github.io/Banque-Outils-IA/outils/cartographe-flux.html"
       }
     ]
+  },
+  {
+    "id": "banque-ia-20261201T150420Z-brief-visuel-v01",
+    "started_at": "2026-12-01T15:04:20Z",
+    "ended_at": "2026-12-01T15:11:01Z",
+    "summary": "Sprint V-01/V-04 : Brief Visuel public opérationnel et candidat privé Design V0.1. PR #25 fusionnée, 13 fichiers, recette publique réussie. Recette publique Automatisation précédente confirmée.",
+    "done": [
+      "Brief Visuel : 4 formats, 3 styles, 3 cas fictifs, champs de texte et palette, contrôle de contraste 4,5:1, ajustement des lignes, aperçu local et export SVG éditable/PNG natif/Markdown.",
+      "CI Node 36 combinaisons et tests invalides ; Chromium quatre largeurs avec exports réels et rejet contraste insuffisant. PR #25 fusionnée SHA cb986c9acc598f96ee626616dca31d262c0d6599.",
+      "Candidat privé Design V0.1 : 28 fichiers, 10 compositions SVG distinctes, bibliothèque, trois cas commentés avec trois SVG adaptés et trois PNG natifs, guides et registre provisoire. 17 scénarios Chromium et 27 empreintes vérifiées ; deux chevauchements corrigés. SHA-256 ZIP 547b2a2f7a9e29fb3ac0e365c22403135bf513786d910b97e479f41d587c23e1.",
+      "Pages et recette publique de 18 fichiers et quatre outils sur bureau/mobile réussies : Public deployment: VERIFIED []. Contrôle Automatisation 46674324082 confirmé success.",
+      "Cahier des charges, annexe M, catalogue, fiche produit et état CONTROL actualisés."
+    ],
+    "blockers": [
+      "Kit privé testé par injection HTML/SVG et rendu CairoSVG ; ouverture directe du ZIP extrait, éditeurs vectoriels tiers, impression, Safari et appareils physiques non testés.",
+      "Aucun utilisateur externe, droits de redistribution et support à valider. Quatre candidats privés, aucun G4/G5. Aucun modèle génératif ni image tierce dans le kit."
+    ],
+    "next": "Développer Vidéo & audio (M-01) : storyboard, durées, voix off et sous-titrage, exports CSV/TXT ; puis Recherche & analyse. Poursuivre la validation des quatre candidats sans activer de vente.",
+    "links": [
+      {
+        "label": "PR #25",
+        "url": "https://github.com/cosscoll/Banque-Outils-IA/pull/25"
+      },
+      {
+        "label": "Recette publique",
+        "url": "https://github.com/cosscoll/Banque-Outils-IA/actions/runs/46675751135"
+      },
+      {
+        "label": "Brief Visuel",
+        "url": "https://cosscoll.github.io/Banque-Outils-IA/outils/brief-visuel.html"
+      }
+    ]
   }
 ]
