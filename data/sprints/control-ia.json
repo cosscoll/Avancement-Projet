@@ -4962,5 +4962,218 @@
       "Aucun compte externe ni automatisation activé."
     ],
     "next": "Finaliser la grille de décision V1, renforcer les fonctions prioritaires et documenter les tests physiques restants."
+  },
+  {
+    "schema_version": 2,
+    "id": "control-ia-20261201-1301-feedback-filters-v147",
+    "started_at": "2026-12-01T13:01:00Z",
+    "ended_at": "2026-12-01T13:04:47Z",
+    "summary": "CONTROL 54 : filtres combinés des retours par version déclarée et appareil, v147 ; 855/855 tests et recette publique réussie.",
+    "objectives": [
+      {
+        "before": "Synthèse globale sans distinction des versions ou appareils.",
+        "after": "Filtres combinés, recalcul des taux et gestion du résultat vide.",
+        "acceptance": "855/855 tests, Chromium et Pages puis recette publique sur SHA 83c0430d."
+      }
+    ],
+    "done": [
+      "Filtres appareil/version, décompte total et sélection, tests Node et Chromium.",
+      "Cache PWA v147 et marqueurs alignés."
+    ],
+    "blockers": [
+      "Aucun rapport d'utilisateur réel ; comptes Cloud non activés."
+    ],
+    "quality": {
+      "ci": "verified",
+      "real_browser_verified": true,
+      "checks_run": [
+        "CI 46652351456",
+        "Chromium 46652350584",
+        "Pages 46652347284",
+        "Contrôle public 46652350477",
+        "Chromium public 46652457505"
+      ],
+      "checks_passed": [
+        "855/855 tests natifs",
+        "Chromium local et public",
+        "Pages et contrôle public"
+      ],
+      "checks_failed": [],
+      "limitations": [
+        "Appareil et version du guide déclarés ; pas de preuve de personne unique ni appareil physique."
+      ]
+    },
+    "deliverables": [
+      {
+        "name": "Filtres de recette v147",
+        "kind": "code",
+        "stage": "merged",
+        "repository": "cosscoll/Avancement-Projet",
+        "ref": "83c0430d9b2f7ff40d5ee8d10f2ba1ab340153ba",
+        "url": "https://github.com/cosscoll/Avancement-Projet/commit/83c0430d9b2f7ff40d5ee8d10f2ba1ab340153ba",
+        "online_url": null,
+        "online_verified_at": null
+      }
+    ],
+    "links": [
+      {
+        "label": "CI v147",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46652351456"
+      },
+      {
+        "label": "Chromium",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46652350584"
+      },
+      {
+        "label": "Pages",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46652347284"
+      },
+      {
+        "label": "Recette publique",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46652457505"
+      },
+      {
+        "label": "Contrôle public",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46652350477"
+      }
+    ],
+    "critique": [
+      "Les statistiques ne certifient pas la V1."
+    ],
+    "next": "Améliorer directement les parcours métier et mesurer les objectifs de recette."
+  },
+  {
+    "schema_version": 2,
+    "id": "control-ia-20261201-1311-priorities-and-pilot-v150",
+    "started_at": "2026-12-01T13:11:41Z",
+    "ended_at": "2026-12-01T13:23:48Z",
+    "summary": "Session approfondie CONTROL 55–57 : cohérence des priorités, états métier, liens précis, mesure de cinq temps d'usage et export de recette ; V148 à V150, 859/859 tests et Chromium public final réussi.",
+    "objectives": [
+      {
+        "before": "Accueil, assistant et alertes ne classaient pas les tâches critiques et les échéances de la même façon ; missions accessibles seulement via une liste.",
+        "after": "Ordre explicite sur cinq parcours, filtre critique exclusif et liens exacts vers les missions ; accès tâche absent ou ambigu signalé.",
+        "acceptance": "V148 : 858/858 tests, Chromium local/public, Pages ; v150 : 859/859 et Chromium local/public."
+      },
+      {
+        "before": "Guide de recette sans mesure de temps ni export agrégé.",
+        "after": "Cinq mesures facultatives, contrôles d'éligibilité des durées, médiane, échantillon, seuil strict et couverture ; synthèse filtrée exportable sans commentaires.",
+        "acceptance": "V149 : 858/858 tests ; V150 : téléchargement contrôlé en Chromium, rendu 320/390 px avec résultats, compatibilité anciens rapports."
+      },
+      {
+        "before": "Statuts bloqué/à vérifier convertis implicitement lors d'une édition ; contrôle public de couleur susceptible de lire le DOM avant chargement.",
+        "after": "États et filtres explicites, diagnostic des statuts inconnus, tri des alertes aligné ; attente bornée de la cible réelle avant assertion stricte, aucun contrôle retiré.",
+        "acceptance": "V150 : 859/859 tests natifs ; Chromium push, Pages, vérification publique et Chromium post-déploiement réussis."
+      }
+    ],
+    "done": [
+      "17 fichiers CONTROL modifiés sur les trois versions de cette session ; cache PWA v150.",
+      "Accueil, tâches, alertes, assistant et rapports : priorités harmonisées sur leur périmètre.",
+      "Tâches bloquées et à vérifier éditables et filtrables ; aucune conversion silencieuse, navigation par identifiant exact.",
+      "Guide : objectifs mesurables, export filtré et protection des données ; test de téléchargement et contrôle mobile 320/390 px.",
+      "Échec Chromium public v149 diagnostiqué et corrigé en v150 par attente de la cible asynchrone, assertion de couleur conservée.",
+      "Commit concurrent de Banque IA conservé : nouveau commit parent sur main, aucune fusion forcée."
+    ],
+    "blockers": [
+      "Essais avec 8 à 12 entrepreneurs non initiés, appareils physiques et adoption 7/30 jours non réalisés.",
+      "Cloud désactivé ; 0/8 conditions déclarées validées, aucun compte ni intégration native autorisé.",
+      "Durée de création locale n'est pas une mesure d'attribution inter-comptes."
+    ],
+    "quality": {
+      "ci": "verified",
+      "real_browser_verified": true,
+      "checks_run": [
+        "V148 CI 46654422091 et Chromium public 46654533421",
+        "V149 CI 46654853413, Chromium local 46654853342, recette publique échouée 46654961971",
+        "V150 CI 46655614780, Chromium 46655614729, Pages 46655611900, contrôle public 46655614684, Chromium public 46655722475"
+      ],
+      "checks_passed": [
+        "V148 858/858",
+        "V149 858/858, Chromium push, Pages et contrôle public",
+        "V150 859/859 sans échec, Chromium push, Pages et contrôle public, Chromium réel post-déploiement (comparaison des fichiers et synthèse projet)"
+      ],
+      "checks_failed": [
+        "V149 Chromium public 46654961971 : contrôle de couleur du gestionnaire, élément absent au moment de la mesure. Corrigé et retesté sur V150."
+      ],
+      "limitations": [
+        "Mesures d'usage déclaratives ; fixtures synthétiques, aucune certitude de performance humaine ni compatibilité physique.",
+        "Aucune automatisation, activation Cloud, connexion IA externe ou dépense."
+      ]
+    },
+    "deliverables": [
+      {
+        "name": "Priorités cohérentes v148",
+        "kind": "code",
+        "stage": "merged",
+        "repository": "cosscoll/Avancement-Projet",
+        "ref": "c26560f2414e243215421d7ab1764af74238b7d4",
+        "url": "https://github.com/cosscoll/Avancement-Projet/commit/c26560f2414e243215421d7ab1764af74238b7d4",
+        "online_url": null,
+        "online_verified_at": null
+      },
+      {
+        "name": "Recette mesurable v149",
+        "kind": "code",
+        "stage": "merged",
+        "repository": "cosscoll/Avancement-Projet",
+        "ref": "f517076b90a8265209ba0d2943499637fad45047",
+        "url": "https://github.com/cosscoll/Avancement-Projet/commit/f517076b90a8265209ba0d2943499637fad45047",
+        "online_url": null,
+        "online_verified_at": null
+      },
+      {
+        "name": "États des tâches, export et corrections v150",
+        "kind": "code",
+        "stage": "merged",
+        "repository": "cosscoll/Avancement-Projet",
+        "ref": "2d0a0ceef5d4222a2dc5c3d640611043500dabc6",
+        "url": "https://github.com/cosscoll/Avancement-Projet/commit/2d0a0ceef5d4222a2dc5c3d640611043500dabc6",
+        "online_url": null,
+        "online_verified_at": null
+      }
+    ],
+    "links": [
+      {
+        "label": "CI v148",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46654422091"
+      },
+      {
+        "label": "Recette publique v148",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46654533421"
+      },
+      {
+        "label": "CI v149",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46654853413"
+      },
+      {
+        "label": "Échec public v149",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46654961971"
+      },
+      {
+        "label": "CI v150",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46655614780"
+      },
+      {
+        "label": "Chromium v150",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46655614729"
+      },
+      {
+        "label": "Pages v150",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46655611900"
+      },
+      {
+        "label": "Contrôle public v150",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46655614684"
+      },
+      {
+        "label": "Recette Chromium publique v150",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46655722475"
+      }
+    ],
+    "critique": [
+      "Un bloc fonctionnel complet, puis autocritique et retest.",
+      "La V1 locale n'est pas certifiée : ne pas confondre 859 tests techniques avec des résultats humains.",
+      "Le dépôt partagé peut recevoir un commit concurrent ; contrôler la tête et conserver toute modification d'un autre projet."
+    ],
+    "next": "Préparer des parcours de test physiques et améliorer les fonctions locales selon les blocages réels ; comptes Cloud, synchronisation et connecteurs restent conditionnés par une validation distincte."
   }
 ]
