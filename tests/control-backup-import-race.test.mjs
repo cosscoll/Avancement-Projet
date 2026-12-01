@@ -30,7 +30,7 @@ function createHarness(unpack){
  };
  const realReview={};new Function('window',readFileSync(new URL('../assets/control-backup-review.js',import.meta.url),'utf8'))(realReview);
  const review={...realReview.CONTROL_BACKUP_REVIEW,
-  snapshot:()=>['command','hub','automations','studio'],
+  snapshot:()=>['{}','{}','{}',null],
   compare:()=>({
    changes:[],totalBefore:0,totalAfter:0,totalRemoved:0,totalModified:0,
    losses:[],modified:[],uncertain:[]
@@ -45,7 +45,7 @@ function createHarness(unpack){
  );
  const state=factory(
   {CONTROL_BACKUP_REVIEW:review,CONTROL_DATA_AUDIT:{inspectBackup:()=>integrity}},
-  (selector,callback)=>{registered[selector]=callback},node,unpack,()=>true,{},()=>[],()=>({}),
+  (selector,callback)=>{registered[selector]=callback},node,unpack,()=>true,{getItem:key=>key==='control-ai-studio-v1'?null:'{}'},()=>[],()=>({}),
   'command','hub','automations','studio',{projects:[]}
  );
  return {

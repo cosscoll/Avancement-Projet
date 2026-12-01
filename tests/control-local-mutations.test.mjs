@@ -119,16 +119,18 @@ test('recovery surface offers raw download, blocks normal export and keeps Cloud
 
 test('backup rejects corrupt project and automation stores instead of exporting empty objects',()=>{
  const readFn=source.match(/function readBackupStore\(key\)\{[^\n]+/)?.[0];
- const issuesFn=source.match(/function backupStorageIssues\(\)\{[^\n]+/)?.[0];
+ const issuesFn=source.slice(source.indexOf('function backupStorageIssues(){'),source.indexOf("const STUDIO='control-ai-studio-v1';"));
+ const shapeFn=source.slice(source.indexOf('function goalRecordShape('),source.indexOf('function storage(){'));
+ const reviewerWindow={};new Function('window',readFileSync(new URL('../assets/control-backup-review.js',import.meta.url),'utf8'))(reviewerWindow);
  assert.ok(readFn&&issuesFn,'Backup verification functions must exist');
  const values=new Map([
   ['control-command-v1','{"actions":[],"missions":[]}'],
   ['control-hub-v2','{broken-project-json'],
   ['control-automations-v1','[]']
  ]);
- const check=new Function('localStorage',
-  'const KEY="control-command-v1",HUB="control-hub-v2",AUTOS="control-automations-v1",STUDIO="control-ai-studio-v1";'+readFn+'\n'+issuesFn+'\nreturn {readBackupStore,backupStorageIssues};'
- )({getItem:key=>values.get(key)??null});
+ const check=new Function('localStorage','window',
+  'const KEY="control-command-v1",HUB="control-hub-v2",AUTOS="control-automations-v1",STUDIO="control-ai-studio-v1";'+shapeFn+'\n'+readFn+'\n'+issuesFn+'\nreturn {readBackupStore,backupStorageIssues};'
+ )({getItem:key=>values.get(key)??null},reviewerWindow);
  assert.deepEqual(check.readBackupStore('control-command-v1'),{actions:[],missions:[]});
  assert.deepEqual(check.backupStorageIssues().map(x=>x.key),['control-hub-v2','control-automations-v1']);
  assert.throws(()=>check.readBackupStore('control-hub-v2'),SyntaxError);
@@ -136,6 +138,10 @@ test('backup rejects corrupt project and automation stores instead of exporting 
  values.set('control-hub-v2','{"projects":{"abc":{}}}');
  values.set('control-automations-v1','{"drafts":[]}');
  assert.deepEqual(check.backupStorageIssues(),[]);
+ values.set('control-hub-v2','{"abc":{"chats":{}}}');values.set('control-automations-v1','{"extra":{}}');
+ assert.deepEqual(check.backupStorageIssues().map(x=>x.key),['control-hub-v2','control-automations-v1']);
+ values.set('control-command-v1','{"actions":[null],"missions":[]}');
+ assert.deepEqual(check.backupStorageIssues().map(x=>x.key),['control-command-v1','control-hub-v2','control-automations-v1']);
  values.delete('control-hub-v2');
  assert.deepEqual(check.readBackupStore('control-hub-v2'),{});
 });

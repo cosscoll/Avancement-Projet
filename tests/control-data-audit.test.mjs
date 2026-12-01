@@ -219,7 +219,7 @@ test('inspection never alters source records or returns private titles/names',()
 });
 
 test('large imported data is counted entirely but display results are limited',()=>{
- const src={projects:[{id:'p'}],clients:[],actions:Array.from({length:135},(_,i)=>({id:'t'+i,title:'item '+i,due:'2026-02-30'}))};
+ const src={projects:[{id:'p'}],clients:[],actions:Array.from({length:135},(_,i)=>({id:'t'+i,title:'item '+i,status:'todo',due:'2026-02-30'}))};
  const result=inspect(src);
  assert.equal(result.counts.warnings,135);
  assert.equal(result.issues.length,120);

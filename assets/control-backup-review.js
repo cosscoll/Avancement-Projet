@@ -14,7 +14,7 @@ const safeObject=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
 function amount(v){return Array.isArray(v)?v.length:0}
 // The live Hub uses top-level project IDs, not the historical hub.projects map.
 // Use wrapper IDs without exposing project keys, values or titles in the result.
-const HUB_META=new Set(['custom','projects','uxRecent']);
+const HUB_META=new Set(['custom','projects','uxRecent','memo']);
 function workspaceRecords(hub){
  return Object.entries(safeObject(hub)?hub:{}).filter(([key,value])=>!HUB_META.has(key)&&safeObject(value)).map(([id,value])=>({id,value}));
 }
@@ -28,7 +28,7 @@ function hubScopeIssues(hub){
  for(const [key,value] of Object.entries(hub)){
   if(HUB_META.has(key))continue;
   if(!safeObject(value)){issues.push('workspace');continue}
-  for(const field of ['chats','links','pilotChat','agents']){
+  for(const field of ['chats','links','pilotChat']){
    if(Object.hasOwn(value,field)&&(!Array.isArray(value[field])||value[field].some(row=>!safeObject(row))))issues.push('collection');
   }
   if(Object.hasOwn(value,'customProviders')&&(!Array.isArray(value.customProviders)||value.customProviders.some(v=>typeof v!=='string')))issues.push('providers');
