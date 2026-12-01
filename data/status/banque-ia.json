@@ -2,7 +2,7 @@
   "id": "banque-ia",
   "name": "Banque Outils IA",
   "short": "Business 02",
-  "description": "Site catalogue interactif en préparation, recherche utilisateur non encore menée sur le terrain.",
+  "description": "Vitrine de pré-lancement, six collections, démonstrateur Rédaction testé et candidat privé V0.4 à recetter auprès de trois débutants.",
   "status": "Développement",
   "objectives": [
     {
@@ -15,14 +15,18 @@
         },
         {
           "name": "Catalogue interactif avec filtres",
-          "done": false
+          "done": true
         },
         {
           "name": "Démos et fiches produits accessibles",
-          "done": false
+          "done": true
         },
         {
-          "name": "3D/animations et recette mobile",
+          "name": "Recette automatisée Chromium bureau/mobile",
+          "done": true
+        },
+        {
+          "name": "3D/animations et recette mobile sur appareils physiques",
           "done": false
         },
         {
@@ -37,6 +41,10 @@
       "criteria": [
         {
           "name": "Kit interne d'évaluation V0.12 préparé",
+          "done": true
+        },
+        {
+          "name": "Candidat Rédaction V0.4 fabriqué et contrôlé techniquement",
           "done": true
         },
         {
@@ -78,8 +86,13 @@
   ],
   "alerts": [
     {
-      "title": "Tests utilisateurs à organiser",
-      "description": "Aucun entretien réel confirmé ; consentement et notice doivent être finalisés d'abord.",
+      "title": "3 tests utilisateurs à organiser",
+      "description": "Candidat V0.4 : 12/12 modèles, 29 fichiers ; aucun débutant extérieur testé. Notice, accord des participants et tests physiques restent nécessaires.",
+      "level": "warning"
+    },
+    {
+      "title": "Vente non autorisée",
+      "description": "Licence, support, prix, identité vendeur, plateforme de paiement et livraison privée restent à valider.",
       "level": "warning"
     }
   ],
@@ -90,6 +103,6 @@
       "state": "pending"
     }
   ],
-  "baseline_source": "État public initial du 16/10/2026 à revalider, pas un sprint",
-  "baseline_date": "2026-10-16"
+  "baseline_source": "État revu le 01/12/2026 : PR #20, #21 et #22, candidat privé V0.4. Les tests de prévisualisation ne constituent pas une recette utilisateur.",
+  "baseline_date": "2026-12-01"
 }
