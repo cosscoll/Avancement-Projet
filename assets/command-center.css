@@ -144,3 +144,5 @@ header.control-head{flex-wrap:wrap;gap:10px}
 
 /* A priority link identifies one local mission, without opening share consent. */
 .control-mission-highlight{outline:2px solid var(--control-ink,#20252B);outline-offset:3px;scroll-margin-block:110px}
+
+.control-manager-text{white-space:pre-wrap;overflow-wrap:anywhere}.control-manager-links,.control-manager-shortcuts{flex-wrap:wrap;gap:8px}.control-manager-links a{max-width:100%;white-space:normal;overflow-wrap:anywhere}#c-brief-text{width:100%;min-width:0;resize:vertical}#c-brief-preview label{display:flex;align-items:flex-start;gap:8px}#c-brief-preview input[type=checkbox]{flex:0 0 auto;margin-top:4px}

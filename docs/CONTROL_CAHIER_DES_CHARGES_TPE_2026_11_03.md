@@ -1,5 +1,9 @@
 # CONTROL — Cahier des charges TPE : priorités entrepreneur
-_Mise à jour : 1 décembre 2026 · version de travail 1.42 · ciblage indépendants et équipes de 2 à 10 personnes_
+_Mise à jour : 1 décembre 2026 · version de travail 1.43 · ciblage indépendants et équipes de 2 à 10 personnes_
+
+## CONTROL 60 — Chef de projet central : périmètres, réponses actionnables et consentement (1 décembre 2026)
+
+Les historiques de synthèse sont séparés par projet et synthèse générale. Une demande nommant un autre projet ou plusieurs projets est refusée sans écriture ; une demande générale nommant un projet unique est rattachée à celui-ci. Quatre raccourcis, classement local des priorités avec missions à vérifier, véritables blocages, retards et liens exacts vers les tâches et missions. Les statuts annulés sont exclus des tâches ouvertes. Le briefing externe est désormais prévisualisé et soumis à une approbation explicite, invalidée en cas de changement de périmètre, de données ou de texte. Aucune transmission automatique ni appel à un modèle. Cache PWA v153 ; tests et publication à vérifier.
 
 ## CONTROL 59 — Import des anciennes associations de projets sécurisé (1 décembre 2026)
 

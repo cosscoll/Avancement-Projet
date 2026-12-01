@@ -6,6 +6,7 @@ const trim=(s,n=180)=>String(s??'').trim().slice(0,n);
 const arr=x=>Array.isArray(x)?x:[];
 const statuses={todo:'à lancer',doing:'en cours (déclaré)',review:'à vérifier',done:'terminée',error:'échec signalé',cancelled:'annulée'};
 const openTask=a=>['todo','doing'].includes(a?.status);
+const activeTask=a=>['todo','doing','review','blocked'].includes(a?.status);
 function findProject(query,projects,scope){
  const q=' '+fold(query)+' ';
  const available=scope&&scope!=='general'?arr(projects).filter(p=>p.id===scope):arr(projects);
@@ -176,10 +177,48 @@ function interpret(input,snapshot={},scope='general'){
  if(/\b(?:ou|retrouve|localise|projets?|avance|statut|etat|progression|reste a faire)\b/.test(q)){
   if(!project)return {kind:'read',text:'Projets CONTROL :\n'+v.projects.slice(0,20).map(p=>'• '+trim(p.name,90)+' — '+(p.status||'Statut inconnu')).join('\n')+'\nLes statuts de référence peuvent être anciens.',links:[{label:'Projets',href:'#/control/manager'}]};
   const actions=v.actions.filter(a=>a.project===project.id),missions=v.missions.filter(m=>m.project===project.id);
-  return {kind:'read',text:'Projet : '+project.name+'\nStatut de référence : '+(project.status||'Non renseigné')+'\nRésumé : '+trim(project.summary||project.description||'Non renseigné',300)+'\nActions ouvertes : '+actions.filter(openTask).length+' / '+actions.length+'\nMissions déclarées : '+missions.length+', dont '+missions.filter(m=>m.status==='doing').length+' en cours (non vérifiées en direct).\nSource : fiche projet CONTROL et enregistrements locaux.',
+  return {kind:'read',text:'Projet : '+project.name+'\nStatut de référence : '+(project.status||'Non renseigné')+'\nRésumé : '+trim(project.summary||project.description||'Non renseigné',300)+'\nActions ouvertes : '+actions.filter(activeTask).length+' / '+actions.length+'\nMissions déclarées : '+missions.length+', dont '+missions.filter(m=>m.status==='doing').length+' en cours (non vérifiées en direct).\nSource : fiche projet CONTROL et enregistrements locaux.',
    links:[{label:'Ouvrir le projet',href:'#/project/'+encodeURIComponent(project.id)+'/pilot'},{label:'Missions',href:'#/control/missions'}]};
  }
  return {kind:'help',text:'Demandes prises en charge : « Où en est UCP ? », « Quelle IA travaille sur UCP ? », « Mes tâches », « Mon agenda », « Crée une tâche préparer le devis pour UCP », « Programme un rendez-vous le 25/10/2026 à 14h30 pour UCP ». Cette fonction consulte CONTROL local ; elle ne code pas encore des sites et ne commande pas les fournisseurs IA.'};
 }
-window.CONTROL_OPERATOR_CORE={interpret,fold,validateDate,validateLocalDateTime,parseDate,findProject,reviewAction};
+// The management assistant is deliberately read-only. Resolve aliases at word
+// boundaries, including punctuation, and never silently widen an invalid scope.
+const words=s=>' '+fold(s).replace(/[^a-z0-9]+/g,' ').trim()+' ';
+function managerScope(input,projects,selected=''){
+ const list=arr(projects).filter(p=>p&&typeof p.id==='string'&&p.id);
+ if(selected&&list.filter(p=>p.id===selected).length!==1)return {ok:false,text:'Projet sélectionné introuvable. Choisis un projet disponible.'};
+ const q=words(input);
+ const matches=list.filter(p=>[p.id,p.name,p.short].some(a=>typeof a==='string'&&fold(a).length>=2&&q.includes(words(a))));
+ if(matches.length>1)return {ok:false,text:'Plusieurs projets mentionnés. Choisis un seul projet pour cette synthèse.'};
+ if(selected&&matches.length&&matches[0].id!==selected)return {ok:false,text:'La demande concerne un autre projet. Change le périmètre avant de continuer.'};
+ return {ok:true,scope:selected||matches[0]?.id||''};
+}
+function managerHistory(messages,scope){
+ return arr(messages).filter(m=>m&&typeof m.text==='string'&&['user','assistant'].includes(m.role)&&(m.project||'')===scope).slice(-12);
+}
+function managerRead(input,data={},selected='',now=new Date()){
+ const resolved=managerScope(input,data.projects,selected);
+ if(!resolved.ok)return {...resolved,kind:'refused',links:[]};
+ const scope=resolved.scope,q=fold(input),projects=arr(data.projects);
+ const scoped=x=>x&&(!scope||x.project===scope),title=x=>typeof x.title==='string'&&x.title.trim();
+ const actions=arr(data.actions).filter(x=>scoped(x)&&title(x)&&activeTask(x));
+ const missions=arr(data.missions).filter(x=>scoped(x)&&title(x));
+ const day=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
+ const due=x=>typeof x.due==='string'&&validateDate(x.due+'T00:00')?x.due:'';
+ const rank=x=>x.kind==='mission'?3:due(x)&&due(x)<day?0:due(x)===day?1:x.priority==='Critique'?2:x.priority==='Haute'?4:due(x)?5:6;
+ const sort=rows=>rows.slice().sort((a,b)=>rank(a)-rank(b)||(due(a)||'9999').localeCompare(due(b)||'9999')||String(a.title).localeCompare(String(b.title),'fr'));
+ const label=x=>projects.find(p=>p.id===x.project)?.name||'Sans projet associé';
+ const target=(x,kind)=>{const list=kind==='mission'?arr(data.missions):arr(data.actions);if(typeof x.id!=='string'||!x.id||list.filter(v=>v?.id===x.id).length!==1)return null;return {label:trim(x.title,100),href:'#/control/'+(kind==='mission'?'missions?mission=':'inbox?task=')+encodeURIComponent(x.id)+(kind==='action'&&scope?'&project='+encodeURIComponent(scope):'')};};
+ const line=x=>'• '+trim(x.title,110)+' — '+label(x)+(x.kind==='mission'?' · Résultat à vérifier':(x.status==='blocked'?' · Bloquée':x.status==='review'?' · À vérifier':'')+(x.priority?' · '+x.priority:'')+(due(x)?' · '+due(x):''));
+ const rows=(items,heading,empty,extra='')=>({ok:true,scope,kind:'read',text:(items.length?heading+' ('+items.length+') :\n'+items.slice(0,8).map(line).join('\n')+(items.length>8?'\n'+(items.length-8)+' autre(s) élément(s) non affiché(s).':''):empty)+extra+'\nSource : données locales enregistrées ; aucun suivi externe en direct.',links:items.slice(0,8).map(x=>target(x,x.kind||'action')).filter(Boolean)});
+ const blocked=/\b(?:blocages?|bloquees?|bloques?|problemes?|obstacles?)\b/.test(q);
+ if(blocked)return rows(sort(actions.filter(x=>x.status==='blocked').map(x=>({...x,kind:'action'})).concat(missions.filter(x=>x.status==='error').map(x=>({...x,kind:'mission'})))),'Blocages signalés localement','Aucune tâche bloquée ni mission en échec enregistrée dans ce périmètre. Cela ne prouve pas l’absence de problème.','\nLes priorités critiques ne sont pas automatiquement des blocages.');
+ if(/\b(?:priorites?|urgences?|prochaines? actions?|quoi faire)\b/.test(q))return rows(sort(actions.map(x=>({...x,kind:'action'})).concat(missions.filter(x=>x.status==='review').map(x=>({...x,kind:'mission'})))),'Priorités locales','Aucune priorité locale enregistrée dans ce périmètre.');
+ if(/\b(?:retard|retards)\b/.test(q))return rows(sort(actions.filter(x=>due(x)&&due(x)<day)),'Tâches en retard','Aucune tâche en retard enregistrée.');
+ if(/\b(?:aujourd hui|aujourd'hui|ce jour)\b/.test(q)&&/\b(?:taches?|actions?|echeances?)\b/.test(q))return rows(sort(actions.filter(x=>due(x)===day)),'Tâches dues aujourd’hui','Aucune tâche due aujourd’hui enregistrée.');
+ if(/\b(?:taches?|actions?)\b/.test(q)&&!/\b(?:cree|creer|ajoute|ajouter|termine|terminer|supprime|supprimer|modifie|modifier|annule|annuler)\b/.test(q))return rows(sort(actions),'Tâches ouvertes','Aucune tâche ouverte enregistrée.');
+ return {ok:true,scope,kind:'summary',links:[]};
+}
+window.CONTROL_OPERATOR_CORE={interpret,fold,validateDate,validateLocalDateTime,parseDate,findProject,reviewAction,managerScope,managerHistory,managerRead};
 })();

@@ -36,3 +36,24 @@ test('Assistant uses deadline before declared priority and does not print an imp
  const fixture={...data,actions:[{id:'1',project:'a',title:'A critique futur',status:'todo',priority:'Critique',due:'2099-12-01'},{id:'2',project:'a',title:'B normal retard',status:'doing',priority:'Normale',due:'2020-01-01'},{id:'3',project:'a',title:'C normal jour',status:'blocked',priority:'Normale',due:date},{id:'4',project:'a',title:'D date invalide',status:'todo',priority:'Normale',due:'2026-02-30'}]};
  const answer=interpret('Mes priorités',fixture);assert.ok(answer.text.indexOf('B normal retard')<answer.text.indexOf('C normal jour'));assert.ok(answer.text.indexOf('C normal jour')<answer.text.indexOf('A critique futur'));assert.doesNotMatch(answer.text,/2026-02-30/);
 });
+
+test('manager scope recognizes punctuation, refuses ambiguity and never widens an invalid selection',()=>{
+ const core=frame.window.CONTROL_OPERATOR_CORE;
+ const projects=[{id:'ucp',name:'Un Coup de Pouce',short:'UCP'},{id:'other',name:'Projet secret'}];
+ assert.equal(core.managerScope('Où en est UCP ?',projects).scope,'ucp');
+ assert.equal(core.managerScope('UCP, et Projet secret ?',projects).ok,false);
+ assert.equal(core.managerScope('UCP ?',projects,'other').ok,false);
+ assert.equal(core.managerScope('',projects,'missing').ok,false);
+ const messages=[{project:'ucp',role:'assistant',text:'UCP'},{project:'other',role:'assistant',text:'secret'},{project:'',role:'assistant',text:'general'}];
+ assert.deepEqual(Array.from(core.managerHistory(messages,'ucp'),m=>m.text),['UCP']);
+ assert.deepEqual(Array.from(core.managerHistory(messages,''),m=>m.text),['general']);
+});
+test('manager local priorities include mission review, genuine blockers and exact safe destinations',()=>{
+ const core=frame.window.CONTROL_OPERATOR_CORE;
+ const fixture={...data,actions:[{id:'late',project:'a',title:'Retard',status:'todo',due:'2026-11-29'},{id:'critical',project:'a',title:'Critique',status:'todo',priority:'Critique'},{id:'block',project:'a',title:'Réel blocage',status:'blocked'},{id:'closed',project:'a',title:'Annulé',status:'cancelled'},{id:'secret',project:'b',title:'SECRET',status:'blocked'}],missions:[{id:'r',project:'a',title:'Livrable',status:'review'},{id:'err',project:'a',title:'Mission échouée',status:'error'}]};
+ const p=core.managerRead('Mes priorités',fixture,'a',new Date(2026,11,1));
+ assert.equal(p.kind,'read');assert.ok(p.text.indexOf('Retard')<p.text.indexOf('Critique'));assert.ok(p.text.indexOf('Critique')<p.text.indexOf('Livrable'));assert.doesNotMatch(p.text,/SECRET|Annulé/);assert.ok(p.links.some(x=>x.href==='#/control/missions?mission=r'));
+ const b=core.managerRead('Mes blocages',fixture,'a');assert.match(b.text,/Réel blocage/);assert.match(b.text,/Mission échouée/);assert.doesNotMatch(b.text,/SECRET|• Critique/);assert.ok(b.links.some(x=>x.href==='#/control/inbox?task=block&project=a'));
+ const duplicate={...fixture,actions:[...fixture.actions,{id:'block',project:'b',title:'Ambigu',status:'todo'}]};
+ assert.ok(!core.managerRead('Mes blocages',duplicate,'a').links.some(x=>x.href.includes('task=block')));
+});

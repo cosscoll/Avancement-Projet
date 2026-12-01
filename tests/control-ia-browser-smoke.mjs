@@ -244,6 +244,28 @@ try{
  assert.equal(managementActionColors[1].bg,'rgb(255, 247, 246)');
  log('Simple & Humain: secondary and destructive manager buttons retain distinct accessible states');
  log('Simple & Humain: sixteen management routes render their actual content with the common palette');
+ // Isolated fixture: the manager history and response must never widen the selected scope.
+ const managerBefore=await js("localStorage.getItem('control-command-v1')");
+ await js("(()=>{const d=JSON.parse(localStorage.getItem('control-command-v1')||'{}');d.actions=[{id:'manager-blocked',project:'ucp',title:'Blocage test CONTROL',status:'blocked',priority:'Normale'},{id:'manager-other',project:'iagile',title:'PRIVATE-OTHER-PROJECT',status:'blocked'}];d.messages=[{id:'manager-private',project:'iagile',role:'assistant',text:'PRIVATE-OTHER-HISTORY',at:new Date().toISOString()}];localStorage.setItem('control-command-v1',JSON.stringify(d));location.hash='#/control/manager?project=ucp'})()");
+ await ready(()=>js("document.querySelector('#c-project')?.value==='ucp'"),10000)();
+ assert.doesNotMatch(await js("document.querySelector('#c-messages').textContent"),/PRIVATE-OTHER-HISTORY/);
+ await js("document.querySelector('[data-manager-question=\"Mes blocages\"]').click()");
+ assert.match(await js("document.querySelector('#c-messages').textContent"),/Blocage test CONTROL/);
+ assert.doesNotMatch(await js("document.querySelector('#c-messages').textContent"),/PRIVATE-OTHER/);
+ assert.equal(await js("!!document.querySelector('#c-messages a[href=\"#/control/inbox?task=manager-blocked&project=ucp\"]')"),true);
+ await js("document.querySelector('#c-ask input').value='Mes tâches IAgile';document.querySelector('#c-ask').requestSubmit()");
+ assert.match(await js("document.querySelector('#c-answer-status').textContent"),/autre projet/);
+ await js("document.querySelector('[data-act=\"brief\"]').click()");
+ assert.equal(await js("document.querySelector('#c-brief-preview').hidden"),false);
+ assert.equal(await js("document.querySelector('#c-brief-copy').disabled"),true);
+ await js("document.querySelector('#c-brief-consent').click()");
+ assert.equal(await js("document.querySelector('#c-brief-copy').disabled"),false);
+ await js("document.querySelector('#c-project').value='iagile';document.querySelector('#c-project').dispatchEvent(new Event('change'))");
+ assert.equal(await js("document.querySelector('#c-brief-preview').hidden"),true);
+ assert.match(await js("document.querySelector('#c-messages').textContent"),/PRIVATE-OTHER-HISTORY/);
+ assert.doesNotMatch(await js("document.querySelector('#c-messages').textContent"),/Blocage test CONTROL/);
+ await js("(()=>{const old="+JSON.stringify(managerBefore)+";if(old===null)localStorage.removeItem('control-command-v1');else localStorage.setItem('control-command-v1',old)})()");
+ log('CONTROL 60: isolated manager history, scope refusal, exact task link and explicit briefing approval');
  await js("location.hash='#/'");
  await delay(150);
  const homeTheme=await js("({bg:getComputedStyle(document.body).backgroundColor,font:getComputedStyle(document.body).fontFamily,pilot:getComputedStyle(document.querySelector('.control-home-v6-pilot')).backgroundColor})");

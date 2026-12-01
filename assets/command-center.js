@@ -2,7 +2,7 @@
    Aucune API privée, dépense, autorisation ou modification d'automatisation. */
 (()=>{'use strict';
 const KEY='control-command-v1',HUB='control-hub-v2',AUTOS='control-automations-v1',OWNER='cosscoll';
-const CONTROL_RELEASE='152';
+const CONTROL_RELEASE='153';
 const DEVICE_NOTIFICATIONS='control-device-notifications-v1',NOTIFIED_DAY='control-notified-day';
 let localStoreCorrupt=false,localLastLoadedRaw=null;
 let db,ctx={projects:[],state:{}},live={},sprints={},sprintLoaded={},sprintLoading=null;
@@ -67,11 +67,11 @@ function linksPage(){
 function contextEvidence(project){
  const p=ctx.projects.find(p=>p.id===project),d=openProject(project);if(!p)return [];
  let out=[];
- if(p.status)out.push('Référence publique '+(p.last_verified||'16/10/2026')+' : statut '+p.status+'.');
+ if(p.status)out.push('Référence publique '+(p.last_verified||'date non renseignée')+' : statut '+p.status+'.');
  for(const [name,r] of Object.entries(d.reports||{}))if(r?.text)out.push('Bilan '+name+' saisi '+dt(r.updatedAt)+' : '+cap(r.text,400));
  const missions=db.missions.filter(x=>x.project===project&&x.status!=='done');
  if(missions.length)out.push('Missions locales : '+missions.map(x=>x.provider+' — '+x.title+' ('+x.status+')').join(' ; '));
- const todos=db.actions.filter(x=>x.project===project&&x.status!=='done');
+ const todos=db.actions.filter(x=>x.project===project&&['todo','doing','review','blocked'].includes(x.status));
  if(todos.length)out.push('À traiter : '+todos.slice(0,6).map(x=>x.title+' ('+x.status+')').join(' ; '));
  const recent=db.decisions.filter(x=>x.project===project).slice(-3);
  for(const d of recent)out.push('Décision enregistrée '+date(d.at)+' : '+d.title+' — '+cap(d.details,180));
@@ -79,16 +79,16 @@ function contextEvidence(project){
  if(p.repo&&live[p.repo]){const gh=live[p.repo];out.push('GitHub public vérifié '+dt(gh.checkedAt)+' : '+gh.commits.length+' commits récents, '+gh.prs.length+' PR ouvertes dans la réponse (fenêtre partielle). '+gh.commits.slice(0,2).map(c=>cap(c.commit?.message?.split('\n')[0],100)).join(' ; '))}
  return out;
 }
-function reply(question,project){const q=question.toLowerCase(),guess=project?[]:ctx.projects.filter(p=>[p.name,p.short,p.id].filter(Boolean).some(v=>q.includes(String(v).toLowerCase()))).map(p=>p.id),names=project?[project]:guess.length===1?guess:ctx.projects.map(p=>p.id).filter(k=>contextEvidence(k).length).slice(0,12);
+function reply(question,project){const q=question.toLowerCase(),names=project?[project]:ctx.projects.map(p=>p.id).filter(k=>contextEvidence(k).length).slice(0,12);
  if(!names.length)return 'Aucun projet chargé.';
  let blocks=[];
  for(const pid of names){
-  const d=openProject(pid),reports=Object.entries(d.reports||{}),actions=db.actions.filter(x=>x.project===pid&&x.status!=='done'),missions=db.missions.filter(x=>x.project===pid&&x.status!=='done');
+  const d=openProject(pid),reports=Object.entries(d.reports||{}),actions=db.actions.filter(x=>x.project===pid&&['todo','doing','review','blocked'].includes(x.status)),missions=db.missions.filter(x=>x.project===pid&&['todo','doing','review'].includes(x.status));
   let segment=[pname(pid)];const sprint=sprints[pid];if(sprint){if(q.includes('blocage')||q.includes('problème'))segment.push('Blocages du dernier sprint public ('+dt(sprint.ended_at)+') : '+(sprint.blockers||[]).slice(0,4).join(' ; '));else if(q.includes('priorit')||q.includes('prochain')||q.includes('faire'))segment.push('Suite du dernier sprint public : '+(sprint.next||'Non renseignée'));else segment.push('Dernier sprint public '+dt(sprint.ended_at||sprint.started_at)+' : '+cap(sprint.summary,340));}
   if(q.includes('blocage')||q.includes('problème')){const p=ctx.projects.find(x=>x.id===pid);const alerts=p?.alerts||[];segment.push(...alerts.slice(0,3).map(x=>'Référence datée (non reconfirmée) : '+x.title));segment.push(...actions.filter(x=>x.priority==='Critique').map(x=>'Critique : '+x.title));if(!alerts.length&&!actions.length)segment.push('Aucun blocage enregistré — absence de rapport ≠ absence de problème.')}
   else if(q.includes('priorit')||q.includes('prochain')||q.includes('faire')){segment.push(...actions.slice(0,5).map(x=>x.priority+' : '+x.title));if(!actions.length)segment.push('Aucune action locale enregistrée.');}
   else if(q.includes('claude')||q.includes('codex')||q.includes('gemini')||q.includes('chatgpt')){const provider=['claude','codex','gemini','chatgpt'].find(x=>q.includes(x));const r=reports.find(x=>x[0].toLowerCase()===provider);
-    const completed=db.missions.filter(x=>x.project===pid&&x.provider.toLowerCase()===provider&&x.result).sort((a,b)=>String(b.updated||b.at).localeCompare(String(a.updated||a.at)));
+    const completed=db.missions.filter(x=>x.project===pid&&String(x.provider||'').toLowerCase()===provider&&x.result).sort((a,b)=>String(b.updated||b.at).localeCompare(String(a.updated||a.at)));
     if(r)segment.push('Bilan '+r[0]+' daté '+dt(r[1].updatedAt)+' : '+cap(r[1].text,900));
     if(completed.length)segment.push('Dernière mission '+completed[0].provider+' · résultat enregistré '+dt(completed[0].updated||completed[0].at)+' ('+(completed[0].resultOrigin==='api'?'API CONTROL':'saisie manuelle')+', '+(completed[0].status||'non renseigné')+') : '+cap(completed[0].result,900));
     if(!r&&!completed.length)segment.push('Aucun bilan ni résultat de mission '+provider+' enregistré.');}
@@ -164,22 +164,59 @@ function reports(){
  });
  $('#period-report-copy').onclick=()=>{if(!draft||!consent.checked||preview.hidden)return toast('Relis et approuve le rapport avant de le copier.');if(localStorage.getItem(KEY)!==draft.raw||$('#period-report-text').textContent!==draft.text){clear();status.textContent='Rapport devenu obsolète : recharge et génère un nouveau rapport.';return}copy(draft.text)};
 }
-function manager(){
- const k=new URLSearchParams(location.hash.split('?')[1]||'').get('project')||'',options=projopts(k,true);
- const content='<div class="dash-stats"><a href="#/control/inbox" class="stat"><strong>'+db.actions.filter(x=>x&&typeof x.title==='string'&&x.title.trim()&&x.status!=='done'&&x.status!=='cancelled').length+'</strong><span>Actions ouvertes</span></a><a href="#/control/missions" class="stat"><strong>'+db.missions.filter(x=>x.status!=='done').length+'</strong><span>Missions en cours</span></a><a href="#/control/calendar" class="stat"><strong>'+(db.events.filter(x=>x.date>=new Date().toISOString().slice(0,10)).length+db.meetings.filter(x=>Date.parse(x.startsAt)+Number(x.minutes||30)*60000>=Date.now()).length)+'</strong><span>Échéances enregistrées</span></a></div>'+
+function manager(preferredScope){
+ const requested=preferredScope===undefined?(new URLSearchParams(location.hash.split('?')[1]||'').get('project')||''):preferredScope;
+ const core=window.CONTROL_OPERATOR_CORE,scopeCheck=core?.managerScope('',ctx.projects,requested);
+ const k=scopeCheck?.ok?scopeCheck.scope:'',options=projopts(k,true);
+ const unavailable=!!requested&&!scopeCheck?.ok;
+ const history=()=>unavailable?[]:core?.managerHistory(db.messages,k)||[];
+ const readLinks=links=>(Array.isArray(links)?links:[]).filter(l=>l&&typeof l.label==='string'&&typeof l.href==='string'&&/^#\/control\/(?:inbox\?task=|missions\?mission=)[^#\s]+$/.test(l.href)).slice(0,8);
+ const paintHistory=scope=>{const rows=core?.managerHistory(db.messages,scope)||[];return rows.length?rows.map(m=>'<div class="pilot-message '+(m.role==='user'?'pilot-user':'pilot-answer')+'"><span class="muted">'+h(m.role==='user'?'Vous':'CONTROL · synthèse locale')+' · '+date(m.at)+'</span><p class="control-manager-text">'+h(m.text)+'</p>'+(m.role==='assistant'&&readLinks(m.links).length?'<div class="actions control-manager-links">'+readLinks(m.links).map(l=>'<a class="button" href="'+h(l.href)+'">'+h(l.label)+' →</a>').join('')+'</div>':'')+'</div>').join(''):'<p class="empty">Aucun échange dans ce périmètre. Choisis une question proposée ou saisis ta demande.</p>'};
+ const openCount=db.actions.filter(x=>x&&typeof x.title==='string'&&x.title.trim()&&['todo','doing','review','blocked'].includes(x.status)).length;
+ const content='<div class="dash-stats"><a href="#/control/inbox" class="stat"><strong>'+openCount+'</strong><span>Actions ouvertes</span></a><a href="#/control/missions" class="stat"><strong>'+db.missions.filter(x=>x.status==='doing').length+'</strong><span>Missions en cours (déclarées)</span></a><a href="#/control/calendar" class="stat"><strong>'+(db.events.filter(x=>x.date>=new Date().toISOString().slice(0,10)).length+db.meetings.filter(x=>Date.parse(x.startsAt)+Number(x.minutes||30)*60000>=Date.now()).length)+'</strong><span>Échéances enregistrées</span></a></div>'+
  note('Assistant de synthèse fondé sur les données disponibles dans CONTROL. Ce n’est pas un modèle IA connecté aux conversations privées : chaque réponse distingue les bilans importés et les données GitHub publiques vérifiées.')+
  '<section class="panel"><div class="sectionhead"><h2>Derniers sprints publics</h2>'+btn('Actualiser','refresh-sprints')+'</div><div id="sprint-overview"><p class="muted">Chargement des rapports enregistrés sur GitHub…</p></div></section>'+
  box('Scénarios d’automatisation','<p class="muted">Prépare et simule des conditions locales, sans déclenchement automatique.</p><a class="button primary" href="#/automations/scenarios">Simuler un scénario →</a>')+
  box('Centre d’alertes','<p class="muted">Retards, échéances et missions à vérifier, même sans notification navigateur.</p><a class="button primary" href="#/control/alerts">Consulter les alertes →</a>')+
  box('Rapports de pilotage','<p class="muted">Consulte les changements datés, les retards et les priorités actuelles.</p><a class="button primary" href="#/control/reports">Générer un rapport journalier ou hebdomadaire →</a>')+
  box('Orchestrer un objectif','<p class="muted">Définis un objectif, prépare un plan multi-IA puis valide chaque étape avec ses résultats et ses preuves. Aucune IA externe ne se déclenche automatiquement.</p><a class="button primary" href="#/control/missions">Préparer un plan multi-IA →</a>')+
- '<section class="panel"><div class="sectionhead"><h2>Chef de projet central</h2>'+tag('Sources vérifiables')+'</div><label>Périmètre<select id="c-project" class="field">'+options+'</select></label><div class="messages" id="c-messages">'+(db.messages.length?db.messages.slice(-12).map(m=>'<div class="pilot-message '+(m.role==='user'?'pilot-user':'pilot-answer')+'"><span class="muted">'+h(m.role==='user'?'Vous':'CONTROL · synthèse locale')+' · '+date(m.at)+'</span><p>'+h(m.text)+'</p></div>').join(''):'<p class="empty">Demande « Où en sont mes projets ? » ou « Quelles sont les prochaines priorités ? ».</p>')+'</div>'+
- '<form id="c-ask"><label>Question<input class="field" name="question" required maxlength="900" placeholder="Où en est UCP sur chaque IA ?"></label><div class="actions"><button class="primary">Interroger CONTROL</button>'+btn('Préparer un briefing ChatGPT','brief')+href('https://chatgpt.com/','Ouvrir ChatGPT')+'</div></form></section>'+
+ '<section class="panel"><div class="sectionhead"><h2>Chef de projet central</h2>'+tag('Lecture locale')+'</div><label>Périmètre<select id="c-project" class="field">'+(unavailable?'<option value="" selected disabled>Projet introuvable — choisir un périmètre</option>':'')+options+'</select></label><p class="muted" id="c-scope-status" role="status">'+(unavailable?'Projet introuvable. Aucune conversation affichée.':'Historique de '+h(k?pname(k):'la synthèse générale')+' uniquement.')+'</p><div class="actions control-manager-shortcuts">'+[['Mes priorités','Priorités'],['Mes blocages','Blocages'],['Mes tâches en retard','Retards'],['Où en est le projet ?','Avancement']].map(([q,label])=>'<button type="button" data-manager-question="'+h(q)+'">'+h(label)+'</button>').join('')+'</div><div class="messages" id="c-messages">'+(unavailable?'<p class="empty">Sélectionne un projet disponible.</p>':paintHistory(k))+'</div>'+
+ '<form id="c-ask"><label>Question<input class="field" name="question" required maxlength="900" placeholder="Quelles sont mes priorités ?"></label><div class="actions"><button class="primary">Interroger CONTROL</button>'+btn('Préparer un briefing ChatGPT','brief')+href('https://chatgpt.com/','Ouvrir ChatGPT')+'</div></form><p id="c-answer-status" class="muted" role="status"></p><section id="c-brief-preview" class="backup-restore-preview" hidden aria-label="Briefing à vérifier"><h3>Vérifier les informations à partager</h3><p class="muted">Ce texte peut contenir des informations privées. Il n’est pas envoyé automatiquement. Seul le texte ci-dessous sera copié après ton accord.</p><textarea id="c-brief-text" class="field" rows="8" readonly></textarea><label><input type="checkbox" id="c-brief-consent"> J’ai relu le texte et j’autorise sa copie.</label><div class="actions"><button class="primary" type="button" id="c-brief-copy" disabled>Copier le briefing approuvé</button><button type="button" id="c-brief-cancel">Annuler</button></div><p id="c-brief-status" role="status" class="muted"></p></section></section>'+
  box('Accès rapide', '<div class="quicktiles">'+[['clients','Clients et suivi'],['localai','CONTROL IA locale'],['command','Commander Claude & Gemini'],['inbox','À traiter'],['missions','Missions multi-IA'],['activity','Activité GitHub'],['calendar','Calendrier'],['library','Bibliothèque'],['budget','Coûts et quotas'],['memory','Mémoire et décisions'],['goals','Planifier un objectif'],['backup','Sauvegardes'],['settings','Règles et sécurité']].map(([url,label])=>'<a href="#/control/'+url+'" class="quicktile">'+h(label)+' →</a>').join('')+'</div>');
  $('#main').innerHTML=view('CONTROL IA','Centre de pilotage et de synthèse de tous tes projets',content);
- registerForm('#c-ask',(f)=>{const q=String(f.get('question')||'').trim(),pid=subject();if(!q)return;if(!commitLocal(()=>{db.messages.push({id:id(),role:'user',text:q,project:pid,at:new Date().toISOString()},{id:id(),role:'assistant',text:reply(q,pid),project:pid,at:new Date().toISOString()});db.messages=db.messages.slice(-80)}))return;manager();$('#c-project').value=pid});
+ let invalidScope=unavailable,brief=null;
+ const picker=$('#c-project'),messages=$('#c-messages'),answerStatus=$('#c-answer-status'),preview=$('#c-brief-preview'),briefText=$('#c-brief-text'),consent=$('#c-brief-consent'),copyButton=$('#c-brief-copy'),briefStatus=$('#c-brief-status');
+ const resetBrief=()=>{brief=null;preview.hidden=true;briefText.value='';consent.checked=false;copyButton.disabled=true;briefStatus.textContent=''};
+ const refreshHistory=scope=>{messages.innerHTML=paintHistory(scope);$('#c-scope-status').textContent='Historique de '+(scope?pname(scope):'la synthèse générale')+' uniquement.'};
+ picker.onchange=()=>{invalidScope=false;resetBrief();answerStatus.textContent='';refreshHistory(picker.value)};
+ const ask=q=>{
+  resetBrief();
+  if(!q)return;
+  if(invalidScope||!core){answerStatus.textContent='Sélectionne un périmètre disponible avant de continuer.';return}
+  if(localStoreCorrupt||localStorage.getItem(KEY)!==localLastLoadedRaw){answerStatus.textContent='Données locales illisibles ou modifiées ailleurs. Recharge CONTROL avant de demander une synthèse.';return}
+  const result=core.managerRead(q,{projects:ctx.projects,actions:db.actions,missions:db.missions},picker.value);
+  if(!result.ok){answerStatus.textContent=result.text;return}
+  const pid=result.scope,text=result.kind==='read'?result.text:reply(q,pid);
+  if(!commitLocal(()=>{db.messages.push({id:id(),role:'user',text:q,project:pid,at:new Date().toISOString()},{id:id(),role:'assistant',text,links:result.links,project:pid,at:new Date().toISOString()});db.messages=db.messages.slice(-80)}))return;
+  picker.value=pid;refreshHistory(pid);answerStatus.textContent='Réponse enregistrée sur cet appareil.';$('#c-ask input').value='';
+ };
+ registerForm('#c-ask',f=>ask(String(f.get('question')||'').trim()));
+ $('#main').querySelectorAll('[data-manager-question]').forEach(b=>b.onclick=()=>ask(b.dataset.managerQuestion));
  paintSprints('#sprint-overview');fetchSprints().then(()=>paintSprints('#sprint-overview')).catch(()=>{});$('#main [data-act="refresh-sprints"]')?.addEventListener('click',()=>fetchSprints(true).then(()=>paintSprints('#sprint-overview')));
- $('#main [data-act="brief"]')?.addEventListener('click',async()=>{const k=subject(),ps=k?[k]:ctx.projects.filter(p=>p.repo||openProject(p.id).reports).slice(0,12).map(p=>p.id);let data='CONTEXTE DE PILOTAGE — '+(k?pname(k):'Tous les projets')+'\n\n'+db.globalRules+'\n\n'+ps.map(pid=>pname(pid)+'\n'+contextEvidence(pid).join('\n')).join('\n\n')+'\n\nAnalyse les faits, distingue les preuves et les incertitudes, identifie les conflits et propose les 3 prochaines priorités. Ne prétends pas pouvoir lire les autres IA.';await copy(data)});
+ const buildBrief=scope=>{const ps=scope?[scope]:ctx.projects.filter(p=>p.repo||openProject(p.id).reports).slice(0,12).map(p=>p.id);return 'CONTEXTE DE PILOTAGE — '+(scope?pname(scope):'Tous les projets sélectionnés (12 maximum)')+'\n\n'+db.globalRules+'\n\n'+ps.map(pid=>pname(pid)+'\n'+contextEvidence(pid).join('\n')).join('\n\n')+'\n\nAnalyse les faits, distingue les preuves et les incertitudes, identifie les conflits et propose les 3 prochaines priorités. Ne prétends pas pouvoir lire les autres IA.'};
+ $('#main [data-act="brief"]')?.addEventListener('click',()=>{
+  resetBrief();if(invalidScope||localStoreCorrupt||localStorage.getItem(KEY)!==localLastLoadedRaw){answerStatus.textContent='Recharge les données et sélectionne un périmètre valide avant de préparer le briefing.';return}
+  const reviewer=window.CONTROL_BACKUP_REVIEW;if(!reviewer)return;
+  try{const scope=picker.value,original=reviewer.snapshot(localStorage),text=buildBrief(scope);brief={scope,original,text};briefText.value=text;preview.hidden=false;briefStatus.textContent='Aucun texte copié. Relis le contenu avant de l’approuver.'}catch{answerStatus.textContent='Briefing indisponible. Vérifie les données locales.'}
+ });
+ consent.onchange=()=>{copyButton.disabled=!brief||!consent.checked};
+ $('#c-brief-cancel').onclick=resetBrief;
+ copyButton.onclick=async()=>{
+  if(!brief||!consent.checked)return;
+  if(picker.value!==brief.scope||briefText.value!==brief.text||!window.CONTROL_BACKUP_REVIEW.unchanged(localStorage,brief.original)||buildBrief(brief.scope)!==brief.text){resetBrief();answerStatus.textContent='Le briefing a changé ou les données ont été modifiées. Prépare et approuve un nouveau texte.';return}
+  try{await navigator.clipboard.writeText(brief.text);resetBrief();answerStatus.textContent='Briefing approuvé copié. Aucun envoi effectué.'}catch{briefStatus.textContent='Copie refusée par le navigateur. Le texte reste disponible pour une copie manuelle.'}
+ };
+
 }
 async function copy(s){try{await navigator.clipboard.writeText(s);toast('Copié. Tu peux le coller dans ton IA.')}catch{toast('Copie refusée par le navigateur. Ouvre CONTROL en HTTPS.')}} 
 let inboxFilter='active',inboxSearch='';
