@@ -628,5 +628,39 @@
         "url": "https://cosscoll.github.io/Banque-Outils-IA/pack-redaction.html#exemple"
       }
     ]
+  },
+  {
+    "id": "banque-ia-20261201T144254Z-cadrage-site-v01",
+    "started_at": "2026-12-01T14:42:54Z",
+    "ended_at": "2026-12-01T14:51:44Z",
+    "summary": "Sprint W-01/W-02 : Cadrage Site public opérationnel et candidat privé Sites web V0.1. PR #23, 13 fichiers, fusion et vérification de production réussies.",
+    "done": [
+      "Assistant public : 3 cas, 3 objectifs, 3 thèmes, 5 sections optionnelles et 2 obligatoires, aperçu isolé, export HTML autonome et plan Markdown, contrôles de saisie et sécurité.",
+      "Correction d'un défaut reproduit dans Chromium : lien interne #contact dans srcdoc ; navigation about:srcdoc dans l'aperçu et ancres standard dans le HTML autonome.",
+      "Tests Node : 27 combinaisons, choix forgés, injections, exports ; tests Chromium de la fiche vers l'outil et exports aux 4 largeurs ; PR #23 fusionnée SHA eb0f8ff7faa075f2366bf4e4bb435e4e10de814d.",
+      "Kit privé Sites web V0.1 : 24 fichiers, 10 fragments HTML, bibliothèque visuelle, 3 prototypes autonomes et 3 cas commentés, guide, checklist, registre droits/support provisoire et manifeste. 16 tests de rendu Chromium passés et 23 empreintes vérifiées. SHA-256 ZIP 7d5f9b1efdff3a6965cac293e7d0f5c861adc6a3740a04a7bc28342c125112cc.",
+      "Déploiement Pages et recette publique étendue à 10 fichiers et aux deux assistants sur bureau/mobile : succès, journal Public deployment: VERIFIED [].",
+      "État CONTROL mis à jour."
+    ],
+    "blockers": [
+      "Le candidat privé comprend des sections et prototypes réutilisables ; l'assistant complet demeure sur le site public, non intégré au ZIP.",
+      "Test direct file:// bloqué ERR_BLOCKED_BY_ADMINISTRATOR ; validation privée par injection HTML dans Chromium, pas de test sur appareil physique ni Safari.",
+      "Tests utilisateurs, licence, support et autorisation commerciale restent ouverts. Prototype monopage, aucun hébergement ni formulaire actif."
+    ],
+    "next": "Développer l'assistant Automatisation (A-01) : cadrage, étapes, déclencheurs, décisions humaines, simulations et export d'un plan ; continuer les recettes des candidats privés sans activer d'achat.",
+    "links": [
+      {
+        "label": "PR #23",
+        "url": "https://github.com/cosscoll/Banque-Outils-IA/pull/23"
+      },
+      {
+        "label": "Recette publique",
+        "url": "https://github.com/cosscoll/Banque-Outils-IA/actions/runs/46672004523"
+      },
+      {
+        "label": "Assistant Cadrage Site",
+        "url": "https://cosscoll.github.io/Banque-Outils-IA/outils/cadrage-site.html"
+      }
+    ]
   }
 ]
