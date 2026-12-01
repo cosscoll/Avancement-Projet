@@ -1,3 +1,11 @@
+## 1er décembre 2026 — CONTROL 49 : recherche des missions indépendantes
+
+PWA v142 : filtre titre/IA et statut, choix explicite lorsqu'un projet est introuvable, lien vers les plans ordonnés, arrêt des préparations suivantes lors de la navigation. **845/845 tests natifs**, [Chromium](https://github.com/cosscoll/Avancement-Projet/actions/runs/46603528799) et [Pages](https://github.com/cosscoll/Avancement-Projet/actions/runs/46603526680) réussis. [Contrôle public](https://github.com/cosscoll/Avancement-Projet/actions/runs/46603528667) réussi. [CI](https://github.com/cosscoll/Avancement-Projet/actions/runs/46603528727). Cloud et appareils physiques non validés.
+
+## 1er décembre 2026 — CONTROL 48 : validation des missions et fin des régressions
+
+PWA v141 : les missions ordonnées ne sont plus modifiables depuis l'espace indépendant Claude/Gemini, le consentement est renouvelé lorsque la consigne change, aucun succès n'est annoncé après un retour false. **843/843 tests natifs**, [Chromium](https://github.com/cosscoll/Avancement-Projet/actions/runs/46603221597) et [Pages](https://github.com/cosscoll/Avancement-Projet/actions/runs/46603144315) réussis. [CI](https://github.com/cosscoll/Avancement-Projet/actions/runs/46603146831). Aucune activation Cloud ni automatisation.
+
 ## 1er décembre 2026 — CONTROL 47 : recherche et cohérence des versions
 
 La recherche n'affiche plus le nom d'un client associé par erreur à une tâche d'un autre projet. Tests de non-divulgation, URL sensibles, libellés de sauvegarde et préparation Cloud ajoutés ou réparés. La v139 a obtenu **827/841 tests** (14 échecs) et Pages a réussi. La v140 aligne version chargée, marqueur public et cache ; les tests de version sont désormais dynamiques. Résultat vérifié du commit applicatif v140 : **831/841 tests natifs**, 10 échecs ; [Chromium](https://github.com/cosscoll/Avancement-Projet/actions/runs/46602341739), [Pages](https://github.com/cosscoll/Avancement-Projet/actions/runs/46602339352) et [preuve post-déploiement](https://github.com/cosscoll/Avancement-Projet/actions/runs/46602341618) réussis. La recette globale reste ouverte. Aucun Cloud ni automatisation activé. [Code v140](https://github.com/cosscoll/Avancement-Projet/commit/6bc2edb38e2ce7862bed663d175cfe1ab3f15a4f) · [CI v140](https://github.com/cosscoll/Avancement-Projet/actions/runs/46602341690).

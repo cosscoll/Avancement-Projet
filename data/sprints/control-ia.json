@@ -4492,5 +4492,163 @@
       "Aucun Cloud ou automatisation activé."
     ],
     "next": "Analyser les échecs restants, corriger les comportements et fixtures sans supprimer les assertions de sécurité, puis valider Chromium et Pages."
+  },
+  {
+    "schema_version": 2,
+    "id": "control-ia-20261201-0758-mission-boundaries-v141",
+    "started_at": "2026-12-01T07:58:13Z",
+    "ended_at": "2026-12-01T08:01:05Z",
+    "summary": "CONTROL 48 : cloisonnement des missions ordonnées, consentement exact, 843/843 tests natifs et Chromium validés ; Pages réussie.",
+    "objectives": [
+      {
+        "before": "Dix régressions et possibilité de traiter une mission ordonnée dans l'ancien espace indépendant.",
+        "after": "Parcours séparés, consentement renouvelé en cas de modification, refus des confirmations non prouvées.",
+        "acceptance": "843/843 tests, Chromium et Pages réussis."
+      }
+    ],
+    "done": [
+      "Cloisonnement des plans ordonnés et missions indépendantes.",
+      "Consentement sur la consigne exacte.",
+      "Refus de faux succès lorsque l'adaptateur renvoie false.",
+      "Correction des tests obsolètes et fixtures de consentement."
+    ],
+    "blockers": [
+      "Recettes Cloud et appareils physiques non validées."
+    ],
+    "quality": {
+      "ci": "verified",
+      "real_browser_verified": true,
+      "checks_run": [
+        "CI 46603146831",
+        "Chromium 46603221597",
+        "Pages 46603144315"
+      ],
+      "checks_passed": [
+        "843/843 tests natifs",
+        "Chromium",
+        "Pages"
+      ],
+      "checks_failed": [],
+      "limitations": [
+        "Aucune recette Cloud ou physique."
+      ]
+    },
+    "deliverables": [
+      {
+        "name": "Cloisonnement des missions v141",
+        "kind": "code",
+        "stage": "merged",
+        "repository": "cosscoll/Avancement-Projet",
+        "ref": "f07b224c91f2ab72e15c7f8c759169fbe7acdbf0",
+        "url": "https://github.com/cosscoll/Avancement-Projet/commit/f07b224c91f2ab72e15c7f8c759169fbe7acdbf0",
+        "online_url": null,
+        "online_verified_at": null
+      }
+    ],
+    "links": [
+      {
+        "label": "CI v141",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46603146831"
+      },
+      {
+        "label": "Chromium v141",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46603221597"
+      },
+      {
+        "label": "Pages v141",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46603144315"
+      }
+    ],
+    "incidents": [
+      {
+        "blocker_id": "CONTROL-NATIVE-REGRESSION-20261201",
+        "consecutive_sprints": 4,
+        "status": "resolved",
+        "summary": "843 tests sur 843 réussis ; plus aucun échec natif."
+      }
+    ],
+    "critique": [
+      "Les résultats ne prouvent ni une intégration IA externe ni une recette sur téléphone réel."
+    ],
+    "next": "Améliorer la recherche et la sélection du projet dans l'espace Claude/Gemini."
+  },
+  {
+    "schema_version": 2,
+    "id": "control-ia-20261201-0801-mission-filters-v142",
+    "started_at": "2026-12-01T08:01:23Z",
+    "ended_at": "2026-12-01T08:03:43Z",
+    "summary": "CONTROL 49 : recherche et filtres des missions indépendantes, projet explicite et cycle de vie sécurisé ; 845/845 tests et Chromium réussis, Pages publiée.",
+    "objectives": [
+      {
+        "before": "Un projet inexistant pouvait sélectionner un autre projet ; les missions indépendantes n'avaient aucun filtre ; une préparation pouvait continuer après navigation.",
+        "after": "Choix explicite, filtres titre/IA et statut, arrêt des créations suivantes après démontage.",
+        "acceptance": "845/845 tests, Chromium et Pages réussis ; preuve publique réussie."
+      }
+    ],
+    "done": [
+      "Recherche insensible aux accents et filtre par statut.",
+      "Lien visible vers les plans ordonnés dans l'espace personnel.",
+      "Absence de sélection de secours pour un projet introuvable.",
+      "Protection du cycle de vie lors des préparations asynchrones.",
+      "Recette navigateur et deux tests de comportement supplémentaires."
+    ],
+    "blockers": [
+      "Cloud et appareils physiques non validés."
+    ],
+    "quality": {
+      "ci": "verified",
+      "real_browser_verified": true,
+      "checks_run": [
+        "CI 46603528727",
+        "Chromium 46603528799",
+        "Pages 46603526680",
+        "Contrôle public 46603528667"
+      ],
+      "checks_passed": [
+        "845/845 tests natifs",
+        "Chromium",
+        "Pages",
+        "Contrôle public"
+      ],
+      "checks_failed": [],
+      "limitations": [
+        "Aucun compte externe connecté ; le démontage ne peut annuler une écriture déjà en cours."
+      ]
+    },
+    "deliverables": [
+      {
+        "name": "Filtres de missions et choix projet v142",
+        "kind": "code",
+        "stage": "merged",
+        "repository": "cosscoll/Avancement-Projet",
+        "ref": "d303603e1966fe2afe1739bb2f68b571a2f23543",
+        "url": "https://github.com/cosscoll/Avancement-Projet/commit/d303603e1966fe2afe1739bb2f68b571a2f23543",
+        "online_url": null,
+        "online_verified_at": null
+      }
+    ],
+    "links": [
+      {
+        "label": "CI v142",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46603528727"
+      },
+      {
+        "label": "Chromium v142",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46603528799"
+      },
+      {
+        "label": "Pages v142",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46603526680"
+      },
+      {
+        "label": "Contrôle public v142",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46603528667"
+      }
+    ],
+    "critique": [
+      "La recherche porte uniquement sur intitulés et fournisseurs ; la recette mobile reste une émulation.",
+      "Aucune automatisation, dépense ou connexion Cloud activée."
+    ],
+    "next": "Recette pilote locale, améliorer les parcours de reprise et sauvegarde ; conserver les gates Cloud fermés."
   }
 ]
