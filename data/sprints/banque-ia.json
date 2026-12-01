@@ -590,5 +590,43 @@
         "url": "https://cosscoll.github.io/Banque-Outils-IA/outils/assistant-messages.html"
       }
     ]
+  },
+  {
+    "id": "banque-ia-20261201T133208Z-pilote-v04-live",
+    "started_at": "2026-12-01T13:32:08Z",
+    "ended_at": "2026-12-01T13:44:33Z",
+    "summary": "Sprint manuel R-04 à R-09 / SOC-03 : candidat privé Rédaction V0.4 reconstruit, 29 fichiers, 12/12 modèles, trois exercices publics reliés à la fiche produit ; PR #22 fusionnée et vérifiée en production sur SHA f4a3c0fa139530b0e20a3dbd6a41643caacebc61.",
+    "done": [
+      "Sources Drive privées V0.1 et V0.2 récupérées ; archive V0.3 non récupérée. Nouveau ZIP candidat privé V0.4, 29 fichiers, manifeste de 28 empreintes vérifiées, SHA-256 af29fd8267a652d65379c1fe75de7548bd8cbc21c96efa09f9bb98c35e5f0adc.",
+      "Recette Chromium isolée : 12/12 résultats exacts, export réel TXT, annulation, checklist, repli copie, hors réseau, saisies invalides, pas de requête HTTP(S), quatre largeurs. Quatre PDF rendus et contrôlés visuellement. ZIP extrait et empreintes comparées.",
+      "Grille interne G4 indépendante : trois essais, 8 contrôles STD, 4 contrôles droits/support ; export JSON, état vierge, gate synthétique et refus d'une réussite assistée testés ; aucun résultat utilisateur réel.",
+      "PR #22 : 12 fichiers modifiés, trois liens de cas publics à fragment strict, fiche produit, style, documentation et suivi ; tests Node et Chromium passés.",
+      "Fusion SHA f4a3c0fa139530b0e20a3dbd6a41643caacebc61 ; Pages success ; workflow public étendu à six fichiers et parcours Rédaction bureau/mobile avec téléchargement TXT, journal Public deployment: VERIFIED [].",
+      "État CONTROL actualisé sans valider les critères physiques, terrain ou commerce."
+    ],
+    "blockers": [
+      "La navigation file:// du kit privé est bloquée dans cet environnement ; tests par injection HTML, pas de validation sur appareils physiques ni Safari.",
+      "0/3 utilisateurs réels externes ; droits de redistribution, licence, support, consentement et vente à valider ; G4/G5 non atteints.",
+      "Le ZIP V0.3 d'origine n'a pas été récupéré, donc pas de comparaison binaire ni remplacement de version approuvée. Le candidat V0.4 et la grille sont des fichiers privés de conversation, pas de fichiers premium dans le dépôt public."
+    ],
+    "next": "Finaliser la recette externe du candidat V0.4 et le registre de droits/conditions de support, corriger les défauts constatés. Poursuivre les spécifications et prototypes des autres collections sans déclarer la banque pilote commercialisable.",
+    "links": [
+      {
+        "label": "PR #22",
+        "url": "https://github.com/cosscoll/Banque-Outils-IA/pull/22"
+      },
+      {
+        "label": "QA Chromium",
+        "url": "https://github.com/cosscoll/Banque-Outils-IA/actions/runs/46658907879"
+      },
+      {
+        "label": "Contrôle public étendu",
+        "url": "https://github.com/cosscoll/Banque-Outils-IA/actions/runs/46659129499"
+      },
+      {
+        "label": "Fiche Rédaction",
+        "url": "https://cosscoll.github.io/Banque-Outils-IA/pack-redaction.html#exemple"
+      }
+    ]
   }
 ]
