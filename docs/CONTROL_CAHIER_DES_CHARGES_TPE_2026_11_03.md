@@ -1,9 +1,13 @@
 # CONTROL — Cahier des charges TPE : priorités entrepreneur
-_Mise à jour : 1 décembre 2026 · version de travail 1.43 · ciblage indépendants et équipes de 2 à 10 personnes_
+_Mise à jour : 1 décembre 2026 · version de travail 1.44 · ciblage indépendants et équipes de 2 à 10 personnes_
+
+## CONTROL 61 — Sources explicites, missions et fraîcheur du chef de projet (1 décembre 2026)
+
+Le gestionnaire distingue les missions en échec, à vérifier, actives déclarées et terminées, et filtre les fournisseurs nommés. Les demandes de modification y sont refusées, sans écritures ni simulation d'exécution. Les indicateurs globaux sont signalés comme tels. Le briefing inclut seulement les références publiques par défaut ; tâches et missions locales, bilans/décisions et règles privées sont des catégories facultatives séparées. Toute sélection invalide l'approbation ; copie bloquée si les données du centre ou du Hub sont périmées, ou si l'instantané a changé. Les synthèses limitent et annoncent les volumes et séparent preuves publiques et déclarations. PWA v154 ; tests et publication à vérifier. Aucun fournisseur déclenché, aucune dépense ni automatisation.
 
 ## CONTROL 60 — Chef de projet central : périmètres, réponses actionnables et consentement (1 décembre 2026)
 
-Les historiques de synthèse sont séparés par projet et synthèse générale. Une demande nommant un autre projet ou plusieurs projets est refusée sans écriture ; une demande générale nommant un projet unique est rattachée à celui-ci. Quatre raccourcis, classement local des priorités avec missions à vérifier, véritables blocages, retards et liens exacts vers les tâches et missions. Les statuts annulés sont exclus des tâches ouvertes. Le briefing externe est désormais prévisualisé et soumis à une approbation explicite, invalidée en cas de changement de périmètre, de données ou de texte. Aucune transmission automatique ni appel à un modèle. Cache PWA v153 ; tests et publication à vérifier.
+Les historiques de synthèse sont séparés par projet et synthèse générale. Une demande nommant un autre projet ou plusieurs projets est refusée sans écriture ; une demande générale nommant un projet unique est rattachée à celui-ci. Quatre raccourcis, classement local des priorités avec missions à vérifier, véritables blocages, retards et liens exacts vers les tâches et missions. Les statuts annulés sont exclus des tâches ouvertes. Le briefing externe est désormais prévisualisé et soumis à une approbation explicite, invalidée en cas de changement de périmètre, de données ou de texte. Aucune transmission automatique ni appel à un modèle. Cache PWA v153 : Chromium push et Pages réussis ; un test natif du tableau de bord échoué (harnais DOM incomplet), adapté pour les nouveaux contrôles dans la v154.
 
 ## CONTROL 59 — Import des anciennes associations de projets sécurisé (1 décembre 2026)
 

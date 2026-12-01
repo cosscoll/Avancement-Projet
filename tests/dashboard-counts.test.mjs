@@ -8,7 +8,7 @@ test('CONTROL IA correctly adds local calendar events and upcoming visios instea
  const window={},elements=new Map();
  function get(selector){
    if(selector.includes('[data-act='))return null;
-   if(!elements.has(selector))elements.set(selector,{innerHTML:'',value:'',classList:{add(){},remove(){}},addEventListener(){}});
+   if(!elements.has(selector))elements.set(selector,{innerHTML:'',value:'',classList:{add(){},remove(){}},addEventListener(){},querySelectorAll(){return []}});
    return elements.get(selector);
  }
  const future=new Date(Date.now()+86400000).toISOString();

@@ -57,3 +57,12 @@ test('manager local priorities include mission review, genuine blockers and exac
  const duplicate={...fixture,actions:[...fixture.actions,{id:'block',project:'b',title:'Ambigu',status:'todo'}]};
  assert.ok(!core.managerRead('Mes blocages',duplicate,'a').links.some(x=>x.href.includes('task=block')));
 });
+
+test('manager differentiates failed, active and review missions, filters providers and refuses mutations',()=>{
+ const core=frame.window.CONTROL_OPERATOR_CORE;
+ const fixture={...data,missions:[{id:'m1',project:'a',title:'Failed Claude',provider:'Claude',status:'error'},{id:'m2',project:'a',title:'Review Claude',provider:'Claude',status:'review'},{id:'m3',project:'a',title:'Active Gemini',provider:'Gemini',status:'doing'},{id:'m4',project:'b',title:'SECRET',provider:'Claude',status:'review'}]};
+ const blocked=core.managerRead('Mes blocages',fixture,'a');assert.match(blocked.text,/Failed Claude.*Échec signalé/);assert.doesNotMatch(blocked.text,/Résultat à vérifier/);
+ const review=core.managerRead('Mes missions à vérifier Claude',fixture,'a');assert.match(review.text,/Review Claude/);assert.doesNotMatch(review.text,/Failed Claude|Active Gemini|SECRET/);
+ const active=core.managerRead('Qui travaille sur les missions ?',fixture,'a');assert.match(active.text,/Active Gemini/);assert.doesNotMatch(active.text,/Failed Claude|Review Claude|SECRET/);
+ for(const q of ['Crée une tâche','Supprime une mission','Lance Claude','Synchronise les projets'])assert.equal(core.managerRead(q,fixture,'a').kind,'refused');
+});

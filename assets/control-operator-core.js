@@ -201,6 +201,7 @@ function managerRead(input,data={},selected='',now=new Date()){
  const resolved=managerScope(input,data.projects,selected);
  if(!resolved.ok)return {...resolved,kind:'refused',links:[]};
  const scope=resolved.scope,q=fold(input),projects=arr(data.projects);
+ if(/\b(?:cree|creer|ajoute|ajouter|termine|terminer|supprime|supprimer|modifie|modifier|annule|annuler|envoie|envoyer|connecte|connecter|synchronise|synchroniser|lance|lancer|execute|executer)\b/.test(q))return {ok:false,scope,kind:'refused',text:'Le chef de projet central est en lecture seule. Pour modifier une tâche ou une mission, ouvre son espace dédié ; aucune action n’a été exécutée.',links:[]};
  const scoped=x=>x&&(!scope||x.project===scope),title=x=>typeof x.title==='string'&&x.title.trim();
  const actions=arr(data.actions).filter(x=>scoped(x)&&title(x)&&activeTask(x));
  const missions=arr(data.missions).filter(x=>scoped(x)&&title(x));
@@ -210,14 +211,20 @@ function managerRead(input,data={},selected='',now=new Date()){
  const sort=rows=>rows.slice().sort((a,b)=>rank(a)-rank(b)||(due(a)||'9999').localeCompare(due(b)||'9999')||String(a.title).localeCompare(String(b.title),'fr'));
  const label=x=>projects.find(p=>p.id===x.project)?.name||'Sans projet associé';
  const target=(x,kind)=>{const list=kind==='mission'?arr(data.missions):arr(data.actions);if(typeof x.id!=='string'||!x.id||list.filter(v=>v?.id===x.id).length!==1)return null;return {label:trim(x.title,100),href:'#/control/'+(kind==='mission'?'missions?mission=':'inbox?task=')+encodeURIComponent(x.id)+(kind==='action'&&scope?'&project='+encodeURIComponent(scope):'')};};
- const line=x=>'• '+trim(x.title,110)+' — '+label(x)+(x.kind==='mission'?' · Résultat à vérifier':(x.status==='blocked'?' · Bloquée':x.status==='review'?' · À vérifier':'')+(x.priority?' · '+x.priority:'')+(due(x)?' · '+due(x):''));
+ const line=x=>'• '+trim(x.title,110)+' — '+label(x)+(x.kind==='mission'?' · '+(x.status==='error'?'Échec signalé':x.status==='review'?'Résultat à vérifier':statuses[x.status]||'État inconnu')+(x.provider?' · '+trim(x.provider,40):''):(x.status==='blocked'?' · Bloquée':x.status==='review'?' · À vérifier':'')+(x.priority?' · '+x.priority:'')+(due(x)?' · '+due(x):''));
  const rows=(items,heading,empty,extra='')=>({ok:true,scope,kind:'read',text:(items.length?heading+' ('+items.length+') :\n'+items.slice(0,8).map(line).join('\n')+(items.length>8?'\n'+(items.length-8)+' autre(s) élément(s) non affiché(s).':''):empty)+extra+'\nSource : données locales enregistrées ; aucun suivi externe en direct.',links:items.slice(0,8).map(x=>target(x,x.kind||'action')).filter(Boolean)});
  const blocked=/\b(?:blocages?|bloquees?|bloques?|problemes?|obstacles?)\b/.test(q);
  if(blocked)return rows(sort(actions.filter(x=>x.status==='blocked').map(x=>({...x,kind:'action'})).concat(missions.filter(x=>x.status==='error').map(x=>({...x,kind:'mission'})))),'Blocages signalés localement','Aucune tâche bloquée ni mission en échec enregistrée dans ce périmètre. Cela ne prouve pas l’absence de problème.','\nLes priorités critiques ne sont pas automatiquement des blocages.');
  if(/\b(?:priorites?|urgences?|prochaines? actions?|quoi faire)\b/.test(q))return rows(sort(actions.map(x=>({...x,kind:'action'})).concat(missions.filter(x=>x.status==='review').map(x=>({...x,kind:'mission'})))),'Priorités locales','Aucune priorité locale enregistrée dans ce périmètre.');
  if(/\b(?:retard|retards)\b/.test(q))return rows(sort(actions.filter(x=>due(x)&&due(x)<day)),'Tâches en retard','Aucune tâche en retard enregistrée.');
  if(/\b(?:aujourd hui|aujourd'hui|ce jour)\b/.test(q)&&/\b(?:taches?|actions?|echeances?)\b/.test(q))return rows(sort(actions.filter(x=>due(x)===day)),'Tâches dues aujourd’hui','Aucune tâche due aujourd’hui enregistrée.');
- if(/\b(?:taches?|actions?)\b/.test(q)&&!/\b(?:cree|creer|ajoute|ajouter|termine|terminer|supprime|supprimer|modifie|modifier|annule|annuler)\b/.test(q))return rows(sort(actions),'Tâches ouvertes','Aucune tâche ouverte enregistrée.');
+ if(/\b(?:missions?|quelle ia|quelles ia|qui travaille|agents?)\b/.test(q)){
+  const provider=['ChatGPT','Claude','Gemini','Codex'].filter(p=>words(input).includes(words(p)));
+  const filter=/\b(?:a verifier|validation|validations)\b/.test(q)?'review':/\b(?:en cours|travaille|travaillent)\b/.test(q)?'doing':/\b(?:terminees?|terminees|validees?)\b/.test(q)?'done':null;
+  const selectedMissions=missions.filter(x=>(!provider.length||provider.some(p=>fold(x.provider)===fold(p)))&&(!filter||x.status===filter));
+  return rows(selectedMissions.map(x=>({...x,kind:'mission'})),'Missions déclarées'+(filter?' · '+statuses[filter]:'')+(provider.length?' · '+provider.join(', '):''),'Aucune mission enregistrée correspondant à cette demande.','\n« En cours » reste un état déclaratif, pas une preuve d’activité en direct.');
+ }
+ if(/\b(?:taches?|actions?)\b/.test(q))return rows(sort(actions),'Tâches ouvertes','Aucune tâche ouverte enregistrée.');
  return {ok:true,scope,kind:'summary',links:[]};
 }
 window.CONTROL_OPERATOR_CORE={interpret,fold,validateDate,validateLocalDateTime,parseDate,findProject,reviewAction,managerScope,managerHistory,managerRead};
