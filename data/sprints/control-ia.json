@@ -4650,5 +4650,85 @@
       "Aucune automatisation, dépense ou connexion Cloud activée."
     ],
     "next": "Recette pilote locale, améliorer les parcours de reprise et sauvegarde ; conserver les gates Cloud fermés."
+  },
+  {
+    "schema_version": 2,
+    "id": "control-ia-20261201-0807-workflow-backup-v143",
+    "started_at": "2026-12-01T08:07:54Z",
+    "ended_at": "2026-12-01T08:10:52Z",
+    "summary": "CONTROL 50 : contrôle des objectifs et missions dans les sauvegardes, visibilité du journal des actions ; v143, 848/848 tests et Chromium ciblé réussis, publication contrôlée.",
+    "objectives": [
+      {
+        "before": "L'aperçu de restauration ne détectait pas les anomalies d'orchestration et ne comptabilisait pas le journal de l'assistant.",
+        "after": "Diagnostic des objectifs, missions et plans, signalement des validations hors ordre et preuves manquantes, décompte des modifications du journal.",
+        "acceptance": "848/848 tests natifs, Chromium ciblé, Pages et contrôle post-déploiement du code applicatif réussis."
+      }
+    ],
+    "done": [
+      "Contrôle des relations entre objectifs, tâches et missions avant restauration.",
+      "Détection des étapes commencées avant validation précédente et des missions terminées sans preuve.",
+      "Affichage des volumes objectifs, missions et plans, sans contenu privé.",
+      "Comparaison des ajouts, suppressions et modifications du journal opérateur.",
+      "Trois tests natifs supplémentaires et scénario Chromium dédié."
+    ],
+    "blockers": [
+      "Les tests utilisateurs sur appareils physiques et la recette Cloud restent à effectuer.",
+      "Les anomalies métier peuvent être acceptées explicitement sans réparation automatique ; les structures non restaurables restent bloquées."
+    ],
+    "quality": {
+      "ci": "verified",
+      "real_browser_verified": true,
+      "checks_run": [
+        "CI 46604552178",
+        "Chromium ciblé 46604552241",
+        "Pages 46604396807",
+        "Contrôle public 46604398862"
+      ],
+      "checks_passed": [
+        "848/848 tests natifs",
+        "Chromium : consentement, absence de fuite et annulation sans écriture",
+        "Pages",
+        "Contrôle après publication du commit applicatif"
+      ],
+      "checks_failed": [],
+      "limitations": [
+        "Aucune recette Cloud ni téléphone physique. Le diagnostic ne certifie pas les preuves de mission."
+      ]
+    },
+    "deliverables": [
+      {
+        "name": "Diagnostic de restauration et journal v143",
+        "kind": "code",
+        "stage": "merged",
+        "repository": "cosscoll/Avancement-Projet",
+        "ref": "27334338bdf90efea682194074712c8d8773ceaf",
+        "url": "https://github.com/cosscoll/Avancement-Projet/commit/27334338bdf90efea682194074712c8d8773ceaf",
+        "online_url": null,
+        "online_verified_at": null
+      }
+    ],
+    "links": [
+      {
+        "label": "CI v143",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46604552178"
+      },
+      {
+        "label": "Chromium ciblé",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46604552241"
+      },
+      {
+        "label": "Pages v143",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46604396807"
+      },
+      {
+        "label": "Contrôle public",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46604398862"
+      }
+    ],
+    "critique": [
+      "Les erreurs du diagnostic ne constituent pas une réparation automatique.",
+      "Aucun compte externe ni automatisation activé."
+    ],
+    "next": "Renforcer la reprise après restauration et l'accès aux parcours prioritaires ; organiser la recette V1 sur données fictives."
   }
 ]

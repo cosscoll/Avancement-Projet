@@ -1,3 +1,7 @@
+## 1er décembre 2026 — CONTROL 50 : diagnostic de restauration des objectifs et missions
+
+PWA v143 : la sauvegarde examine désormais les relations objectifs–tâches–missions, les étapes hors ordre et les validations sans preuve. La comparaison compte également les modifications et suppressions du journal opérateur, sans afficher ses contenus. Les anomalies doivent être reconnues explicitement avant restauration ; aucune correction automatique. **848/848 tests natifs**, [Chromium ciblé](https://github.com/cosscoll/Avancement-Projet/actions/runs/46604552241), [Pages](https://github.com/cosscoll/Avancement-Projet/actions/runs/46604396807) et [contrôle public](https://github.com/cosscoll/Avancement-Projet/actions/runs/46604398862) réussis. [CI](https://github.com/cosscoll/Avancement-Projet/actions/runs/46604552178). Cloud et appareils physiques non validés.
+
 ## 1er décembre 2026 — CONTROL 49 : recherche des missions indépendantes
 
 PWA v142 : filtre titre/IA et statut, choix explicite lorsqu'un projet est introuvable, lien vers les plans ordonnés, arrêt des préparations suivantes lors de la navigation. **845/845 tests natifs**, [Chromium](https://github.com/cosscoll/Avancement-Projet/actions/runs/46603528799) et [Pages](https://github.com/cosscoll/Avancement-Projet/actions/runs/46603526680) réussis. [Contrôle public](https://github.com/cosscoll/Avancement-Projet/actions/runs/46603528667) réussi. [CI](https://github.com/cosscoll/Avancement-Projet/actions/runs/46603528727). Cloud et appareils physiques non validés.
