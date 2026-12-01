@@ -229,3 +229,5 @@
 
 /* Respect explicit consent visibility despite the flex layout. */
 .as-consent[hidden],.as-import-choice[hidden]{display:none!important}
+
+.as-message-receipt{margin-top:10px;border-top:1px solid var(--line,#e7dfd7);padding-top:8px;font-size:.83rem;overflow-wrap:anywhere}.as-message-receipt summary{cursor:pointer;font-weight:600}.as-message-receipt ul{padding-inline-start:18px}.as-message-receipt small{display:block}#as-share-context{padding:12px;margin:10px 0}#as-share-text{width:100%;min-width:0;resize:vertical}#as-share-context[hidden]{display:none!important}

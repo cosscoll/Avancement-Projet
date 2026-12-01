@@ -1,5 +1,9 @@
 # CONTROL — Cahier des charges TPE : priorités entrepreneur
-_Mise à jour : 1 décembre 2026 · version de travail 1.44 · ciblage indépendants et équipes de 2 à 10 personnes_
+_Mise à jour : 1 décembre 2026 · version de travail 1.45 · ciblage indépendants et équipes de 2 à 10 personnes_
+
+## CONTROL 62 — Studio IA : provenance des réponses et partage contrôlé (1 décembre 2026)
+
+Le Studio indique les positions exactes des messages d’archives retenus, les versions de mémoires, les sources omises et le raccourcissement des instructions. Une trace bornée par réponse locale conserve uniquement les identifiants, versions et positions, sans dupliquer les extraits privés. Après révocation ou suppression, les noms et contenus de ces sources ne sont plus accessibles depuis cette trace ; les anciennes réponses elles-mêmes ne sont pas effacées. Le partage du contexte passe par un aperçu et une approbation, invalidés si le brouillon ou les données changent. Les données imbriquées invalides sont refusées dès la lecture et l’écriture du Studio. Cache PWA v155 ; recette à vérifier. La suite native précédente v154 a atteint 867/867 sur le commit journal ; une recette publique ultérieure a expiré sur une cible de module, désormais diagnostiquée précisément. Aucune activation externe ni téléchargement de modèle par cette session.
 
 ## CONTROL 61 — Sources explicites, missions et fraîcheur du chef de projet (1 décembre 2026)
 

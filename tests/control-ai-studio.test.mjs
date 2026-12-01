@@ -322,3 +322,23 @@ test('Studio exposes explicit extract, approval, and review semantics without au
  assert.match(ui,/if\(memoryDraft&&!editingMemoryId/);
  assert.doesNotMatch(ui,/\bfetch\s*\(/);
 });
+
+test('exact source message indices, versions and truncation are recorded without duplicated private text',()=>{
+ const s=fresh(),m=x.memory(s,{title:'Budget privé',content:'PRIVATE-FIXTURE budget',projectId:'ucp'});s.memories.push(m);
+ s.imports.push({id:'imp-trace',provider:'claude',title:'Archives privées',messages:[{role:'user',content:'Budget initial'},{role:'assistant',content:'Autre'},{role:'user',content:'Budget révisé'}]});
+ const a=x.agent(s,{name:'Budget',instructions:'X'.repeat(800),projectId:'ucp',memoryIds:[m.id],conversationIds:['imp-trace']});s.agents.push(a);
+ const report=x.contextReport(s,a,'Quel budget ?'),receipt=x.contextReceipt(report,a);
+ assert.equal(report.instructionsTruncated,true);assert.deepEqual(Array.from(report.includedSources[0].messageIndices),[0,2]);assert.match(report.text,/#1 Utilisateur/);assert.match(report.text,/#3 Utilisateur/);
+ assert.equal(x.validContextReceipt(receipt),true);assert.doesNotMatch(JSON.stringify(receipt),/PRIVATE-FIXTURE|Budget privé|Archives privées/);
+ a.threads[0].messages.push({role:'assistant',content:'Réponse locale',contextReceipt:receipt});assert.equal(x.validateBackupState(s),s);
+ s.memories[0]=x.editMemory(s,m.id,{title:'Budget corrigé',content:'Nouveau budget'});
+ assert.equal(x.receiptDetails(s,a,receipt).memories[0].changed,true);
+ a.memoryIds=[];a.conversationIds=[];assert.equal(x.receiptDetails(s,a,receipt).memories[0].available,false);assert.equal(x.receiptDetails(s,a,receipt).archives[0].available,false);assert.doesNotMatch(JSON.stringify(x.receiptDetails(s,a,receipt)),/Budget corrigé|Archives privées/);
+ assert.equal(x.validateBackupState(s),s);
+ receipt.archives[0].messageIndices=[99999];assert.throws(()=>x.validateBackupState(s),/trace de contexte/);
+});
+test('nested corrupt Studio data is not silently loaded or written',()=>{
+ const store=storage(),bad={...fresh(),agents:[{id:'broken',threads:null}]};store.setItem(x.KEY,JSON.stringify(bad));
+ const loaded=x.read(store);assert.equal(loaded.state,null);assert.ok(loaded.error);
+ assert.throws(()=>x.write(store,bad,loaded.raw));assert.equal(store.getItem(x.KEY),JSON.stringify(bad));
+});

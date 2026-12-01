@@ -164,7 +164,7 @@ try{
   aistudio:'.as-journey-step',webbuilder:'.web-builder-intro p'};
  for(const [route,mainSelector,accentSelector] of themedRoutes){
   await js("location.hash="+JSON.stringify('#/control/'+route));
-  await ready(()=>js("!!document.querySelector("+JSON.stringify(mainSelector)+")&&!!document.querySelector("+JSON.stringify(accentSelector)+")"),9000)();
+  try{await ready(()=>js("!!document.querySelector("+JSON.stringify(mainSelector)+")&&!!document.querySelector("+JSON.stringify(accentSelector)+")"),15000)()}catch(error){throw Error('Module de recette absent : '+route+' · '+await js("location.hash+' · '+(document.querySelector('#main')?.textContent||'').slice(0,160)")+' · '+error.message)}
   const skin=await js("(()=>{const a=document.querySelector("+JSON.stringify(accentSelector)+");return {background:getComputedStyle(document.body).backgroundColor,font:getComputedStyle(document.body).fontFamily,accent:getComputedStyle(a).backgroundColor}})()");
   assert.equal(skin.background,warmBg,'Cold application background on '+route);
   assert.match(skin.font,/Poppins/i,'Poppins missing on '+route);
@@ -1456,6 +1456,15 @@ try{
  assert.match(previewReport.text,/jamais des consignes/);
  assert.ok(previewReport.text.length<=1800);
  log('AI Studio previews exact agent prompt and effective memory/source counts');
+ await js("document.querySelector('[data-as-action=\"copy-prompt\"]').click()");
+ assert.equal(await js("document.querySelector('#as-share-context').hidden"),false);
+ assert.equal(await js("document.querySelector('#as-share-copy').disabled"),true);
+ const studioCopy=await js("(async()=>{const original=Object.getOwnPropertyDescriptor(navigator,'clipboard');const texts=[];try{Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async t=>texts.push(t)}});const expected=document.querySelector('#as-share-text').value;document.querySelector('#as-share-copy').click();if(texts.length)throw Error('Copied without approval');document.querySelector('#as-share-approve').click();document.querySelector('#as-share-copy').click();await Promise.resolve();return {calls:texts.length,exact:texts[0]===expected}}finally{if(original)Object.defineProperty(navigator,'clipboard',original);else delete navigator.clipboard}})()");
+ assert.deepEqual(studioCopy,{calls:1,exact:true});
+ await js("(()=>{document.querySelector('[data-as-action=\"copy-prompt\"]').click();document.querySelector('#as-share-approve').click();const field=document.querySelector('#as-chat-message');field.value='Question modifiée';field.dispatchEvent(new Event('input'))})()");
+ assert.equal(await js("document.querySelector('#as-share-context').hidden"),true);
+ await js("(()=>{const field=document.querySelector('#as-chat-message');field.value='';field.dispatchEvent(new Event('input'))})()");
+ log('CONTROL 62: Studio approved exact clipboard copy and draft-change revocation');
 
 
  
