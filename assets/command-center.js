@@ -2,7 +2,7 @@
    Aucune API privée, dépense, autorisation ou modification d'automatisation. */
 (()=>{'use strict';
 const KEY='control-command-v1',HUB='control-hub-v2',AUTOS='control-automations-v1',OWNER='cosscoll';
-const CONTROL_RELEASE='144';
+const CONTROL_RELEASE='145';
 const DEVICE_NOTIFICATIONS='control-device-notifications-v1',NOTIFIED_DAY='control-notified-day';
 let localStoreCorrupt=false,localLastLoadedRaw=null;
 let db,ctx={projects:[],state:{}},live={},sprints={},sprintLoaded={},sprintLoading=null;
@@ -997,7 +997,8 @@ function operatorExecute(action){
   if(!Number.isFinite(+when)||+when<Date.now())throw Error('Choisis une date future.');
   db.events.push({id:id(),project:projectId,title,date:String(action.date),details:'Créé depuis CONTROL IA (sur cet appareil)'});
  }else if(type==='update_event'||type==='delete_event'){
-  editedEvent=db.events.find(x=>x.id===action.id&&x.project===projectId&&x.title===title);
+  const matchingEvents=db.events.filter(x=>x.id===action.id&&x.project===projectId);
+  editedEvent=matchingEvents.length===1&&matchingEvents[0].title===title?matchingEvents[0]:null;
   if(!editedEvent)throw Error('Événement introuvable ou modifié depuis la demande.');
   if(typeof action.expectedDate!=='string'||editedEvent.date!==action.expectedDate)throw Error('Date de rendez-vous modifiée : nouvelle confirmation nécessaire.');
   if(type==='update_event'){
@@ -1007,7 +1008,8 @@ function operatorExecute(action){
    previousDate=editedEvent.date;editedEvent.date=String(action.date);
   }else db.events=db.events.filter(x=>x!==editedEvent);
  }else if(type==='complete_action'){
-  edited=db.actions.find(x=>x.id===action.id&&x.project===projectId&&x.title===title&&x.status!=='done');
+  const matchingTasks=db.actions.filter(x=>x.id===action.id&&x.project===projectId);
+  edited=matchingTasks.length===1&&matchingTasks[0].title===title&&['todo','doing'].includes(matchingTasks[0].status)?matchingTasks[0]:null;
   if(!edited)throw Error('Tâche introuvable ou déjà terminée.');
   if(typeof action.expectedStatus!=='string'||edited.status!==action.expectedStatus)throw Error('Statut de tâche modifié : nouvelle confirmation nécessaire.');
   previousStatus=edited.status;previousClosed=edited.closedAt;edited.status='done';edited.closedAt=new Date().toISOString();

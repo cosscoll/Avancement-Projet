@@ -4,7 +4,8 @@
 const fold=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[’']/g,' ').replace(/\s+/g,' ').trim();
 const trim=(s,n=180)=>String(s??'').trim().slice(0,n);
 const arr=x=>Array.isArray(x)?x:[];
-const statuses={todo:'à lancer',doing:'en cours (déclaré)',review:'à vérifier',done:'terminée'};
+const statuses={todo:'à lancer',doing:'en cours (déclaré)',review:'à vérifier',done:'terminée',error:'échec signalé',cancelled:'annulée'};
+const openTask=a=>['todo','doing'].includes(a?.status);
 function findProject(query,projects,scope){
  const q=' '+fold(query)+' ';
  const available=scope&&scope!=='general'?arr(projects).filter(p=>p.id===scope):arr(projects);
@@ -86,12 +87,14 @@ function reviewAction(action,snapshot={},scope='general'){
   return {target,before:'Aucun nouvel événement.',after:'Créer « '+title+' » le '+action.date+' (heure locale).',risk:'Modéré : agenda local seulement, sans invitation externe.',projectName:project.name};
  }
  if(type==='complete_action'){
-  const current=arr(snapshot.actions).find(x=>x.id===action.id&&x.project===project.id&&x.title===title);
-  if(!current||current.status==='done'||!action.expectedStatus||current.status!==action.expectedStatus)throw Error('Statut modifié : préparer une nouvelle confirmation.');
+  const candidates=arr(snapshot.actions).filter(x=>x.id===action.id&&x.project===project.id);
+  const current=candidates.length===1&&candidates[0].title===title?candidates[0]:null;
+  if(!current||!openTask(current)||!action.expectedStatus||current.status!==action.expectedStatus)throw Error('Statut modifié : préparer une nouvelle confirmation.');
   return {target,before:'« '+title+' » : '+(statuses[current.status]||current.status)+'.',after:'« '+title+' » : terminée (statut déclaratif, aucune exécution automatique).',risk:'Modéré : change uniquement le statut local.',projectName:project.name};
  }
  if(type==='update_event'||type==='delete_event'){
-  const current=arr(snapshot.events).find(x=>x.id===action.id&&x.project===project.id&&x.title===title);
+  const candidates=arr(snapshot.events).filter(x=>x.id===action.id&&x.project===project.id);
+  const current=candidates.length===1&&candidates[0].title===title?candidates[0]:null;
   if(!current||typeof action.expectedDate!=='string'||current.date!==action.expectedDate)throw Error('Événement modifié : préparer une nouvelle confirmation.');
   if(type==='delete_event')return {target,before:'« '+title+' » : '+current.date+'.',after:'Supprimer définitivement cet événement local.',risk:'Élevé : suppression irréversible sur cet appareil.',projectName:project.name};
   if(!validateLocalDateTime(action.date)||new Date(action.date)<=new Date())throw Error('Nouvelle date future locale invalide ou ambiguë.');
@@ -139,14 +142,14 @@ function interpret(input,snapshot={},scope='general'){
  if(removeEvent&&moveEvent)return {kind:'help',text:'Suppression et déplacement demandés ensemble. Choisis une seule action sur cet événement.'};
  if(removeEvent||moveEvent){
   const matches=v.events.filter(e=>(!project||e.project===project.id)&&fold(e.title).length>2&&fold(raw).includes(fold(e.title)));
-  if(matches.length!==1)return {kind:'help',text:'Indique le titre exact de l’événement local et son projet. Événements disponibles : '+v.events.slice(0,6).map(e=>trim(e.title,80)).join(' · ')+'. Les visios externes ne sont pas supprimées.'};
+  if(matches.length!==1)return {kind:'help',text:'Indique le titre exact de l’événement local et son projet. Événements disponibles : '+v.events.filter(e=>!project||e.project===project.id).slice(0,6).map(e=>trim(e.title,80)).join(' · ')+'. Les visios externes ne sont pas supprimées.'};
   const entry=matches[0],date=moveEvent?parseDate(raw)||'':entry.date;
   return {kind:'draft',action:{type:moveEvent?'update_event':'delete_event',projectId:entry.project,id:entry.id,title:entry.title,date,expectedDate:entry.date},
    text:moveEvent?'Vérifie la nouvelle date avant de modifier cet événement local. Aucun calendrier externe ne sera modifié.':
     'Suppression d’un événement local uniquement. Les invitations et calendriers externes ne seront pas modifiés.'};
  }
  if(/\b(?:termine|terminer|acheve|marque)\b/.test(q)&&/\b(?:tache|action)\b/.test(q)){
-  const active=v.actions.filter(a=>a.status!=='done'&&(!project||a.project===project.id));
+  const active=v.actions.filter(a=>openTask(a)&&(!project||a.project===project.id));
   const matching=active.filter(a=>fold(a.title).length>2&&fold(raw).includes(fold(a.title)));
   if(matching.length!==1)return {kind:'help',text:'Indique l’intitulé exact de la tâche et son projet. Tâches trouvées : '+active.slice(0,5).map(a=>trim(a.title,80)).join(' · ')};
   return {kind:'draft',action:{type:'complete_action',projectId:matching[0].project,id:matching[0].id,title:matching[0].title,expectedStatus:matching[0].status},
@@ -158,17 +161,21 @@ function interpret(input,snapshot={},scope='general'){
   return {kind:'read',text:'Missions déclarées dans CONTROL ('+rows.length+') :\n'+rows.slice().reverse().slice(0,10).map(m=>'• '+trim(m.title,90)+' — '+trim(m.provider,30)+' — '+(statuses[m.status]||'état inconnu')).join('\n')+'\n« En cours » est un état déclaratif, pas une preuve d’activité en direct.',links:[{label:'Missions',href:'#/control/missions'}]};
  }
  if(/\b(?:agenda|calendrier|planning|rdv|rendez[- ]vous|visios?|reunions?|evenements?)\b/.test(q)){
-  const events=[...v.events.map(e=>({title:e.title,date:e.date})),...v.meetings.map(e=>({title:e.title,date:e.startsAt}))].filter(e=>e.date&&Date.parse(e.date)>=Date.now()).sort((a,b)=>Date.parse(a.date)-Date.parse(b.date));
+  const events=[...v.events.filter(e=>!project||e.project===project.id).map(e=>({title:e.title,date:e.date})),...v.meetings.filter(e=>!project||(e.projectId||e.project)===project.id).map(e=>({title:e.title,date:e.startsAt}))].filter(e=>e.date&&Date.parse(e.date)>=Date.now()).sort((a,b)=>Date.parse(a.date)-Date.parse(b.date));
   return {kind:'read',text:events.length?'Prochains rendez-vous et événements enregistrés localement :\n'+events.slice(0,8).map(e=>'• '+trim(e.title,100)+' — '+trim(e.date,24)).join('\n')+'\nAucun calendrier externe synchronisé.':'Aucun événement futur enregistré dans CONTROL. Tes calendriers externes ne sont pas consultés.',links:[{label:'Calendrier',href:'#/control/calendar'},{label:'Visios',href:'#/control/meetings'}]};
  }
  if(/\b(?:taches?|actions?|priorites?|retard|a faire|todo)\b/.test(q)){
-  const open=v.actions.filter(a=>a.status!=='done'&&(!project||a.project===project.id));
-  return {kind:'read',text:open.length?'Actions ouvertes ('+open.length+') :\n'+open.slice(-10).reverse().map(a=>'• '+trim(a.title,100)+' — '+(a.priority||'Normale')+(a.due?' · '+a.due:'')).join('\n'):'Aucune action ouverte enregistrée dans CONTROL pour ce périmètre.',links:[{label:'À traiter',href:'#/control/inbox'}]};
+  const today=new Date(),day=today.getFullYear()+'-'+String(today.getMonth()+1).padStart(2,'0')+'-'+String(today.getDate()).padStart(2,'0');
+  const overdue=/\bretard\b/.test(q),priority=/\bpriorites?\b/.test(q);
+  const open=v.actions.filter(a=>openTask(a)&&(!project||a.project===project.id)&&(!overdue||(typeof a.due==='string'&&a.due!==''&&/^\d{4}-\d{2}-\d{2}$/.test(a.due)&&a.due<day&&validateDate(a.due+'T00:00'))));
+  const rank={Critique:0,Haute:1,Normale:2};
+  const ordered=priority?open.slice().sort((a,b)=>(rank[a.priority]??3)-(rank[b.priority]??3)||(a.due||'9999').localeCompare(b.due||'9999')):open.slice().reverse();
+  return {kind:'read',text:open.length?(overdue?'Actions en retard':priority?'Actions par priorité':'Actions ouvertes')+' ('+open.length+') :\n'+ordered.slice(0,10).map(a=>'• '+trim(a.title,100)+' — '+(a.priority||'Normale')+(a.due?' · '+a.due:'')).join('\n'):(overdue?'Aucune action en retard enregistrée dans CONTROL pour ce périmètre.':'Aucune action ouverte enregistrée dans CONTROL pour ce périmètre.'),links:[{label:'À traiter',href:'#/control/inbox'}]};
  }
  if(/\b(?:ou|retrouve|localise|projets?|avance|statut|etat|progression|reste a faire)\b/.test(q)){
   if(!project)return {kind:'read',text:'Projets CONTROL :\n'+v.projects.slice(0,20).map(p=>'• '+trim(p.name,90)+' — '+(p.status||'Statut inconnu')).join('\n')+'\nLes statuts de référence peuvent être anciens.',links:[{label:'Projets',href:'#/control/manager'}]};
   const actions=v.actions.filter(a=>a.project===project.id),missions=v.missions.filter(m=>m.project===project.id);
-  return {kind:'read',text:'Projet : '+project.name+'\nStatut de référence : '+(project.status||'Non renseigné')+'\nRésumé : '+trim(project.summary||project.description||'Non renseigné',300)+'\nActions ouvertes : '+actions.filter(a=>a.status!=='done').length+' / '+actions.length+'\nMissions déclarées : '+missions.length+', dont '+missions.filter(m=>m.status==='doing').length+' en cours (non vérifiées en direct).\nSource : fiche projet CONTROL et enregistrements locaux.',
+  return {kind:'read',text:'Projet : '+project.name+'\nStatut de référence : '+(project.status||'Non renseigné')+'\nRésumé : '+trim(project.summary||project.description||'Non renseigné',300)+'\nActions ouvertes : '+actions.filter(openTask).length+' / '+actions.length+'\nMissions déclarées : '+missions.length+', dont '+missions.filter(m=>m.status==='doing').length+' en cours (non vérifiées en direct).\nSource : fiche projet CONTROL et enregistrements locaux.',
    links:[{label:'Ouvrir le projet',href:'#/project/'+encodeURIComponent(project.id)+'/pilot'},{label:'Missions',href:'#/control/missions'}]};
  }
  return {kind:'help',text:'Demandes prises en charge : « Où en est UCP ? », « Quelle IA travaille sur UCP ? », « Mes tâches », « Mon agenda », « Crée une tâche préparer le devis pour UCP », « Programme un rendez-vous le 25/10/2026 à 14h30 pour UCP ». Cette fonction consulte CONTROL local ; elle ne code pas encore des sites et ne commande pas les fournisseurs IA.'};

@@ -46,6 +46,7 @@ function mount(root,adapter={}){
   for(const link of links){if(!/^#\/(?:control|project)\//.test(link.href))continue;const a=document.createElement('a');a.href=link.href;a.textContent=String(link.label||'Ouvrir');a.className='control-operator-link';response.append(a)}
  }
  function ask(question){
+  if(busy){show('Un enregistrement est en cours. Vérifie son résultat avant une nouvelle demande.');return}
   reset();
   if(!consent.checked){show('Autorise la lecture locale pour continuer. Aucun projet n’a été consulté.');return}
   try{
@@ -86,11 +87,11 @@ function mount(root,adapter={}){
   busy=true;$('[data-op-confirm]').disabled=true;
   try{
    const ok=await adapter.execute(action);if(ok!==true)throw Error('Enregistrement non confirmé.');
-   if(!consent.checked||scope()!==preparedScope){reset();show('La permission a changé pendant l’enregistrement. Vérifie les données locales avant de poursuivre.');return}
+   if(!consent.checked||scope()!==preparedScope||!pending){reset();show('La permission ou la proposition a changé pendant l’enregistrement. Vérifie les données locales avant de poursuivre.');return}
    const receipt=typeof adapter.receipt==='function'?adapter.receipt():null;
    const suffix=receipt&&receipt.project===action.projectId&&typeof receipt.id==='string'?' · Reçu local : '+receipt.id:'';
    reset();show('Action enregistrée dans CONTROL sur cet appareil : '+action.title+suffix);
-  }catch(error){show('Action non enregistrée : '+String(error?.message||error).slice(0,180))}
+  }catch(error){if(!consent.checked||!pending){reset();show('Enregistrement non confirmé. Vérifie les données locales.')}else show('Action non enregistrée : '+String(error?.message||error).slice(0,180))}
   finally{busy=false;$('[data-op-confirm]').disabled=false}
  });
 }

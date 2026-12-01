@@ -137,3 +137,9 @@ test('IMP-05 local write receipts come from persisted audit, never guessed',()=>
  assert.equal(context.operatorReceipt().project,'alpha');
  assert.match(commandSource,/receipt:operatorReceipt/);
 });
+
+ test('duplicate identity cannot be approved even if one title matches',()=>{
+ const duplicated={...data,actions:[...data.actions,{...data.actions[0],title:'Autre intitulé'}],events:[...data.events,{...data.events[0],title:'Autre événement'}]};
+ denied(()=>core.reviewAction(proposal('complete_action',{id:'act1',expectedStatus:'todo'}),duplicated,'alpha'),/Statut modifié/);
+ denied(()=>core.reviewAction(proposal('delete_event',{id:'event1',title:'Revue de projet',expectedDate:'2032-11-15T15:00'}),duplicated,'alpha'),/Événement modifié/);
+ });

@@ -93,3 +93,11 @@ test('IMP-10: local UI prepares an ID once per proposal and forwards it to the e
  assert.match(ui,/const action=\{\.\.\.pending,title,date\}/);
  assert.match(ui,/if\(!review\(\)\)/);
 });
+
+ test('duplicate target IDs and cancelled tasks cannot be modified by the executor',()=>{
+ const h=harness();h.db.actions.push({id:'dup',project:'a',title:'Tester',status:'todo'},{id:'dup',project:'a',title:'Autre',status:'todo'},{id:'cancelled',project:'a',title:'Annulée',status:'cancelled'});
+ assert.throws(()=>h.run({type:'complete_action',projectId:'a',id:'dup',title:'Tester',expectedStatus:'todo'}),/introuvable/);
+ assert.throws(()=>h.run({type:'complete_action',projectId:'a',id:'cancelled',title:'Annulée',expectedStatus:'cancelled'}),/introuvable/);
+ h.db.events.push({id:'dup-event',project:'a',title:'Un',date:'2035-01-01T10:00'},{id:'dup-event',project:'a',title:'Deux',date:'2035-01-01T10:00'});
+ assert.throws(()=>h.run({type:'delete_event',projectId:'a',id:'dup-event',title:'Un',expectedDate:'2035-01-01T10:00'}),/introuvable/);assert.equal(h.writes(),0);
+ });

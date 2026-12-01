@@ -18,3 +18,15 @@ test('ambiguous project names require disambiguation before a write',()=>{
  const result=interpret('Crée une tâche audit pour Projet Alpha et Projet Beta',data,'general');
  assert.notEqual(result.kind,'draft');
 });
+
+ test('named project calendar and unmatched event suggestions cannot expose another project',()=>{
+ const fixture={...data,events:[{id:'e1',project:'a',title:'Agenda Alpha privé',date:'2035-01-02T10:00'},{id:'e2',project:'b',title:'Secret événement Beta',date:'2035-01-02T12:00'}],meetings:[{id:'m1',projectId:'b',title:'Secret visio Beta',startsAt:'2035-01-03T10:00'}]};
+ const answer=interpret('Agenda du Projet Alpha',fixture);assert.match(answer.text,/Agenda Alpha privé/);assert.doesNotMatch(answer.text,/Secret/);
+ const missing=interpret('Supprime le rendez-vous inexistant pour Projet Alpha',fixture);assert.equal(missing.kind,'help');assert.match(missing.text,/Agenda Alpha privé/);assert.doesNotMatch(missing.text,/Secret/);
+ });
+ test('cancelled tasks are excluded and overdue and priority queries actually filter or order',()=>{
+ const fixture={...data,actions:[{id:'1',project:'a',title:'Normal à venir',status:'todo',priority:'Normale',due:'2099-01-01'},{id:'2',project:'a',title:'Critique en retard',status:'doing',priority:'Critique',due:'2020-01-01'},{id:'3',project:'a',title:'Annulée privée',status:'cancelled',due:'2020-01-01'}]};
+ const overdue=interpret('Mes tâches en retard',fixture);assert.match(overdue.text,/Critique en retard/);assert.doesNotMatch(overdue.text,/Normal à venir|Annulée privée/);
+ const priority=interpret('Mes priorités',fixture);assert.ok(priority.text.indexOf('Critique en retard')<priority.text.indexOf('Normal à venir'));assert.doesNotMatch(priority.text,/Annulée privée/);
+ assert.notEqual(interpret('Termine la tâche Annulée privée',fixture).kind,'draft');
+ });
