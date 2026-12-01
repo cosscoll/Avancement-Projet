@@ -1140,6 +1140,31 @@ try{
  await ready(()=>js("document.querySelector('#import-status').textContent.includes('Impossible de lire')"),10000)();
  assert.equal(await js("document.querySelector('#import-preview').hidden"),true);
  log('CONTROL 58: workspace content diff is private and malformed nested project scopes cannot be restored');
+ await js("location.hash='#/project/ucp/connect'");
+ await ready(()=>js("!!document.querySelector('#project-import-preview')"),10000)();
+ await js("(()=>{const raw=localStorage.getItem('control-hub-v2')||'{}',hub=JSON.parse(raw);window.__legacyHubBefore=raw;window.__legacyCommandBefore=localStorage.getItem('control-command-v1');hub.ucp={...(hub.ucp||{}),memo:'PRIVATE-LEGACY-FIXTURE'};const dt=new DataTransfer();dt.items.add(new File([JSON.stringify(hub)],'control-projets.json',{type:'application/json'}));const input=document.querySelector('#import-json');input.files=dt.files;input.dispatchEvent(new Event('change'))})()");
+ await ready(()=>js("!document.querySelector('#project-import-preview').hidden"),10000)();
+ assert.equal(await js("localStorage.getItem('control-hub-v2')"),await js("window.__legacyHubBefore"));
+ assert.equal(await js("document.querySelector('#project-import-apply').disabled"),true);
+ assert.doesNotMatch(await js("document.querySelector('#project-import-diff').textContent"),/PRIVATE-LEGACY-FIXTURE/);
+ await js("document.querySelector('#project-import-cancel').click()");
+ assert.equal(await js("document.querySelector('#project-import-preview').hidden"),true);
+ await js("(()=>{const dt=new DataTransfer();dt.items.add(new File([JSON.stringify({custom:[{id:'ucp',name:'Collision'}]})],'collision.json',{type:'application/json'}));const input=document.querySelector('#import-json');input.files=dt.files;input.dispatchEvent(new Event('change'))})()");
+ await ready(()=>js("document.querySelector('#project-import-status').textContent.includes('invalide')"),10000)();
+ assert.equal(await js("localStorage.getItem('control-hub-v2')"),await js("window.__legacyHubBefore"));
+ await js("(()=>{const hub=JSON.parse(window.__legacyHubBefore);hub.ucp={...(hub.ucp||{}),memo:'PRIVATE-LEGACY-FIXTURE'};const dt=new DataTransfer();dt.items.add(new File([JSON.stringify(hub)],'control-projets.json',{type:'application/json'}));const input=document.querySelector('#import-json');input.files=dt.files;input.dispatchEvent(new Event('change'))})()");
+ await ready(()=>js("!document.querySelector('#project-import-preview').hidden"),10000)();
+ await js("document.querySelector('#project-import-ack').click();localStorage.setItem('control-hub-v2',window.__legacyHubBefore+' ');document.querySelector('#project-import-apply').click()");
+ assert.match(await js("document.querySelector('#project-import-status').textContent"),/changé depuis/);
+ assert.equal(await js("localStorage.getItem('control-hub-v2')"),await js("window.__legacyHubBefore+' '"));
+ await js("localStorage.setItem('control-hub-v2',window.__legacyHubBefore)");
+ await js("(()=>{const hub=JSON.parse(window.__legacyHubBefore);hub.ucp={...(hub.ucp||{}),memo:'PRIVATE-LEGACY-FIXTURE'};const dt=new DataTransfer();dt.items.add(new File([JSON.stringify(hub)],'control-projets.json',{type:'application/json'}));const input=document.querySelector('#import-json');input.files=dt.files;input.dispatchEvent(new Event('change'))})()");
+ await ready(()=>js("!document.querySelector('#project-import-preview').hidden"),10000)();
+ await js("document.querySelector('#project-import-ack').click();const old=window.confirm;window.confirm=()=>true;try{document.querySelector('#project-import-apply').click()}finally{window.confirm=old}");
+ await ready(()=>js("location.hash==='#/'"),10000)();
+ assert.equal(await js("JSON.parse(localStorage.getItem('control-hub-v2')).ucp.memo"),'PRIVATE-LEGACY-FIXTURE');
+ assert.equal(await js("localStorage.getItem('control-command-v1')"),await js("window.__legacyCommandBefore"));
+ log('CONTROL 59: legacy project archive preview, cancel, collision, stale data and confirmed Hub-only import');
 
 
 

@@ -68,5 +68,8 @@ test('corrupted project hub is visible and write handlers require committed stor
   assert.ok(handlers.some(line=>line.includes('commitHub(')),label+' must not visually confirm failed writes');
  }
  assert.match(inline,/if\(!persist\(\)\)\{state=old;return\}/);
+ assert.match(inline,/reviewer\.projectArchiveReview\(incoming,current,catalogProjects\)/);
+ assert.match(inline,/if\(!pending\|\|!ack\.checked\)return/);
+ assert.match(inline,/reviewer\.unchanged\(localStorage,staged\.original\)/);
  assert.equal(JSON.parse(readFileSync(new URL('../config/cloud.json',import.meta.url),'utf8')).enabled,false);
 });

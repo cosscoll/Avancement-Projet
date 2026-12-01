@@ -19,6 +19,7 @@ function workspaceRecords(hub){
  return Object.entries(safeObject(hub)?hub:{}).filter(([key,value])=>!HUB_META.has(key)&&safeObject(value)).map(([id,value])=>({id,value}));
 }
 function mapRecords(value){return safeObject(value)?Object.entries(value).map(([id,value])=>({id,value})):[]}
+function legacyMemoRecords(hub){return typeof hub?.memo==='string'?[{id:'legacy-memo',value:hub.memo}]:[]}
 function automationRecords(automations){return (Array.isArray(automations?.extra)?automations.extra:[]).map(row=>({id:safeObject(row)?row.uid:null,value:row}))}
 function rulesRecords(command){return typeof command?.globalRules==='string'?[{id:'global-rules',value:command.globalRules}]:[]}
 function hubScopeIssues(hub){
@@ -39,6 +40,38 @@ function hubScopeIssues(hub){
  }
  return [...new Set(issues)];
 }
+// Older exports contain only the Hub. Never interpret a complete CONTROL
+// backup, arbitrary JSON, or a prototype-mutating key as project data.
+function validateProjectArchive(hub,catalog=[]){
+ if(!safeObject(hub)||hubScopeIssues(hub).length||Object.hasOwn(hub,'format')||Object.hasOwn(hub,'command')||Object.hasOwn(hub,'automations'))return {ok:false,reason:'structure'};
+ if(Object.hasOwn(hub,'memo')&&typeof hub.memo!=='string')return {ok:false,reason:'structure'};
+ if(Object.hasOwn(hub,'projects')&&!safeObject(hub.projects))return {ok:false,reason:'structure'};
+ const custom=Object.hasOwn(hub,'custom')?hub.custom:[];
+ const ids=new Set((Array.isArray(catalog)?catalog:[]).filter(safeObject).map(x=>x.id));
+ if(!Array.isArray(custom)||custom.length>15000)return {ok:false,reason:'projects'};
+ for(const project of custom){
+  if(!safeObject(project)||typeof project.id!=='string'||!project.id.trim()||project.id.length>180||/[\u0000-\u001f]/.test(project.id)||typeof project.name!=='string'||!project.name.trim()||HUB_META.has(project.id)||ids.has(project.id))return {ok:false,reason:'projects'};
+  ids.add(project.id);
+ }
+ const stack=[hub];let visited=0;
+ while(stack.length){
+  const node=stack.pop();if(!node||typeof node!=='object')continue;
+  if(++visited>60000)return {ok:false,reason:'structure'};
+  for(const key of Object.keys(node)){
+   if(['__proto__','prototype','constructor'].includes(key))return {ok:false,reason:'structure'};
+   const child=node[key];if(child&&typeof child==='object')stack.push(child);
+  }
+ }
+ if(custom.some(p=>['__proto__','prototype','constructor','toString','valueOf','hasOwnProperty','isPrototypeOf','propertyIsEnumerable','toLocaleString','__defineGetter__','__defineSetter__','__lookupGetter__','__lookupSetter__'].includes(p.id)))return {ok:false,reason:'projects'};
+ return {ok:true,reason:'valid'};
+}
+function projectArchiveReview(next,previous,catalog=[]){
+ const valid=validateProjectArchive(next,catalog);
+ if(!valid.ok)return valid;
+ if(!safeObject(previous))return {ok:false,reason:'current'};
+ const diff=compare({command:{},hub:next,automations:{}},{command:{},hub:previous,automations:{}});
+ return {ok:true,reason:'valid',changes:diff.changes.filter(x=>['projects','custom-projects','workspace-records','legacy-memo'].includes(x.key)),totalRemoved:diff.totalRemoved,totalModified:diff.totalModified,uncertain:diff.uncertain.length>0};
+}
 function list(data){
  const command=safeObject(data?.command)?data.command:{};
  const hub=safeObject(data?.hub)?data.hub:{};
@@ -50,6 +83,7 @@ function list(data){
  const automationCount=amount(automations.entries)||amount(automations.automations)||amount(automations.drafts);
  result.push({key:'projects',label:'Espaces projets (ancien format)',after:projectCount});
  result.push({key:'workspace-records',label:'Contenu des espaces projets',after:workspaceRecords(hub).length});
+ result.push({key:'legacy-memo',label:'Anciennes notes générales',after:legacyMemoRecords(hub).length});
  result.push({key:'automation-local',label:'Fiches d’automatisation locales',after:automationRecords(automations).length});
  result.push({key:'automation-edits',label:'Brouillons d’automatisation modifiés',after:mapRecords(automations.edits).length});
  result.push({key:'global-rules',label:'Règles générales de CONTROL',after:rulesRecords(command).length});
@@ -96,6 +130,7 @@ function compare(next,current){
   if(BUCKETS.some(b=>b[0]===x.key)){
    return {...x,before:oldCount,...compareRecords(next.command[x.key],previous.command?.[x.key])};
   }
+  if(x.key==='legacy-memo')return {...x,before:oldCount,...compareRecords(legacyMemoRecords(next.hub),legacyMemoRecords(previous.hub))};
   if(x.key==='workspace-records')return {...x,before:oldCount,...compareRecords(workspaceRecords(next.hub),workspaceRecords(previous.hub))};
   if(x.key==='automation-local')return {...x,before:oldCount,...compareRecords(automationRecords(next.automations),automationRecords(previous.automations))};
   if(x.key==='automation-edits')return {...x,before:oldCount,...compareRecords(mapRecords(next.automations.edits),mapRecords(previous.automations?.edits))};
@@ -190,5 +225,5 @@ function safeImportError(error){
  }
  return 'Impossible de lire cette sauvegarde. Vérifie qu’il s’agit d’un fichier CONTROL complet et compatible.';
 }
-window.CONTROL_BACKUP_REVIEW=Object.freeze({compare,snapshot,unchanged,applyTransaction,safeImportError,hubScopeIssues,storeKeys,BUCKETS,MAX_BACKUP_BYTES,fitsBackupSize});
+window.CONTROL_BACKUP_REVIEW=Object.freeze({compare,snapshot,unchanged,applyTransaction,safeImportError,hubScopeIssues,validateProjectArchive,projectArchiveReview,storeKeys,BUCKETS,MAX_BACKUP_BYTES,fitsBackupSize});
 })();

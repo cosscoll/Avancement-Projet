@@ -1,5 +1,9 @@
 # CONTROL — Cahier des charges TPE : priorités entrepreneur
-_Mise à jour : 1 décembre 2026 · version de travail 1.41 · ciblage indépendants et équipes de 2 à 10 personnes_
+_Mise à jour : 1 décembre 2026 · version de travail 1.42 · ciblage indépendants et équipes de 2 à 10 personnes_
+
+## CONTROL 59 — Import des anciennes associations de projets sécurisé (1 décembre 2026)
+
+Le panneau Connexions renvoie en priorité vers la sauvegarde complète. L’ancien format d’associations reste pris en charge, mais l’import passe par une comparaison chiffrée des volumes, un contrôle des relations avec les tâches, une approbation explicite et un contrôle de l’instantané des quatre espaces avant et après confirmation. Les fichiers complets, clés dangereuses, structures invalides et collisions de projets sont refusés ; l’opération ne remplace que le Hub local. La navigation reprend depuis l’accueil après actualisation des projets. L’ancien export lit uniquement le stockage enregistré, refuse les versions obsolètes et respecte sa limite de taille. Le chargement du Hub vérifie aussi la structure des associations ; les anciennes notes générales sont comptabilisées. PWA v152 ; validation CI et publication à vérifier. Aucune connexion externe, dépense ou automatisation activée.
 
 ## CONTROL 58 — Fiabilité des sauvegardes et du diagnostic (1 décembre 2026)
 

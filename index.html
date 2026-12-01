@@ -103,7 +103,7 @@
 "use strict";
 const $=s=>document.querySelector(s), base='control-hub-v2', OWNER='cosscoll';
 let hubLoadedRaw=null;
-let hubCorrupt=false;const load=()=>{try{const raw=localStorage.getItem(base);if(raw===null){hubCorrupt=false;hubLoadedRaw=null;return {}}const data=JSON.parse(raw);if(!data||typeof data!=='object'||Array.isArray(data))throw Error('Invalid hub storage');hubCorrupt=false;hubLoadedRaw=raw;return data}catch{hubCorrupt=true;return{}}};
+let hubCorrupt=false;const load=()=>{try{const raw=localStorage.getItem(base);if(raw===null){hubCorrupt=false;hubLoadedRaw=null;return {}}const data=JSON.parse(raw);if(!data||typeof data!=='object'||Array.isArray(data))throw Error('Invalid hub storage');if(typeof window==='object'&&window.CONTROL_BACKUP_REVIEW?.validateProjectArchive?.(data)?.ok===false)throw Error('Invalid nested project storage');hubCorrupt=false;hubLoadedRaw=raw;return data}catch{hubCorrupt=true;return{}}};
 let state=load(),projects=[],catalogProjects=[],active=null,tab='discussions',showAllProjects=false;
 const persist=()=>{if(hubCorrupt){notify('Espaces projets illisibles : aucune modification autorisée. Va dans Sauvegardes pour récupérer les données brutes.');return false}try{if(localStorage.getItem(base)!==hubLoadedRaw){notify('Un autre onglet a modifié les projets : enregistrement annulé. Recharge CONTROL avant de modifier ce projet.');return false}const serialized=JSON.stringify(state);localStorage.setItem(base,serialized);hubLoadedRaw=serialized;return true}catch{notify('Stockage local indisponible : tes modifications ne sont pas enregistrées.');return false}};
 const object=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
@@ -113,6 +113,7 @@ function refreshRestoredHub(expectedRaw){
  try{
   if(typeof expectedRaw!=='string'||localStorage.getItem(base)!==expectedRaw)return null;
   const next=JSON.parse(expectedRaw);if(!object(next))return null;
+  if(typeof window==='object'&&window.CONTROL_BACKUP_REVIEW?.validateProjectArchive?.(next,catalogProjects)?.ok===false)return null;
   const custom=Object.hasOwn(next,'custom')?next.custom:[];
   if(!Array.isArray(custom)||custom.some(p=>!object(p)||typeof p.id!=='string'||!p.id||typeof p.name!=='string'||!p.name.trim()))return null;
   const ids=new Set(catalogProjects.map(p=>p.id));for(const project of custom){if(ids.has(project.id))return null;ids.add(project.id)}
@@ -389,11 +390,63 @@ function pilot(p,d,el){
 }
 function connections(p,d,el){
  d.spaces??={};d.reports??={};
- el.innerHTML='<section class="panel"><h2>Connecter les espaces des IA</h2><p>Associe le lien de chaque projet ChatGPT, Claude, Gemini ou Codex depuis l’onglet « Espaces IA ». L’application ouvrira alors directement cet espace.</p><button id="conn-open-ia" class="primary">Gérer les projets IA</button></section><section class="panel"><h2>Google Drive et autres dossiers</h2><p class="muted">Dans « Ressources », ajoute l’adresse du dossier Drive de ce projet. Une connexion OAuth sera nécessaire pour naviguer automatiquement dans les fichiers depuis CONTROL.</p><button id="conn-open-resources">Gérer les ressources</button></section><section class="panel"><h2>Synchronisation des statuts</h2><div class="notice">Le gestionnaire central utilise les comptes rendus que tu colles dans « Espaces IA ». Il ne peut pas lire en direct des projets privés de services externes. Ne saisis ici aucune clé API, mot de passe ou jeton.</div></section><section class="panel"><h2>Sauvegarder mes associations</h2><p class="muted">Les liens, bilans et notes restent sur cet appareil. Exporte un fichier JSON pour les transférer sur un autre appareil ; traite ce fichier comme privé.</p><div class="actions"><button id="export">Exporter JSON</button><label class="button" for="import-json">Importer JSON</label><input type="file" id="import-json" accept="application/json,.json" class="hidden"></div></section>';
+ el.innerHTML='<section class="panel"><h2>Connecter les espaces des IA</h2><p>Associe le lien de chaque projet ChatGPT, Claude, Gemini ou Codex depuis l’onglet « Espaces IA ». L’application ouvrira alors directement cet espace.</p><button id="conn-open-ia" class="primary">Gérer les projets IA</button></section><section class="panel"><h2>Google Drive et autres dossiers</h2><p class="muted">Dans « Ressources », ajoute l’adresse du dossier Drive de ce projet. Une connexion OAuth sera nécessaire pour naviguer automatiquement dans les fichiers depuis CONTROL.</p><button id="conn-open-resources">Gérer les ressources</button></section><section class="panel"><h2>Synchronisation des statuts</h2><div class="notice">Le gestionnaire central utilise les comptes rendus que tu colles dans « Espaces IA ». Il ne peut pas lire en direct des projets privés de services externes. Ne saisis ici aucune clé API, mot de passe ou jeton.</div></section><section class="panel"><h2>Sauvegarder mes associations</h2><p class="muted">La sauvegarde complète est recommandée. L’ancien format JSON ci-dessous contient seulement les associations de tous les espaces projets : liens, bilans et notes, sans tâches ni Studio IA. Le fichier est privé et non chiffré.</p><div class="actions"><a class="button primary" href="#/control/backup">Sauvegarde complète</a><button type="button" id="export">Exporter les associations</button></div><details><summary>Importer un ancien fichier d’associations</summary><p class="muted">L’import peut remplacer toutes les associations locales, pas uniquement ce projet. Les autres espaces de stockage ne sont pas modifiés.</p><label>Ancien fichier control-projets.json<input type="file" id="import-json" class="field" accept="application/json,.json"></label><p id="project-import-status" role="status" aria-live="polite"></p><section id="project-import-preview" hidden aria-label="Comparaison des associations"><div id="project-import-diff"></div><label><input type="checkbox" id="project-import-ack"> J’ai vérifié les différences et je comprends que les associations actuelles seront remplacées.</label><div class="actions"><button type="button" class="primary" id="project-import-apply" disabled>Remplacer les associations</button><button type="button" id="project-import-cancel">Annuler</button></div></section></details></section>';
  $('#conn-open-ia').onclick=()=>go(p.id,'ai');
  $('#conn-open-resources').onclick=()=>go(p.id,'resources');
- $('#export').onclick=()=>{if(hubCorrupt)return persist();const b=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),a=document.createElement('a'),u=URL.createObjectURL(b);a.href=u;a.download='control-projets.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),3000)};
- $('#import-json').onchange=async e=>{const f=e.target.files?.[0];if(!f||f.size>2500000)return notify('Fichier absent ou supérieur à 2,5 Mo.');try{const v=JSON.parse(await f.text());if(!v||typeof v!=='object'||Array.isArray(v))throw Error('invalid');if(!window.confirm('Remplacer les liens et bilans locaux de CONTROL par ce fichier ?'))return;const old=state;state=v;if(!persist()){state=old;return}projects=[...projects.filter(x=>!x.id.startsWith('custom-')),...(Array.isArray(state.custom)?state.custom:[])];notify('Données importées sur cet appareil.');connections(p,scoped(p.id),el)}catch{notify('Format JSON invalide.')}};
+ const reviewer=window.CONTROL_BACKUP_REVIEW;
+ $('#export').onclick=()=>{
+  if(hubCorrupt)return persist();
+  try{
+   const raw=localStorage.getItem(base);
+   if(raw!==hubLoadedRaw)return notify('Les projets ont changé ailleurs. Recharge CONTROL avant l’export.');
+   if(!reviewer?.validateProjectArchive(JSON.parse(raw||'{}'),catalogProjects).ok)return notify('Associations invalides. Utilise la récupération dans Sauvegardes.');
+   const b=new Blob([raw||'{}'],{type:'application/json'});if(b.size>2500000)return notify('Fichier trop volumineux pour cet ancien format. Utilise la sauvegarde complète.');
+   const a=document.createElement('a'),u=URL.createObjectURL(b);a.href=u;a.download='control-projets.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),3000);
+  }catch{notify('Export des associations indisponible.')}
+ };
+ const fileInput=$('#import-json'),status=$('#project-import-status'),preview=$('#project-import-preview'),diff=$('#project-import-diff'),ack=$('#project-import-ack'),apply=$('#project-import-apply');
+ let generation=0,pending=null;
+ const reset=()=>{generation++;pending=null;preview.hidden=true;diff.replaceChildren();ack.checked=false;apply.disabled=true};
+ const cancel=()=>{reset();fileInput.value='';status.textContent='Import annulé. Aucune association modifiée.'};
+ $('#project-import-cancel').onclick=cancel;
+ ack.onchange=()=>{apply.disabled=!pending||!ack.checked};
+ fileInput.onchange=async()=>{
+  reset();const run=generation,file=fileInput.files?.[0],routeBefore=location.hash;
+  const isCurrent=()=>run===generation&&fileInput.isConnected&&location.hash===routeBefore;
+  if(!file||file.size<1||file.size>2500000){status.textContent='Choisis un ancien fichier JSON de 2,5 Mo maximum.';return}
+  if(hubCorrupt||!reviewer){status.textContent='Utilise la sauvegarde complète pour récupérer un espace local illisible.';return}
+  try{
+   const original=reviewer.snapshot(localStorage);
+   if(original[1]!==hubLoadedRaw){status.textContent='Les projets ont changé ailleurs. Recharge CONTROL avant de comparer.';return}
+   const incoming=JSON.parse(await file.text());
+   if(!isCurrent())return;
+   if(!reviewer.unchanged(localStorage,original)){status.textContent='Les données ont changé pendant la lecture. Recharge CONTROL.';return}
+   const current=JSON.parse(original[1]||'{}'),result=reviewer.projectArchiveReview(incoming,current,catalogProjects);
+   if(!result.ok){status.textContent='Ancien fichier d’associations invalide ou incompatible. Utilise la sauvegarde complète pour un fichier CONTROL complet.';return}
+   const command=JSON.parse(original[0]||'{"actions":[],"missions":[]}');
+   const integrity=window.CONTROL_DATA_AUDIT?.inspectBackup({command,hub:incoming},{catalogProjects});
+   if(!integrity||integrity.unrestorable){status.textContent='Impossible de vérifier les relations de projets. Aucun remplacement autorisé.';return}
+   const rows=result.changes.filter(r=>r.before||r.after);
+   const number=v=>v===null?'Non déterminé':String(v);
+   diff.innerHTML='<h3>Avant de remplacer les associations</h3><div class="backup-diff-scroll" tabindex="0" role="region" aria-label="Différences des associations"><table class="backup-diff-table"><thead><tr><th>Catégorie</th><th>Actuel</th><th>Fichier</th><th>Ajouts</th><th>Retraits</th><th>Modifiés</th></tr></thead><tbody>'+rows.map(r=>'<tr><th scope="row">'+esc(r.label)+'</th><td>'+r.before+'</td><td>'+r.after+'</td><td>'+number(r.added)+'</td><td>'+number(r.removed)+'</td><td>'+number(r.modified)+'</td></tr>').join('')+'</tbody></table></div><p>Retraits identifiés : '+result.totalRemoved+' · Modifications identifiées : '+result.totalModified+'. '+(result.uncertain?'Certaines différences de l’ancien format restent indéterminées.':'')+'</p><p>Le contrôle des relations signale '+integrity.counts.errors+' erreur(s) et '+integrity.counts.warnings+' avertissement(s). Des tâches peuvent perdre leur projet associé. Aucune tâche n’est supprimée par cet import.</p>';
+   pending={incoming,original};preview.hidden=false;status.textContent='Aperçu prêt. Aucune donnée modifiée. Conserve une sauvegarde complète avant de confirmer.';
+  }catch{if(isCurrent()){reset();status.textContent='Impossible de lire ou comparer ce fichier. Aucune association modifiée.'}}
+ };
+ apply.onclick=()=>{
+  if(!pending||!ack.checked)return;
+  const staged=pending;
+  try{
+   if(!reviewer.unchanged(localStorage,staged.original)){reset();status.textContent='Des données ont changé depuis l’aperçu. Recharge CONTROL avant toute restauration.';return}
+   if(!window.confirm('Remplacer les associations de tous les projets ? Les autres espaces ne seront pas modifiés.'))return;
+   if(!reviewer.unchanged(localStorage,staged.original)){reset();status.textContent='Les données ont changé pendant la confirmation. Recommence la vérification.';return}
+   const old=state;state=staged.incoming;
+   if(!persist()){state=old;return}
+   const refreshed=refreshRestoredHub(hubLoadedRaw);
+   reset();fileInput.value='';status.textContent='Associations enregistrées. Les autres espaces n’ont pas été modifiés.';
+   if(!refreshed){notify('Associations enregistrées. Recharge CONTROL avant de poursuivre.');return}
+   location.hash='#/';render();notify('Associations restaurées. Vérifie les relations dans État des données.');
+  }catch{reset();status.textContent='Restauration interrompue. Vérifie l’état des données avant de poursuivre.'}
+ };
 }
 function settings(){active=null;$('#main').innerHTML='<a class="back" href="#/">← Mes projets</a><h1>Connexions</h1><section class="panel"><h2>Fonctionnement</h2><p>CONTROL centralise les liens de tes projets, tes discussions et tes ressources. Les conversations restent ouvertes dans leur application d’origine. Pour les modifier sans quitter CONTROL, une infrastructure authentifiée et les API officielles seraient nécessaires.</p><div class="notice">Aucune clé API n’est demandée ni stockée. Aucune dépense n’est engagée.</div></section><section class="panel"><h2>Accès rapides</h2><div class="links">'+external('https://chatgpt.com/','ChatGPT · Projets')+external('https://chatgpt.com/codex','Codex')+external('https://drive.google.com/','Google Drive')+'</div></section>'}
 function render(){

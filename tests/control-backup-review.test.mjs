@@ -389,3 +389,11 @@ test('workspace shape rejects malformed nested arrays/maps, permits historical m
  for(const bad of [{a:{chats:{}}},{a:{links:[null]}},{a:{reports:[]}},{a:{spaces:{ChatGPT:4}}},{a:{customProviders:[{}]}},{a:{memo:9}},{uxRecent:'a'}])assert.ok(review.hubScopeIssues(bad).length);
  assert.deepEqual(review.hubScopeIssues({projects:{old:{}},custom:[],uxRecent:['a'],a:{memo:'note',chats:[],reports:{ChatGPT:{text:'note'}},spaces:{ChatGPT:'https://chatgpt.com/'}}}),[]);
 });
+
+test('legacy project-only imports refuse complete backups, invalid custom IDs and prototype-mutating keys',()=>{
+ const catalog=[{id:'built-in'}];
+ for(const invalid of [{format:'control-v2-plain',data:{}},{command:{}},{custom:[{id:'built-in',name:'Collision'}]},{custom:[{id:'custom',name:'Reserved'}]},{custom:[{id:'toString',name:'Reserved'}]},{a:{chats:{}}},JSON.parse('{"a":{"__proto__":{"bad":true}}}')])assert.equal(review.validateProjectArchive(invalid,catalog).ok,false);
+ assert.equal(review.validateProjectArchive({custom:[{id:'custom-safe',name:'Safe'}],'custom-safe':{memo:'note'}},catalog).ok,true);
+ const report=review.projectArchiveReview({a:{memo:'new'}},{a:{memo:'PRIVATE'},b:{memo:'PRIVATE'},memo:'old'},catalog);
+ assert.equal(report.ok,true);assert.equal(report.totalModified,1);assert.equal(report.totalRemoved,2);assert.doesNotMatch(JSON.stringify(report),/PRIVATE/);
+});
