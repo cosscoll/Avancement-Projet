@@ -2,7 +2,7 @@
   "id": "banque-ia",
   "name": "Banque Outils IA",
   "short": "Business 02",
-  "description": "Vitrine de pré-lancement, six collections, démonstrateur Rédaction testé et candidat privé V0.4 à recetter auprès de trois débutants.",
+  "description": "Vitrine de pré-lancement, six collections, démonstrateurs Rédaction et Cadrage Site ; deux candidats de kits privés à valider.",
   "status": "Développement",
   "objectives": [
     {
@@ -58,6 +58,18 @@
         {
           "name": "Notice RGPD finalisée",
           "done": false
+        },
+        {
+          "name": "Démonstrateur Cadrage Site et exports HTML/Markdown testés",
+          "done": true
+        },
+        {
+          "name": "Candidat Sites web V0.1 : 10 sections et 3 prototypes testés",
+          "done": true
+        },
+        {
+          "name": "Kits privés validés auprès de débutants et sur appareils physiques",
+          "done": false
         }
       ]
     },
@@ -87,7 +99,7 @@
   "alerts": [
     {
       "title": "3 tests utilisateurs à organiser",
-      "description": "Candidat V0.4 : 12/12 modèles, 29 fichiers ; aucun débutant extérieur testé. Notice, accord des participants et tests physiques restent nécessaires.",
+      "description": "Candidats Rédaction V0.4 et Sites web V0.1 : aucun débutant extérieur testé. Notice, accord des participants et tests physiques restent nécessaires.",
       "level": "warning"
     },
     {
@@ -103,6 +115,6 @@
       "state": "pending"
     }
   ],
-  "baseline_source": "État revu le 01/12/2026 : PR #20, #21 et #22, candidat privé V0.4. Les tests de prévisualisation ne constituent pas une recette utilisateur.",
+  "baseline_source": "État revu le 01/12/2026 : PR #20 à #23, candidats privés Rédaction V0.4 et Sites web V0.1. Recettes humaines et autorisation commerciale non acquises.",
   "baseline_date": "2026-12-01"
 }
