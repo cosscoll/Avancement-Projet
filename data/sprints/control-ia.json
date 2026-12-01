@@ -4176,5 +4176,71 @@
       "Aucune automatisation ni notification activée."
     ],
     "next": "Auditer les conditions de mise en service V1, tester les interactions réelles dès accès disponible et corriger les blocages de publication avant invitation des testeurs."
+  },
+  {
+    "schema_version": 2,
+    "id": "control-ia-20261201-073253-workflow-integrity",
+    "started_at": "2026-12-01T07:32:53Z",
+    "ended_at": "2026-12-01T07:35:41Z",
+    "summary": "CONTROL 44 : extension du diagnostic aux objectifs et missions, blocage des écritures si collections mal formées, distinction des conditions de recette locale et Cloud. PWA v136, 15 contrôles ciblés réussis. Publication non confirmée.",
+    "objectives": [
+      {
+        "before": "Diagnostic limité aux projets, clients et tâches ; certaines collections mal formées pouvaient être normalisées avant sauvegarde.",
+        "after": "Audit des plans, dépendances et tâches liées, blocage des écritures en présence de collections mal formées.",
+        "acceptance": "Contrôles ciblés sur liens cassés, preuves, ordre, collections et compatibilité ; recette réelle à confirmer."
+      }
+    ],
+    "done": [
+      "Audit des missions et objectifs dans État des données.",
+      "Détection de tâches liées absentes, projets incompatibles, plans incomplets et validations sans preuve.",
+      "Protection du stockage local contre l’écrasement de collections mal formées.",
+      "Accès aux conditions de recette et état Cloud depuis le diagnostic.",
+      "Cache v136, cahier v1.36 et commit main vérifié."
+    ],
+    "blockers": [
+      "CI native, Chromium et publication publique non confirmés.",
+      "Recette physique mobile et activation Cloud distincte non réalisées."
+    ],
+    "quality": {
+      "ci": "not_verified",
+      "real_browser_verified": false,
+      "checks_run": [
+        "15 contrôles ciblés V8 et compilation JS"
+      ],
+      "checks_passed": [
+        "15/15 contrôles ciblés"
+      ],
+      "checks_failed": [],
+      "limitations": [
+        "Pas de suite Node complète ni test réel sur navigateur."
+      ]
+    },
+    "deliverables": [
+      {
+        "name": "Diagnostic d’intégrité des objectifs et missions",
+        "kind": "code",
+        "stage": "merged",
+        "repository": "cosscoll/Avancement-Projet",
+        "ref": "fc72676077a9331449b5c0cc512c5dde451873fe",
+        "url": "https://github.com/cosscoll/Avancement-Projet/commit/fc72676077a9331449b5c0cc512c5dde451873fe",
+        "online_url": null,
+        "online_verified_at": null
+      }
+    ],
+    "links": [
+      {
+        "label": "Commit CONTROL 44",
+        "url": "https://github.com/cosscoll/Avancement-Projet/commit/fc72676077a9331449b5c0cc512c5dde451873fe"
+      }
+    ],
+    "incidents": [
+      "Première préparation interrompue par une erreur de syntaxe avant écriture ; corrigée avant commit."
+    ],
+    "critique": [
+      "Les contrôles locaux ne constituent pas une certification de sécurité.",
+      "La disponibilité Cloud et la publication ne sont pas confirmées.",
+      "Aucune automatisation ni notification activée."
+    ],
+    "next": "Renforcer la validation des structures imbriquées et les parcours de récupération, puis recette navigateur et validation V1."
   }
 ]
