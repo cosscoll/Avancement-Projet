@@ -104,10 +104,24 @@
 const $=s=>document.querySelector(s), base='control-hub-v2', OWNER='cosscoll';
 let hubLoadedRaw=null;
 let hubCorrupt=false;const load=()=>{try{const raw=localStorage.getItem(base);if(raw===null){hubCorrupt=false;hubLoadedRaw=null;return {}}const data=JSON.parse(raw);if(!data||typeof data!=='object'||Array.isArray(data))throw Error('Invalid hub storage');hubCorrupt=false;hubLoadedRaw=raw;return data}catch{hubCorrupt=true;return{}}};
-let state=load(),projects=[],active=null,tab='discussions',showAllProjects=false;
+let state=load(),projects=[],catalogProjects=[],active=null,tab='discussions',showAllProjects=false;
 const persist=()=>{if(hubCorrupt){notify('Espaces projets illisibles : aucune modification autorisée. Va dans Sauvegardes pour récupérer les données brutes.');return false}try{if(localStorage.getItem(base)!==hubLoadedRaw){notify('Un autre onglet a modifié les projets : enregistrement annulé. Recharge CONTROL avant de modifier ce projet.');return false}const serialized=JSON.stringify(state);localStorage.setItem(base,serialized);hubLoadedRaw=serialized;return true}catch{notify('Stockage local indisponible : tes modifications ne sont pas enregistrées.');return false}};
 const object=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
 function restoreHub(target,previous){for(const key of Object.keys(target))if(!Object.hasOwn(previous,key))delete target[key];for(const [key,value] of Object.entries(previous)){if(Array.isArray(value)&&Array.isArray(target[key]))target[key].splice(0,target[key].length,...value);else if(object(value)&&object(target[key]))restoreHub(target[key],value);else target[key]=value}}
+function refreshRestoredHub(expectedRaw){
+ // Only the confirmed restore may advance this tab's write baseline. No persistence here.
+ try{
+  if(typeof expectedRaw!=='string'||localStorage.getItem(base)!==expectedRaw)return null;
+  const next=JSON.parse(expectedRaw);if(!object(next))return null;
+  const custom=Object.hasOwn(next,'custom')?next.custom:[];
+  if(!Array.isArray(custom)||custom.some(p=>!object(p)||typeof p.id!=='string'||!p.id||typeof p.name!=='string'||!p.name.trim()))return null;
+  const ids=new Set(catalogProjects.map(p=>p.id));for(const project of custom){if(ids.has(project.id))return null;ids.add(project.id)}
+  const updated=[...catalogProjects,...custom];
+  if(localStorage.getItem(base)!==expectedRaw)return null;
+  state=next;projects=updated;hubLoadedRaw=expectedRaw;hubCorrupt=false;active=null;showAllProjects=false;
+  return {projects,state};
+ }catch{return null}
+}
 function commitHub(change){if(hubCorrupt){persist();return false}let before;try{before=JSON.parse(JSON.stringify(state))}catch{notify('État projet non sérialisable : modification refusée.');return false}try{change()}catch{restoreHub(state,before);notify('Modification annulée : état local inchangé.');return false}if(persist())return true;restoreHub(state,before);return false}
 const hubWarning=()=>hubCorrupt?'<div role="alert" class="notice"><strong>Attention : les données locales des projets sont illisibles.</strong> Aucune modification ne sera enregistrée pour éviter de les écraser. <a href="#/control/backup">Récupérer une copie brute ou restaurer une sauvegarde</a>.</div>':'';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -435,11 +449,11 @@ function render(){
   b.setAttribute('aria-current',selected?'page':'false');
  });
  if(location.hash.startsWith('#/control/')){active=null;window.CONTROL_CENTER.render({projects,state});return}if(location.hash.startsWith('#/automations')){active=null;window.CONTROL_AUTOMATIONS.render({projects,state});return}let r=route();if(r.id){let p=projects.find(p=>p.id===r.id);if(p)return workspace(p,r.tab);location.hash='#/';return}r.tab==='settings'?settings():home()}
-async function init(){const data=await Promise.allSettled(['data/projects.json','data/catalog.json'].map(u=>fetch(u,{cache:'no-store'}).then(r=>{if(!r.ok)throw Error(r.status);return r.json()})));const baseProjects=data[0].status==='fulfilled'?(data[0].value.projects||[]):[],catalog=data[1].status==='fulfilled'?(data[1].value.projects||[]):[];projects=[...baseProjects,...catalog,...(Array.isArray(state.custom)?state.custom.filter(p=>p&&typeof p.id==='string'&&typeof p.name==='string'):[])];if(!projects.length)$('#main').innerHTML='<div class="notice">Catalogue inaccessible. Vérifie ta connexion réseau puis recharge la page.</div>';else render()}
+async function init(){const data=await Promise.allSettled(['data/projects.json','data/catalog.json'].map(u=>fetch(u,{cache:'no-store'}).then(r=>{if(!r.ok)throw Error(r.status);return r.json()})));const baseProjects=data[0].status==='fulfilled'?(data[0].value.projects||[]):[],catalog=data[1].status==='fulfilled'?(data[1].value.projects||[]):[];catalogProjects=[...baseProjects,...catalog];projects=[...catalogProjects,...(Array.isArray(state.custom)?state.custom.filter(p=>p&&typeof p.id==='string'&&typeof p.name==='string'):[])];if(!projects.length)$('#main').innerHTML='<div class="notice">Catalogue inaccessible. Vérifie ta connexion réseau puis recharge la page.</div>';else render()}
 // External writes are visible to this tab only after an explicit reload; never discard a draft silently.
 function externalChangeNotice(event){
  if(event.storageArea&&event.storageArea!==localStorage)return;
- if(event.key!==null&&!['control-command-v1','control-hub-v2','control-automations-v1'].includes(event.key))return;
+ if(event.key!==null&&!['control-command-v1','control-hub-v2','control-automations-v1','control-ai-studio-v1'].includes(event.key))return;
  if(event.key!==null&&event.oldValue===event.newValue)return;
  const alert=$('#control-external-change');
  if(alert)alert.hidden=false;
@@ -448,6 +462,6 @@ window.addEventListener('storage',externalChangeNotice);
 $('#control-external-reload').onclick=()=>{
  if(confirm('Recharger CONTROL maintenant ? Toute saisie non enregistrée dans cet onglet sera perdue.'))location.reload();
 };
-window.addEventListener('hashchange',render);document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{if(b.dataset.go==='home')location.hash='#/';if(b.dataset.go==='settings')location.hash='#/settings';if(b.dataset.go==='automations')location.hash='#/automations';if(['inbox','manager','tools'].includes(b.dataset.go))location.hash='#/control/'+b.dataset.go;if(b.dataset.go==='current'){if(active)go(active,tab);else location.hash='#/'}});window.CONTROL_HUB_STORAGE={commit:commitHub,canWrite:()=>!hubCorrupt};window.CONTROL_NAVIGATION?.setAdapter({mode:'personal',getActiveProject:()=>active?projects.find(p=>p.id===active):null,getProjects:()=>projects,isAvailable:()=>true});window.CONTROL_HELP?.setAdapter({mode:'personal',isAuthenticated:()=>true,getSummary:()=>({projects:projects.length,current:active?projects.find(p=>p.id===active)?.name:'',openActions:JSON.parse(localStorage.getItem('control-command-v1')||'{}').actions?.filter(x=>x.status!=='done')?.length||0,missions:JSON.parse(localStorage.getItem('control-command-v1')||'{}').missions?.length||0})});init();
+window.addEventListener('hashchange',render);document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{if(b.dataset.go==='home')location.hash='#/';if(b.dataset.go==='settings')location.hash='#/settings';if(b.dataset.go==='automations')location.hash='#/automations';if(['inbox','manager','tools'].includes(b.dataset.go))location.hash='#/control/'+b.dataset.go;if(b.dataset.go==='current'){if(active)go(active,tab);else location.hash='#/'}});window.CONTROL_HUB_STORAGE={commit:commitHub,canWrite:()=>!hubCorrupt,refreshRestored:refreshRestoredHub};window.CONTROL_NAVIGATION?.setAdapter({mode:'personal',getActiveProject:()=>active?projects.find(p=>p.id===active):null,getProjects:()=>projects,isAvailable:()=>true});window.CONTROL_HELP?.setAdapter({mode:'personal',isAuthenticated:()=>true,getSummary:()=>({projects:projects.length,current:active?projects.find(p=>p.id===active)?.name:'',openActions:JSON.parse(localStorage.getItem('control-command-v1')||'{}').actions?.filter(x=>x.status!=='done')?.length||0,missions:JSON.parse(localStorage.getItem('control-command-v1')||'{}').missions?.length||0})});init();
 })();
 </script><aside id="control-pwa-update" hidden role="status" aria-live="polite" aria-label="Mise à jour de CONTROL"><div><strong>Nouvelle version de CONTROL disponible</strong><small>Actualise pour utiliser les nouvelles fonctions. Tes données locales restent sur cet appareil, mais toute saisie non enregistrée peut être perdue.</small></div><div class="control-pwa-update-actions"><button type="button" id="control-pwa-update-now">Actualiser</button><button type="button" id="control-pwa-update-later">Plus tard</button></div></aside><script defer src="assets/pwa.js"></script></body></html>

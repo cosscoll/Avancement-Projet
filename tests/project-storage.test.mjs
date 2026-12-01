@@ -54,3 +54,13 @@ test('Invalid persisted JSON primitives do not crash CONTROL initialization',()=
   const d=h.scoped('ucp');assert.deepEqual(d.chats,[]);
  }
 });
+
+ test('confirmed restore refreshes the project baseline without writing or retaining removed projects',()=>{
+ const fragment=code.slice(code.indexOf('function refreshRestoredHub('),code.indexOf('function commitHub('));
+ let raw=JSON.stringify({custom:[{id:'custom-new',name:'Nouveau projet'}],memo:'restored'}),writes=0;
+ const storage={getItem:()=>raw,setItem(){writes++}};
+ const h=new Function('localStorage',`const base='control-hub-v2',object=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);let catalogProjects=[{id:'public',name:'Public'}],projects=[...catalogProjects,{id:'custom-old',name:'Ancien'}],state={custom:[{id:'custom-old',name:'Ancien'}]},hubLoadedRaw='old',hubCorrupt=false,active='custom-old',showAllProjects=true;`+fragment+`;return {refreshRestoredHub,read:()=>({projects,state,hubLoadedRaw,active,showAllProjects})}`)(storage);
+ const expected=raw,result=h.refreshRestoredHub(expected);
+ assert.deepEqual(result.projects.map(x=>x.id),['public','custom-new']);assert.equal(result.state.memo,'restored');assert.equal(h.read().hubLoadedRaw,expected);assert.equal(h.read().active,null);assert.equal(writes,0);
+ raw=JSON.stringify({custom:[{id:'public',name:'Collision'}]});assert.equal(h.refreshRestoredHub(raw),null);assert.equal(h.read().hubLoadedRaw,expected);assert.equal(h.refreshRestoredHub(expected),null);assert.equal(writes,0);
+ });

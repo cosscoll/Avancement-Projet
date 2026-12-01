@@ -9,7 +9,7 @@ const start=command.indexOf("$('#import-apply').onclick=()=>{");
 const end=command.indexOf("\n\n}\n// Search only live",start);
 assert.ok(start>0&&end>start);
 const handler=command.slice(start,end);
-function setup({failKey='',externalMutation=false,includeStudio=false}={}){
+function setup({failKey='',externalMutation=false,includeStudio=false,refreshHub=false}={}){
  const keys=review.storeKeys;
  const original=keys.map((k,i)=>JSON.stringify({original:i}));
  const content=new Map(keys.map((k,i)=>[k,original[i]]));
@@ -32,10 +32,10 @@ function setup({failKey='',externalMutation=false,includeStudio=false}={}){
  const events=[];
  const doc={querySelector:selector=>node[selector]||null};
  const code=handler+"\nreturn ()=>document.querySelector('#import-apply').onclick();";
- const trigger=new Function('document','$','pending','restore','localStorage','confirm','resetPreview','localStoreCorrupt','init','toast','KEY','HUB','AUTOS','STUDIO','message','window',code)(
+ const trigger=new Function('document','$','pending','restore','localStorage','confirm','resetPreview','localStoreCorrupt','init','toast','KEY','HUB','AUTOS','STUDIO','message','window','ctx',code)(
   doc,selector=>node[selector],pending,review,localStorage,()=>true,
   ()=>{pending=null;preview.hidden=true},false,()=>events.push('init'),
-  x=>alerts.push(x),...keys,message,{});
+  x=>alerts.push(x),...keys,message,refreshHub?{CONTROL_HUB_STORAGE:{refreshRestored(raw){events.push('refresh');assert.equal(raw,content.get(keys[1]));return {projects:[],state:JSON.parse(raw)}}}}:{},{});
  return {trigger,content,keys,original,staged,message,events,alerts,saved:()=>saved};
 }
 test('legacy restore replaces three stores and preserves the existing Studio IA store',()=>{
@@ -78,3 +78,8 @@ test('denied Studio store write rolls back other restored stores without deletin
  assert.match(x.message.textContent,/anciennes données récupérables ont été rétablies/);
  assert.deepEqual(x.events,[]);
 });
+
+ test('same-tab project refresh happens only after a fully committed restore',()=>{
+ const ok=setup({refreshHub:true});ok.trigger();assert.deepEqual(ok.events,['init','refresh']);assert.match(ok.message.textContent,/projets ont été actualisés/);
+ const failure=setup({refreshHub:true,failKey:review.storeKeys[2]});failure.trigger();assert.deepEqual(failure.events,[]);assert.doesNotMatch(failure.message.textContent,/actualisés/);
+ });

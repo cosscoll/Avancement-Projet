@@ -1081,6 +1081,20 @@ try{
  assert.equal(await js("JSON.parse(localStorage.getItem('control-command-v1')).actions.some(x=>x.title==='RECETTE-IMPORT-UNIQUEMENT')"),true);
  assert.equal(await js("document.querySelector('#import-preview').hidden"),true);
  log('backup preview blocks silent overwrites, canceled restores and stale snapshots; confirmed data is imported');
+ // CONTROL 51: restore a custom project and immediately navigate without a page reload.
+ await js("(()=>{const command=JSON.parse(localStorage.getItem('control-command-v1')),hub=JSON.parse(localStorage.getItem('control-hub-v2')||'{}');hub.custom=[...(hub.custom||[]),{id:'custom-resume-restore-test',name:'Projet fictif repris'}];const envelope={format:'control-v2-plain',data:{command,hub,automations:JSON.parse(localStorage.getItem('control-automations-v1')||'{}')}};const dt=new DataTransfer();dt.items.add(new File([JSON.stringify(envelope)],'resume-restore.json',{type:'application/json'}));const f=document.querySelector('#import-data');f.elements.file.files=dt.files;f.requestSubmit()})()");
+ await ready(()=>js("document.querySelector('#import-preview')?.hidden===false"),10000)();await approveIntegrity();
+ await js("(()=>{const yes=window.confirm;window.confirm=()=>true;try{document.querySelector('#import-apply').click()}finally{window.confirm=yes}})()");
+ assert.match(await js("document.querySelector('#import-status').textContent"),/projets ont été actualisés/);
+ assert.equal(await js("document.querySelector('#restore-next').hidden"),false);
+ assert.equal(await js("!!document.querySelector('#restore-next a[href=\\"#/control/audit\\"]')"),true);
+ await js("location.hash='#/project/custom-resume-restore-test/ai'");
+ await ready(()=>js("document.querySelector('#main').textContent.includes('Projet fictif repris')"),10000)();
+ await js("location.hash='#/control/backup'");await ready(()=>js("!!document.querySelector('#import-data')"),10000)();
+ // Restore the prior fixture selection used by the following rollback checks.
+ await js("(()=>{const command=JSON.parse(localStorage.getItem('control-command-v1')),hub=JSON.parse(localStorage.getItem('control-hub-v2')||'{}');const envelope={format:'control-v2-plain',data:{command,hub,automations:JSON.parse(localStorage.getItem('control-automations-v1')||'{}')}};const dt=new DataTransfer();dt.items.add(new File([JSON.stringify(envelope)],'resume-restore.json',{type:'application/json'}));document.querySelector('#import-data').elements.file.files=dt.files})()");
+ log('CONTROL 51: restored custom project is immediately reachable without reloading');
+
 
  // A rejected second-store write must roll back the first store, not claim a completed restore.
  await js("(()=>{window.__backupQuotaBefore={command:localStorage.getItem('control-command-v1'),hub:localStorage.getItem('control-hub-v2'),autos:localStorage.getItem('control-automations-v1')};document.querySelector('#import-data').requestSubmit()})()");
