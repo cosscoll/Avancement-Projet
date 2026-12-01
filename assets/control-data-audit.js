@@ -121,9 +121,12 @@ function inspectBackup(data,{catalogProjects}={}){
   validateProjectCatalog:catalogComplete,
   importedCustomProjectsMalformed:Object.hasOwn(hub,'custom')&&!Array.isArray(hub.custom)
  });
- return Object.freeze({...report,unrestorable:unsafeCustom});
+ const workflow=inspectWorkflow({projects,actions:command.actions??[],missions:command.missions??[],goalPlans:command.goalPlans??[],validateProjectCatalog:catalogComplete});
+ const counts=Object.freeze({errors:report.counts.errors+workflow.counts.errors,warnings:report.counts.warnings+workflow.counts.warnings});
+ const issues=[...report.issues,...workflow.issues].slice(0,120).map(Object.freeze);
+ return Object.freeze({...report,counts,issues,omitted:counts.errors+counts.warnings-issues.length,status:counts.errors?'attention':counts.warnings?'review':'clean',workflowSummary:Object.freeze(workflow.summary),unrestorable:unsafeCustom});
 }
-function inspectWorkflow({projects=[],actions=[],missions=[],goalPlans=[]}={}){
+function inspectWorkflow({projects=[],actions=[],missions=[],goalPlans=[],validateProjectCatalog=true}={}){
  const catalog=new Set((Array.isArray(projects)?projects:[]).filter(isRecord).map(p=>p.id));
  const issues=[],counts={errors:0,warnings:0},groups=new Map(),goals=new Map(),tasks=new Map(),missionIds=new Set();
  const emit=(code,message,kind,severity='error')=>{counts[severity==='error'?'errors':'warnings']++;if(issues.length<80)issues.push({code,message,kind,severity})};
@@ -133,7 +136,7 @@ function inspectWorkflow({projects=[],actions=[],missions=[],goalPlans=[]}={}){
  for(const g of gg){
   if(!safeId(g.id)||goals.has(g.id)){emit('goal_id','Identifiant d’objectif absent ou répété.','goal');continue}
   goals.set(g.id,g);
-  if(!catalog.has(g.project))emit('goal_project','Projet de l’objectif introuvable.','goal','warning');
+  if(validateProjectCatalog&&!catalog.has(g.project))emit('goal_project','Projet de l’objectif introuvable.','goal','warning');
   if(!Array.isArray(g.steps)||g.steps.length<2||g.steps.length>8||g.steps.some(s=>!isRecord(s)||typeof s.criterion!=='string'||!s.criterion.trim()))emit('goal_steps','Étapes ou critères de réussite invalides.','goal');
   if(g.taskLinks!==undefined&&!Array.isArray(g.taskLinks)){emit('goal_links','Liste de tâches liées invalide.','goal');continue}
   const indices=new Set();
@@ -147,8 +150,8 @@ function inspectWorkflow({projects=[],actions=[],missions=[],goalPlans=[]}={}){
  for(const m of mm){
   if(!safeId(m.id)||missionIds.has(m.id))emit('mission_id','Identifiant de mission absent ou répété.','mission');
   missionIds.add(m.id);
-  if(m.project&&!catalog.has(m.project))emit('mission_project','Projet de mission introuvable.','mission','warning');
-  if(!['todo','doing','review','done'].includes(m.status))emit('mission_status','État de mission inconnu.','mission','warning');
+  if(validateProjectCatalog&&m.project&&!catalog.has(m.project))emit('mission_project','Projet de mission introuvable.','mission','warning');
+  if(!['todo','doing','review','done',...(!m.planId?['error']:[])].includes(m.status))emit('mission_status','État de mission inconnu.','mission','warning');
   if(m.goalPlanId){const g=goals.get(m.goalPlanId);if(!g||g.project!==m.project||!m.planId)emit('mission_goal','Objectif de mission absent ou incompatible.','mission')}
   if(m.planId){const rows=groups.get(m.planId)||[];rows.push(m);groups.set(m.planId,rows)}
  }

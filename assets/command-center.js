@@ -2,7 +2,7 @@
    Aucune API privée, dépense, autorisation ou modification d'automatisation. */
 (()=>{'use strict';
 const KEY='control-command-v1',HUB='control-hub-v2',AUTOS='control-automations-v1',OWNER='cosscoll';
-const CONTROL_RELEASE='142';
+const CONTROL_RELEASE='143';
 const DEVICE_NOTIFICATIONS='control-device-notifications-v1',NOTIFIED_DAY='control-notified-day';
 let localStoreCorrupt=false,localLastLoadedRaw=null;
 let db,ctx={projects:[],state:{}},live={},sprints={},sprintLoaded={},sprintLoading=null;
@@ -1441,12 +1441,14 @@ function backup(){
    '<p class="muted">Les nombres ne révèlent aucun contenu privé. Les espaces présents dans le fichier sont remplacés, pas fusionnés. Les anciennes sauvegardes sans Studio IA le laissent intact. Conserve une copie avant de restaurer.</p>';
   const count=integrity.counts.errors+integrity.counts.warnings;
   const labels=integrity.issues.slice(0,8).map(row=>'<li>'+h(row.message)+'</li>').join('');
+  const workflowSummary=integrity.workflowSummary;
+  const workflowCounts=workflowSummary?'<p>'+workflowSummary.goals+' objectif(s) · '+workflowSummary.missions+' mission(s) · '+workflowSummary.plans+' plan(s) multi-IA examinés.</p>':'';
   integrityBox.innerHTML='<h3>Contrôle de cohérence du fichier</h3>'+
-   '<p><strong>'+integrity.counts.errors+'</strong> erreur(s) · <strong>'+integrity.counts.warnings+'</strong> avertissement(s) sur les projets, clients et tâches enregistrés.</p>'+
-   (integrity.unrestorable?'<div role="alert" class="notice"><strong>Restauration impossible :</strong> la liste des projets personnalisés est incomplète ou invalide. Corrige le fichier original ou utilise une autre sauvegarde. Aucun remplacement n’est autorisé.</div>':'')+
+   '<p><strong>'+integrity.counts.errors+'</strong> erreur(s) · <strong>'+integrity.counts.warnings+'</strong> avertissement(s) sur les projets, clients, tâches, objectifs et missions enregistrés.</p>'+
+   workflowCounts+(integrity.unrestorable?'<div role="alert" class="notice"><strong>Restauration impossible :</strong> la liste des projets personnalisés est incomplète ou invalide. Corrige le fichier original ou utilise une autre sauvegarde. Aucun remplacement n’est autorisé.</div>':'')+
    (count?'<div role="alert" class="notice"><strong>Ce fichier contient des anomalies.</strong> Les données ne seront pas corrigées automatiquement. Vérifie-les après restauration avec « État des données ».</div>'+
     (labels?'<ul>'+labels+'</ul>':'')+(integrity.omitted||integrity.issues.length>8?'<p class="muted">+'+(count-Math.min(integrity.issues.length,8))+' autre(s) anomalie(s) non détaillée(s).</p>':''):
-    '<p class="muted">Aucune incohérence détectée dans les liens clients–tâches examinés.</p>')+
+    '<p class="muted">Aucune incohérence détectée dans les liens et parcours examinés.</p>')+
    '<p class="muted">Le contrôle ne peut pas certifier l’existence de tous les projets externes ni vérifier les comptes et permissions Cloud. Aucune donnée privée n’est affichée dans ce résumé.</p>';
   integrityConsent.hidden=count===0||integrity.unrestorable;
   integrityAck.checked=false;

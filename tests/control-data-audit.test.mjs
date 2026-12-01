@@ -287,3 +287,16 @@ test('client audit links focus local records without exposing them elsewhere',()
  assert.ok(!audit.includes('fetch('));
  assert.ok(!audit.includes('localStorage.setItem'));
 });
+
+ test('backup preflight detects out-of-order missions and missing goal tasks without modifying the file',()=>{
+ const goal={id:'g1',project:'p',steps:[{criterion:'Première étape'},{criterion:'Seconde étape'}],taskLinks:[{index:0,taskId:'absent',approvalId:'local-g1-step-0'}]};
+ const missions=['ChatGPT','Claude','Gemini','ChatGPT'].map((provider,i)=>({id:'m'+i,project:'p',provider,planId:'plan-a',goalPlanId:'g1',planStep:i+1,status:i===1?'done':'todo',result:i===1?'Rapport privé':'',evidenceApproved:false}));
+ const data={command:{actions:[],clients:[],goalPlans:[goal],missions},hub:{},automations:{}};const before=JSON.stringify(data);
+ const result=ctx.module.exports.inspectBackup(data,{catalogProjects:[{id:'p'}]});
+ for(const code of ['goal_task_missing','mission_evidence','mission_order'])assert.ok(result.issues.some(x=>x.code===code),code);
+ assert.equal(result.workflowSummary.plans,1);assert.equal(result.counts.errors,2);assert.equal(result.counts.warnings,1);assert.equal(result.status,'attention');assert.equal(JSON.stringify(data),before);assert.doesNotMatch(JSON.stringify(result),/Rapport privé/);
+ });
+ test('partial project catalog never invents missing workflow projects and standalone failure is supported',()=>{
+ const result=ctx.module.exports.inspectBackup({command:{actions:[],missions:[{id:'m1',project:'not-in-file',status:'error'}],goalPlans:[{id:'g1',project:'not-in-file',steps:[{criterion:'a'},{criterion:'b'}]}]},hub:{}});
+ assert.equal(result.counts.errors,0);assert.equal(result.counts.warnings,0);
+ });

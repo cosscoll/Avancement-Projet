@@ -366,3 +366,9 @@ test('CONTROL 30: reinitialization must not certify a concurrent replacement',()
  assert.equal(store.getItem(review.storeKeys[0]),'{}');
  assert.equal(store.getItem(review.storeKeys[2]),'{}');
 });
+
+ test('comparison exposes removal of local assistant audit records without disclosing their contents',()=>{
+ const previous=fixture(),next=fixture();previous.command.operatorAudit=[{id:'private-id',detail:'Instruction confidentielle'}];next.command.operatorAudit=[];
+ const result=review.compare(next,previous);const row=result.changes.find(x=>x.key==='operatorAudit');
+ assert.equal(row.removed,1);assert.ok(result.losses.includes(row));assert.doesNotMatch(JSON.stringify(result),/Instruction confidentielle|private-id/);
+ });
