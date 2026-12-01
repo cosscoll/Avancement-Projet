@@ -105,8 +105,8 @@ test('CONTROL 27 : plan local relu, sans Codex et aperçu exact avant partage',(
  assert.match(source,/data-mission-share-consent/);
  assert.match(source,/!details\?\.open/);
  const multi=read('assets/multi-ai-command.js');
- assert.match(multi,/shareApproved\(cp\)/);
- assert.match(multi,/shareApproved\(send\)/);
+ assert.match(multi,/shareApproved\(cp,m\)/);
+ assert.match(multi,/shareApproved\(send,m\)/);
  assert.match(multi,/projectId:capturedProject/);
  new Function(source);new Function(multi);
 });
