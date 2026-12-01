@@ -727,5 +727,39 @@
         "url": "https://cosscoll.github.io/Banque-Outils-IA/outils/brief-visuel.html"
       }
     ]
+  },
+  {
+    "id": "banque-ia-20261201T152027Z-storyboard-v01",
+    "started_at": "2026-12-01T15:20:27Z",
+    "ended_at": "2026-12-01T15:29:48.993Z",
+    "summary": "Sprint M-01/M-02 : Storyboard public développé, candidat privé Vidéo & audio V0.1 fabriqué. PR #26, 13 fichiers, prévisualisation réussie ; recette Chromium complète en cours avant fusion.",
+    "done": [
+      "Storyboard public : trois cas fictifs, trois durées cibles, deux orientations, jusqu'à 12 plans, édition/réordre, chronologie, alertes, exports CSV/TXT/SRT.",
+      "CSV UTF-8, guillemets échappés et cellules à risque neutralisées ; SRT préparatoire ; champs sans nom et formulaire bloqué sans JS ; aucune connexion IA ou média.",
+      "Candidat privé V0.1 : 30 fichiers, 10 scripts distincts, 3 exercices commentés et exports, atelier HTML autonome, guide, checklist, droits/support provisoires et recette. 72 contrôles Chromium réussis à quatre largeurs ; 29 empreintes vérifiées. SHA-256 ZIP f606d4d38efe19e224f641fae965c47e28b39baa3fbd542da9899ca2fcb9ff16.",
+      "Alignement exact CSV/SRT vérifié pour 12 plans des trois cas extraits. Correction ergonomique du panneau résultat fixe sur ordinateur, retestée.",
+      "Commit b6e9548a4f4686420a7e1e651488002f32730782, erreur GitHub interne lors de la mise à jour de branche résolue, PR #26 ouverte et prévisualisation success.",
+      "Cahier des charges, annexe N et page avancement modifiés dans la PR ; état CONTROL actualisé."
+    ],
+    "blockers": [
+      "CI Chromium GitHub encore en cours au dernier contrôle ; aucune fusion ni publication confirmée de la nouvelle version.",
+      "File:// bloqué ERR_BLOCKED_BY_ADMINISTRATOR ; tests privés par injection HTML dans Chromium, logiciels de montage/tableurs tiers et appareils physiques non testés.",
+      "Aucun utilisateur externe, droits de redistribution, support et autorisation commerciale non acquis. Aucun média généré ni fourni."
+    ],
+    "next": "Confirmer QA #46679217426, fusionner uniquement si réussie, vérifier Pages et recette publique. Développer Recherche & analyse (Q-01/Q-02), puis valider les candidats privés.",
+    "links": [
+      {
+        "label": "PR #26",
+        "url": "https://github.com/cosscoll/Banque-Outils-IA/pull/26"
+      },
+      {
+        "label": "QA navigateur",
+        "url": "https://github.com/cosscoll/Banque-Outils-IA/actions/runs/46679217426"
+      },
+      {
+        "label": "Commit",
+        "url": "https://github.com/cosscoll/Banque-Outils-IA/commit/b6e9548a4f4686420a7e1e651488002f32730782"
+      }
+    ]
   }
 ]
