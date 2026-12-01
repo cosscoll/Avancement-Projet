@@ -1,5 +1,9 @@
 # CONTROL — Cahier des charges TPE : priorités entrepreneur
-_Mise à jour : 1 décembre 2026 · version de travail 1.39 · ciblage indépendants et équipes de 2 à 10 personnes_
+_Mise à jour : 1 décembre 2026 · version de travail 1.40 · ciblage indépendants et équipes de 2 à 10 personnes_
+
+## CONTROL 57 — Autocritique : états métier, liens sûrs et export de recette (1 décembre 2026)
+
+Les tâches bloquées et à vérifier sont désormais modifiables sans conversion implicite vers « À faire » ; deux filtres d'état distincts des catégories de priorité et des missions IA sont disponibles. Les tâches d'état inconnu sont signalées avec un lien vers le diagnostic, sans effacement. Les liens directs de tâches exigent un identifiant unique dans le périmètre affiché et signalent l'absence ou l'ambiguïté. Les alertes classent les tâches critiques datées avant celles sans date, comme l'accueil. Les tests Chromium contrôlent l'écriture et le filtrage de ces états, le contenu réellement généré par le téléchargement de la synthèse, l'absence de commentaires privés et le rendu complet de la recette à 320 et 390 px. La recette publique v149 a échoué sur un contrôle de couleur du gestionnaire : cible asynchrone absente après 110 ms. Le test exige désormais que la cible réelle existe (10 s maximum) avant de vérifier strictement la couleur ; aucun contrôle retiré. PWA v150 ; tests et publication à confirmer. Aucune activation Cloud ou automatisation.
 
 ## CONTROL 56 — Recette mesurable, synthèse exploitable et conditions de lancement (1 décembre 2026)
 

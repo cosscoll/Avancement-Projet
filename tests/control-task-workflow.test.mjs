@@ -124,3 +124,11 @@ test('Critical is an exclusive triage category, while overdue and today keep pre
  const groups=task.group(sample,day);assert.deepEqual(Array.from(groups,g=>g.id),['overdue','today','critical','review']);
  assert.deepEqual(Array.from(groups).flatMap(g=>Array.from(g.items,x=>x.id)),['late','today','critical','review']);
 });
+
+test('Blocked and review task states remain explicit and editable, without affecting priority categories',()=>{
+ const base={title:'À examiner',due:'',priority:'Critique',project:'',url:''};
+ for(const status of ['review','blocked']){
+  const v=task.validateEdit({...base,status},['']);assert.equal(v.ok,true);assert.equal(v.task.status,status);assert.equal(task.category(v.task,day),'critical');
+ }
+ assert.equal(task.validateEdit({...base,status:'unexpected'},['']).ok,false);
+});

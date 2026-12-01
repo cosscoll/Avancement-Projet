@@ -330,6 +330,8 @@ test('CONTROL 41 : alertes locales exclusives et rappels sur consentement appare
  const {localAlerts,notificationDecision}=new Function(source.slice(d,e)+source.slice(a,b)+';return {localAlerts,notificationDecision}')();
  const today='2026-11-30',data=localAlerts({actions:[{title:'Retard',status:'todo',due:'2026-11-29',priority:'Critique'},{title:'Jour',status:'doing',due:today},{title:'Critique',status:'todo',priority:'Critique'},{title:'Done',status:'done',due:'2026-11-29'}],missions:[{title:'Vérifier',status:'review'}]},today);
  assert.deepEqual(data.counts,{overdue:1,today:1,critical:1,review:1});
+ const order=localAlerts({actions:[{title:'Sans date',status:'blocked',priority:'Critique',due:''},{title:'Datée',status:'todo',priority:'Critique',due:'2026-12-01'}]},today);
+ assert.deepEqual(order.items.map(x=>x.title),['Datée','Sans date']);
  assert.equal(notificationDecision(null,'granted',1,today,null),false);
  assert.equal(notificationDecision('enabled','denied',1,today,null),false);
  assert.equal(notificationDecision('enabled','granted',1,today,today),false);

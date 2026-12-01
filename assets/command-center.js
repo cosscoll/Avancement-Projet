@@ -2,7 +2,7 @@
    Aucune API privée, dépense, autorisation ou modification d'automatisation. */
 (()=>{'use strict';
 const KEY='control-command-v1',HUB='control-hub-v2',AUTOS='control-automations-v1',OWNER='cosscoll';
-const CONTROL_RELEASE='149';
+const CONTROL_RELEASE='150';
 const DEVICE_NOTIFICATIONS='control-device-notifications-v1',NOTIFIED_DAY='control-notified-day';
 let localStoreCorrupt=false,localLastLoadedRaw=null;
 let db,ctx={projects:[],state:{}},live={},sprints={},sprintLoaded={},sprintLoading=null;
@@ -188,7 +188,7 @@ function intake(){
  if(!workflow||!clientTool){$('#main').innerHTML=view('À traiter','Vos actions',note('Les modules de tâches et de clients ne sont pas chargés. Actualisez CONTROL ; aucune donnée n’a été modifiée.'));return;}
  const today=workflow.localDay();
  const requestParams=new URLSearchParams(location.hash.split('?')[1]||'');
- const requestProject=requestParams.get('project')||'';
+ const requestProject=requestParams.get('project')||'',deepTask=requestParams.get('task')||'';
  const scopedProject=route().param==='new'?'':requestProject;
  const requestClientId=requestParams.get('client')||'';
  const requestedClient=db.clients.find(x=>x&&x.id===requestClientId&&typeof x.name==='string'&&x.name.trim());
@@ -217,6 +217,8 @@ function intake(){
    clientSelect.innerHTML=clientOptions(projectSelect.value,check.ok?oldClient:'');
   });
  };
+ const taskStates={todo:'À faire',doing:'En cours',review:'À vérifier (tâche)',blocked:'Bloquée',done:'Terminée',cancelled:'Annulée'};
+ const unknownTasks=db.actions.filter(x=>x&&typeof x.title==='string'&&x.title.trim()&&!Object.hasOwn(taskStates,x.status)&&(!scopedProject||x.project===scopedProject)).length;
  const actions=db.actions.filter(x=>x&&typeof x.title==='string'&&x.title.trim()&&['todo','doing','review','blocked','done'].includes(x.status)&&(!scopedProject||x.project===scopedProject));
  const missions=db.missions.filter(x=>x&&x.status==='review'&&typeof x.title==='string'&&x.title.trim()&&(!scopedProject||x.project===scopedProject));
  const pending=actions.filter(x=>x.status!=='done');
@@ -234,7 +236,7 @@ function intake(){
   const linkedClient=a.kind==='action'?db.clients.find(x=>x?.id===a.clientId):null;
   const clientLabel=linkedClient?.name||((a.kind==='action'&&a.clientId)?'Client supprimé':'');
   const description=a.kind==='mission'?'Mission IA : résultat à vérifier · '+(a.provider||'Fournisseur non précisé'):
-   (a.status==='done'?'Terminée':a.status==='doing'?'En cours':'À faire')+
+   (taskStates[a.status]||'État inconnu')+
    ' · Priorité '+(a.priority||'Normale')+dueLabel;
   const tag=a.kind==='mission'?'À vérifier':status==='overdue'?'En retard':status==='today'?"Aujourd’hui":status==='done'?'Terminée':a.priority==='Critique'?'Critique':a.priority==='Haute'?'Haute':'À traiter';
   let controls='';
@@ -250,13 +252,13 @@ function intake(){
     field('Intitulé','title',a.title,'text','required maxlength="180"')+
     projectOptions+clientField(selected,a.clientId||'')+
     '<div class="formgrid"><label>Priorité<select class="field" name="priority">'+options(['Normale','Haute','Critique'],a.priority||'Normale')+'</select></label>'+
-    '<label>Statut<select class="field" name="status"><option value="todo" '+(a.status!=='doing'&&a.status!=='done'?'selected':'')+'>À faire</option><option value="doing" '+(a.status==='doing'?'selected':'')+'>En cours</option><option value="done" '+(a.status==='done'?'selected':'')+'>Terminée</option></select></label></div>'+
+    '<label>Statut<select class="field" name="status">'+['todo','doing','review','blocked','done'].map(v=>'<option value="'+v+'" '+(a.status===v?'selected':'')+'>'+taskStates[v]+'</option>').join('')+'</select></label></div>'+
     field('Échéance','due',a.due&&workflow.validDue(a.due)?a.due:'','date')+
     field('Lien de référence (facultatif)','url',a.url||'','url','maxlength="2000"')+
     '<button type="submit" class="primary">Enregistrer les modifications</button></form></details></div>';
   }
   const search=workflow.searchText([a.title,projectName,description,a.provider||'',clientLabel].join(' '));
-  return '<div class="inbox-item control-task-row" data-task-id="'+h(a.id||'')+'" data-task-kind="'+h(a.kind)+'" data-task-status="'+h(status)+'" data-task-client="'+h(a.clientId||'')+'" data-task-search="'+h(search)+'">'+
+  return '<div class="inbox-item control-task-row" data-task-id="'+h(a.id||'')+'" data-task-kind="'+h(a.kind)+'" data-task-status="'+h(status)+'" data-task-state="'+h(a.status||'')+'" data-task-client="'+h(a.clientId||'')+'" data-task-search="'+h(search)+'">'+
    '<div class="control-task-summary"><div class="control-task-text"><span class="control-task-tag '+(status==='overdue'?'control-task-tag-late':'')+'">'+h(tag)+'</span>'+
    '<strong>'+h(a.title)+'</strong><small>'+h(projectName)+(clientLabel?' · Client : '+h(clientLabel):'')+' · '+h(description)+'</small>'+
    (a.kind==='action'&&safe(a.url)?href(a.url,'Ouvrir la référence','control-task-reference'):'')+
@@ -267,12 +269,12 @@ function intake(){
   group.items.map(renderTaskRow).join('')+'</section>').join('');
  const quickFilters=[['active','En attente',pending.length+missions.length],['overdue','En retard',groupedCounts.overdue||0],['today',"Aujourd’hui",groupedCounts.today||0],['critical','Critiques',groupedCounts.critical||0],['review','À vérifier',groupedCounts.review||0],['done','Terminées',groupedCounts.done||0]];
  const scopeNote=scopedProject?'<div class="control-task-scope" role="status"><span>Projet affiché : <strong>'+h(ctx.projects.find(p=>p.id===scopedProject)?.name||'Projet non listé')+'</strong></span><a href="#/control/inbox">Voir toutes les tâches</a></div>':'';
- let content=scopeNote+'<div class="dash-stats">'+[['Actions ouvertes',pending.length],['En retard',overdue],['Missions à vérifier',missions.length]].map(([n,v])=>'<div class="stat"><strong>'+v+'</strong><span>'+n+'</span></div>').join('')+'</div>'+
+ let content=scopeNote+(deepTask?'<p id="task-focus-status" class="muted" role="status"></p>':'')+(unknownTasks?'<p role="status">'+unknownTasks+' tâche(s) avec un état inconnu ne figurent pas dans les priorités. Elles restent enregistrées. <a href="#/control/audit">Consulter le diagnostic</a>.</p>':'')+'<div class="dash-stats">'+[['Actions ouvertes',pending.length],['En retard',overdue],['Missions à vérifier',missions.length]].map(([n,v])=>'<div class="stat"><strong>'+v+'</strong><span>'+n+'</span></div>').join('')+'</div>'+
  note('Données enregistrées uniquement dans ce navigateur. Gmail, les autres IA et les tâches de votre équipe ne sont pas synchronisés.')+
  box('Mes tâches et validations','<div class="control-task-triage" role="group" aria-label="Afficher rapidement une catégorie de tâches">'+quickFilters.map(([id,label,total])=>
  '<button type="button" class="control-task-triage-button" data-task-filter-quick="'+id+'" aria-pressed="'+(inboxFilter===id?'true':'false')+'"><span>'+h(label)+'</span><strong>'+total+'</strong></button>').join('')+'</div><div class="control-task-toolbar"><label>Rechercher une tâche<input id="control-task-search" class="field" type="search" autocomplete="off" placeholder="Nom de la tâche, projet…" maxlength="180" value="'+h(inboxSearch)+'"></label>'+
  '<label>Afficher<select id="control-task-filter" class="field">'+
- [['active','En attente'],['all','Toutes les tâches'],['overdue','En retard'],['today',"Aujourd’hui"],['critical','Priorité critique'],['review','À vérifier'],['done','Terminées']].map(([v,t])=>'<option value="'+v+'" '+(v===inboxFilter?'selected':'')+'>'+t+'</option>').join('')+
+ [['active','En attente'],['all','Toutes les tâches'],['overdue','En retard'],['today',"Aujourd’hui"],['critical','Priorité critique'],['review','Missions à vérifier'],['blocked','Tâches bloquées'],['task_review','Tâches à vérifier'],['done','Terminées']].map(([v,t])=>'<option value="'+v+'" '+(v===inboxFilter?'selected':'')+'>'+t+'</option>').join('')+
  '</select></label>'+
  (db.clients.length?'<label>Client<select id="control-task-client" class="field"><option value="">Tous les clients</option>'+
  db.clients.filter(x=>x&&typeof x.id==='string'&&typeof x.name==='string').map(x=>
@@ -304,6 +306,8 @@ function intake(){
    const kind=row.dataset.taskKind,status=row.dataset.taskStatus;
    const eligible=inboxFilter==='all'?true:inboxFilter==='active'?(status!=='done'):
     inboxFilter==='review'?kind==='mission':
+    inboxFilter==='blocked'?kind==='action'&&row.dataset.taskState==='blocked':
+    inboxFilter==='task_review'?kind==='action'&&row.dataset.taskState==='review':
     inboxFilter==='done'?status==='done':status===inboxFilter;
    const show=eligible&&(!selectedClient||row.dataset.taskClient===selectedClient)&&(!query||row.dataset.taskSearch.includes(query));
    row.hidden=!show;if(show)count++;
@@ -327,10 +331,11 @@ function intake(){
  $('#main').querySelectorAll('form[data-task-edit],#new-action').forEach(bindProjectClient);
  applyFilter();
  // Dashboard priority deep links select exactly the requested task without changing its data.
- const deepTask=new URLSearchParams(location.hash.split('?')[1]||'').get('task');
  if(deepTask){
-  const target=[...$('#main').querySelectorAll('.control-task-row[data-task-id]')].find(row=>row.dataset.taskId===deepTask&&row.dataset.taskKind==='action');
+  const targets=[...$('#main').querySelectorAll('.control-task-row[data-task-id]')].filter(row=>row.dataset.taskId===deepTask&&row.dataset.taskKind==='action');
+  const target=targets.length===1&&(!filterClientId||targets[0].dataset.taskClient===filterClientId)?targets[0]:null;
   if(target){
+   $('#task-focus-status').textContent='Tâche sélectionnée depuis vos priorités. Aucun état n’a été modifié.';
    const shouldShowDone=target.dataset.taskStatus==='done';
    inboxFilter=shouldShowDone?'done':'active';
    inboxSearch='';
@@ -341,7 +346,7 @@ function intake(){
    const details=target.querySelector('.control-task-edit');
    if(details)details.open=true;
    target.scrollIntoView?.({behavior:window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches?'instant':'smooth',block:'center'});
-  }
+  }else $('#task-focus-status').textContent='Tâche absente de ce périmètre ou identifiant ambigu. Aucun autre élément n’a été sélectionné.';
  }
  registerForm('#new-action',f=>{
   const title=String(f.get('title')||'').trim();
@@ -1254,7 +1259,7 @@ function localAlerts(state,today){
  }
  for(const m of missions)if(validTitle(m)&&m.status==='review')items.push({kind:'mission',id:String(m.id||''),project:m.project,title:m.title,reason:'review',due:''});
  const rank={overdue:0,today:1,critical:2,review:3};
- items.sort((a,b)=>rank[a.reason]-rank[b.reason]||a.due.localeCompare(b.due)||a.title.localeCompare(b.title,'fr'));
+ items.sort((a,b)=>rank[a.reason]-rank[b.reason]||(a.due||'9999').localeCompare(b.due||'9999')||a.title.localeCompare(b.title,'fr'));
  const counts=Object.fromEntries(Object.keys(rank).map(k=>[k,items.filter(x=>x.reason===k).length]));
  return {items,counts};
 }

@@ -74,7 +74,7 @@ function validateEdit(data,allowedProjects=[]){
  if(title.length<1||title.length>180)return {ok:false,error:'Saisissez un titre de 1 à 180 caractères.'};
  if(!validDue(due))return {ok:false,error:'Date invalide : utilisez une vraie date au format AAAA-MM-JJ.'};
  if(!['Normale','Haute','Critique'].includes(priority))return {ok:false,error:'Priorité invalide.'};
- if(!['todo','doing','done'].includes(status))return {ok:false,error:'Statut invalide.'};
+ if(!['todo','doing','review','blocked','done'].includes(status))return {ok:false,error:'Statut invalide.'};
  if(project&&!allowedProjects.includes(project))return {ok:false,error:'Projet non reconnu. Rechargez CONTROL.'};
  if(url){
   try{

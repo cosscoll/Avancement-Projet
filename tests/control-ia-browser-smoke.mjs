@@ -227,6 +227,9 @@ try{
     tools:[['.clarity-toolgroup > summary','rgb(32, 37, 43)'],['.clarity-tool-link','rgb(184, 67, 31)']]
   };
   for(const [selector,expectedColor] of warmInteractionTargets[route]||[]){
+    // Public sprint reports and search results load asynchronously. Require the actual
+    // target to exist before inspecting its color; a missing target still fails.
+    await ready(()=>js("!!document.querySelector('#main '+ "+JSON.stringify(selector)+")"),10000)();
     const actual=await js("(()=>{const el=document.querySelector('#main '+ "+JSON.stringify(selector)+");return el?getComputedStyle(el).color:null})()");
     assert.equal(actual,expectedColor,'Unbranded management action '+route+' '+selector);
   }
@@ -1567,7 +1570,21 @@ try{
    assert.equal(await starter.evaluate("document.querySelectorAll('.control-mission-highlight').length"),0);
    await starter.evaluate("location.hash='#/control/inbox'");
    await starter.ready("!!document.querySelector('#control-task-filter')",6000);
-   log('CONTROL 55: priority alignment, critical filter and precise read-only mission navigation');
+   await starter.evaluate("location.hash='#/control/inbox?task=triage-critical'");
+   await starter.ready("!!document.querySelector('[data-task-id=\"triage-critical\"].control-task-highlight')",6000);
+   await starter.evaluate("(()=>{const f=document.querySelector('[data-task-edit=\"triage-critical\"]');f.elements.status.value='blocked';f.requestSubmit()})()");
+   await starter.ready("document.querySelector('[data-task-id=\"triage-critical\"]')?.dataset.taskState==='blocked'",6000);
+   await starter.evaluate("(()=>{const s=document.querySelector('#control-task-filter');s.value='blocked';s.dispatchEvent(new Event('change'))})()");
+   assert.deepEqual(await starter.evaluate("[...document.querySelectorAll('.control-task-row')].filter(r=>!r.hidden).map(r=>r.dataset.taskId)"),['triage-critical']);
+   assert.match(await starter.evaluate("document.querySelector('[data-task-id=\"triage-critical\"]').textContent"),/Bloquée/);
+   await starter.evaluate("(()=>{const f=document.querySelector('[data-task-edit=\"triage-critical\"]');f.elements.status.value='review';f.requestSubmit()})()");
+   await starter.ready("document.querySelector('[data-task-id=\"triage-critical\"]')?.dataset.taskState==='review'",6000);
+   await starter.evaluate("(()=>{const s=document.querySelector('#control-task-filter');s.value='task_review';s.dispatchEvent(new Event('change'))})()");
+   assert.deepEqual(await starter.evaluate("[...document.querySelectorAll('.control-task-row')].filter(r=>!r.hidden).map(r=>r.dataset.taskId)"),['triage-critical']);
+   await starter.evaluate("location.hash='#/control/inbox?task=inexistante'");
+   await starter.ready("document.querySelector('#task-focus-status')?.textContent.includes('absente')",6000);
+   assert.equal(await starter.evaluate("document.querySelectorAll('.control-task-highlight').length"),0);
+   log('CONTROL 57: explicit blocked/review task states, filters and safe exact task navigation');
    // CONTROL 23: a client followup turns into a correctly linked task only
    // after the user explicitly submits the creation form.
    await starter.evaluate("location.hash='#/control/clients'");
@@ -1805,6 +1822,11 @@ try{
  assert.match(await js("document.querySelector('#pilot-review-totals').textContent"),/1 \/ 2 rapport/);
  assert.match(await js("document.querySelector('#pilot-review-rows tr').textContent"),/100 %/);
  assert.match(await js("document.querySelector('#pilot-timing-rows tr').textContent"),/Non mesuré/);
+ const exported=await js("(async()=>{const make=URL.createObjectURL,click=HTMLAnchorElement.prototype.click;let blob=null,filename=null;try{URL.createObjectURL=value=>{blob=value;return make.call(URL,value)};HTMLAnchorElement.prototype.click=function(){filename=this.download};document.querySelector('#pilot-summary-download').click();return {filename,body:blob?JSON.parse(await blob.text()):null}}finally{URL.createObjectURL=make;HTMLAnchorElement.prototype.click=click}})()");
+ assert.match(exported.filename,/control-synthese-recette/);
+ assert.equal(exported.body.format,'control-pilot-summary-v1');assert.equal(exported.body.filters.device,'android');assert.equal(exported.body.summary.reports,1);assert.equal(exported.body.summary.totalReports,2);
+ assert.equal(exported.body.summary.timings.find(t=>t.id==='project').samples,0);
+ assert.doesNotMatch(JSON.stringify(exported.body),/PRIVE-NE-PAS-AFFICHER|"answers"|"date"/);
  await js("(()=>{const s=document.querySelector('#pilot-review-version');s.value=window.CONTROL_PILOT_REPORT.collect().guide_version;s.dispatchEvent(new Event('change'))})()");
  assert.match(await js("document.querySelector('#pilot-review-versions').textContent"),/Aucun rapport/);
  assert.equal(await js("document.querySelector('#pilot-review-rows').children.length"),0);
@@ -1812,6 +1834,11 @@ try{
  await js("(()=>{for(const id of ['pilot-review-version','pilot-review-device']){const s=document.querySelector('#'+id);s.value='';s.dispatchEvent(new Event('change'))}})()");
  assert.match(await js("document.querySelector('#pilot-review-rows tr').textContent"),/50 %/);
  assert.doesNotMatch(await js("document.querySelector('#analyse-retours').textContent"),/PRIVE-NE-PAS-AFFICHER/);
+ await js("document.querySelector('.pilot-measures').open=true");
+ for(const width of [390,320]){
+  await command('Emulation.setDeviceMetricsOverride',{width,height:780,deviceScaleFactor:1,mobile:true});
+  assert.equal(await js("document.documentElement.scrollWidth<=innerWidth+2"),true,'Pilot timings and summary must fit '+width+'px');
+ }
  await js("document.querySelector('#pilot-review-clear').click()");assert.equal(await js("document.querySelector('#pilot-review-result').hidden"),true);
  log('CONTROL 56: pilot time measurements, coverage, filtered aggregation and privacy');
 
