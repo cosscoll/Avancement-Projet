@@ -235,3 +235,5 @@
 .as-archive-filters{display:flex;flex-wrap:wrap;gap:10px;align-items:end;max-width:100%;min-width:0}.as-archive-filters input,.as-archive-filters select{max-width:100%;min-width:0}.as-reader-pages{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0}.as-reader-pages span{flex:1;min-width:140px;font-size:.85rem}.as-message-receipt button{margin:3px;white-space:normal}@media(max-width:420px){.as-archive-filters{width:100%}.as-archive-filters input,.as-archive-filters label{width:100%}}
 
 .as-context-controls{margin:12px;padding:12px;min-width:0;border:1px solid var(--line,#e7dfd7);border-radius:10px}.as-context-controls legend{font-weight:600}.as-context-controls .as-check{display:flex;align-items:flex-start;gap:8px;margin:6px 0}.as-context-controls input{flex:0 0 auto;margin-top:3px}
+
+.as-handoff{margin:12px 0;padding:14px;min-width:0}.as-handoff[hidden]{display:none!important}.as-handoff textarea,.as-handoff select{width:100%;min-width:0}.as-handoff-button{display:block;margin-top:8px;font-size:.82rem}.as-handoff h3{margin-top:0}.as-handoff #as-handoff-info{font-size:.85rem;overflow-wrap:anywhere}

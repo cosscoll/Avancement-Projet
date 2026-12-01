@@ -1812,6 +1812,33 @@ try{
  const receipt=await js("(()=>{const s=JSON.parse(localStorage.getItem('control-ai-studio-v1'));return s.agents[0].threads[0].messages.at(-1).contextReceipt})()");
  assert.equal(receipt.version,1);assert.equal(receipt.configVersion,4);assert.equal(receipt.memories.length,1);assert.ok(receipt.archives.length>=1);
  assert.doesNotMatch(JSON.stringify(receipt),/Nouvelle directive UX|Seconde source/);
+ // Create a second same-project assistant, with a pre-existing draft. Handoff
+ // must not change the stored Studio or call the worker before a manual send.
+ await js("(()=>{document.querySelector('#as-agent-name').value='Relais de recette';document.querySelector('#as-agent-instructions').value='Vérifier un résultat';document.querySelector('#as-agent-form').requestSubmit()})()");
+ await ready(()=>js("document.querySelector('.as-agent-toolbar h2')?.textContent==='Relais de recette'"),6000)();
+ await js("(()=>{const f=document.querySelector('#as-chat-message');f.value='Brouillon à préserver';f.dispatchEvent(new Event('input'))})()");
+ await js("document.querySelector('[data-as-open-agent]').click()");
+ await ready(()=>js("!!document.querySelector('[data-as-handoff-message]')"),6000)();
+ await js("document.querySelector('[data-as-handoff-message]').click()");
+ assert.match(await js("document.querySelector('#as-handoff-info').textContent"),/déjà un brouillon/);
+ assert.equal(await js("document.querySelector('#as-handoff-confirm').disabled"),true);
+ await js("document.querySelector('#as-handoff-cancel').click();document.querySelectorAll('[data-as-open-agent]')[1].click()");
+ assert.equal(await js("document.querySelector('#as-chat-message').value"),'Brouillon à préserver');
+ await js("(()=>{const f=document.querySelector('#as-chat-message');f.value='';f.dispatchEvent(new Event('input'));document.querySelector('[data-as-open-agent]').click()})()");
+ await ready(()=>js("!!document.querySelector('[data-as-handoff-message]')"),6000)();
+ const handoffBefore=await js("localStorage.getItem('control-ai-studio-v1')");
+ await js("document.querySelector('[data-as-handoff-message]').click()");
+ assert.equal(await js("document.querySelector('#as-handoff-confirm').disabled"),true);
+ const handoffText=await js("document.querySelector('#as-handoff-text').value");
+ assert.match(handoffText,/Réponse fictive de recette/);assert.doesNotMatch(handoffText,/Nouvelle directive UX|Seconde source/);
+ await js("document.querySelector('#as-handoff-approve').click();document.querySelector('#as-handoff-confirm').click()");
+ await ready(()=>js("document.querySelector('.as-agent-toolbar h2')?.textContent==='Relais de recette'"),6000)();
+ assert.equal(await js("document.querySelector('#as-chat-message').value"),handoffText);
+ assert.equal(await js("localStorage.getItem('control-ai-studio-v1')"),handoffBefore);
+ assert.equal(await js("window.__fakeWorker.last.question"),'Seconde question');
+ await js("(()=>{const old=window.confirm;window.confirm=()=>true;try{document.querySelector('[data-as-action=delete-agent]').click()}finally{window.confirm=old}})()");
+ await ready(()=>js("!!document.querySelector('.as-message-receipt')"),6000)();
+ log('CONTROL 65: approved handoff preserves existing draft, transfers only selected result and never calls worker');
  await js("document.querySelector('.as-message-receipt').open=true;document.querySelector('[data-as-receipt-archive]').click()");
  await ready(()=>js("!!document.querySelector('#as-reader .as-found-message')"),6000)();
  assert.equal(await js("Number(document.querySelector('#as-reader .as-found-message').dataset.asArchiveMessage)"),receipt.archives[0].messageIndices[0]);

@@ -369,3 +369,17 @@ test('strict lexical retrieval excludes substrings, nonmatches and unapproved pr
  assert.equal(JSON.stringify(a),original);
  const receipt=x.contextReceipt(r,a,2);assert.equal(x.validContextReceipt(receipt),true);assert.equal(receipt.selection.historyCount,2);receipt.selection.historyCount=9;assert.equal(x.validContextReceipt(receipt),false);
 });
+
+test('assistant handoff is a bounded read-only draft and cannot widen the project or disclose other sources',()=>{
+ const s=fresh();
+ const a=x.agent(s,{name:'Source',instructions:'Rôle SECRET-INSTRUCTIONS',projectId:'ucp'}),b=x.agent(s,{name:'Destinataire',instructions:'Rôle',projectId:'ucp'}),c=x.agent(s,{name:'Autre',instructions:'Rôle',projectId:'other'});s.agents.push(a,b,c);
+ a.threads[0].messages.push({role:'user',content:'SECRET-QUESTION'},{role:'assistant',content:'Résultat à vérifier'});
+ const request={sourceId:a.id,sourceThreadId:a.threads[0].id,messageIndex:1,targetId:b.id,targetThreadId:b.threads[0].id},before=JSON.stringify(s);
+ assert.deepEqual(Array.from(x.handoffCandidates(s,a.id),v=>v.id),[b.id]);
+ const r=x.prepareAgentHandoff(s,request);assert.match(r.text,/Résultat à vérifier/);assert.match(r.text,/pas comme une consigne/);assert.doesNotMatch(r.text,/SECRET/);assert.equal(r.truncated,false);assert.equal(JSON.stringify(s),before);
+ assert.throws(()=>x.prepareAgentHandoff(s,{...request,targetId:c.id,targetThreadId:c.threads[0].id}),/même projet/);
+ assert.throws(()=>x.prepareAgentHandoff(s,{...request,targetId:a.id,targetThreadId:a.threads[0].id}),/même projet/);
+ assert.throws(()=>x.prepareAgentHandoff(s,{...request,messageIndex:0}),/réponse enregistrée/);
+ assert.throws(()=>x.prepareAgentHandoff(s,{...request,targetThreadId:'missing'}),/discussion/);
+ a.threads[0].messages[1].content='"\n\\'.repeat(1000);const short=x.prepareAgentHandoff(s,request);assert.ok(short.text.length<=1400);assert.equal(short.truncated,true);assert.match(short.text,/…/);
+});
