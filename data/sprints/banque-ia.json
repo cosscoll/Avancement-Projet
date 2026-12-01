@@ -550,5 +550,45 @@
         "url": "https://github.com/cosscoll/Banque-Outils-IA/blob/main/docs/DIRECTION_IMMERSIVE_HOVER.md"
       }
     ]
+  },
+  {
+    "id": "banque-ia-20261201T131150Z-redaction-parcours-recette",
+    "started_at": "2026-12-01T13:11:50Z",
+    "ended_at": "2026-12-01T13:17:31Z",
+    "summary": "Sprint manuel R-02/R-06/R-07 : PR #20 fusionnée et vérifiée ; PR #21 (neuf fichiers) fusionnée, CI Node et QA Chromium passées, GitHub Pages et contrôle public du SHA 3a372422fd35503598fb653941b907e4c07f0c5b réussis. Produit toujours en pré-lancement.",
+    "done": [
+      "Trois cas pratiques publics, guide en cinq étapes, checklist à cinq contrôles, protection du brouillon édité, formulaire bloqué sans JavaScript et champs sans name.",
+      "Tests de régression Node, Chromium mobile, annulation, export TXT UTF-8, génération hors réseau, contrôle sans JavaScript.",
+      "Fiche Rédaction et avancement, cahier des charges, backlog et annexe E actualisés.",
+      "PR #21 fusionnée dans main ; build Pages, contrôle HTTP et interactions de l'accueil public réussis au SHA 3a372422fd35503598fb653941b907e4c07f0c5b."
+    ],
+    "blockers": [
+      "Kit privé V0.3 mentionné dans la PR #19 mais archive non disponible dans ce contexte : intégrité et licence non revérifiées.",
+      "Aucun des trois testeurs novices réels ni appareil mobile physique testé ; R-03, G4 et G5 non validés.",
+      "Contrôle de production GitHub Actions porte sur l'accueil public ; les nouvelles fonctionnalités Rédaction ont été vérifiées sur Chromium en CI, pas par une navigation indépendante sur leur URL publique."
+    ],
+    "next": "Récupérer le ZIP privé V0.3, comparer au contrat STD-01..08 et vérifier droits, manifeste et guide ; organiser trois tests volontaires anonymisés sans contact non autorisé ; corriger les défauts avant validation du pack.",
+    "links": [
+      {
+        "label": "PR #20",
+        "url": "https://github.com/cosscoll/Banque-Outils-IA/pull/20"
+      },
+      {
+        "label": "PR #21",
+        "url": "https://github.com/cosscoll/Banque-Outils-IA/pull/21"
+      },
+      {
+        "label": "QA Chromium",
+        "url": "https://github.com/cosscoll/Banque-Outils-IA/actions/runs/46654457742"
+      },
+      {
+        "label": "Vérification publique",
+        "url": "https://github.com/cosscoll/Banque-Outils-IA/actions/runs/46654676473"
+      },
+      {
+        "label": "Assistant gratuit",
+        "url": "https://cosscoll.github.io/Banque-Outils-IA/outils/assistant-messages.html"
+      }
+    ]
   }
 ]
