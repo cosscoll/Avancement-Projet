@@ -5299,5 +5299,118 @@
       "Les mesures techniques ne remplacent pas la recette humaine."
     ],
     "next": "Renforcer la continuité locale dans les parcours critiques et la qualité des données importées, puis tester sur appareils physiques et poursuivre les prérequis Cloud distincts."
+  },
+  {
+    "schema_version": 2,
+    "id": "control-ia-20261201-1442-manager-scope-brief-v154",
+    "started_at": "2026-12-01T14:42:59Z",
+    "ended_at": "2026-12-01T14:53:41Z",
+    "summary": "CONTROL 60–61 : chef de projet central par périmètre, réponses locales actionnables et briefing externe à sources sélectionnables. V153–V154 ; Chromium local et public réussis. CI native finale encore non terminée au moment du compte rendu.",
+    "objectives": [
+      {
+        "before": "Historique global malgré un périmètre sélectionné, blocs critiques confondus avec véritables tâches bloquées, statut IA parfois imprécis.",
+        "after": "Historique par projet, refus des demandes ambiguës ou hors périmètre, priorités et blocages réels, filtres de missions et liens exacts.",
+        "acceptance": "Contrôles ciblés, tests de régression et parcours Chromium public 46672477018."
+      },
+      {
+        "before": "Briefing copié directement, sans prévisualisation ni choix des données.",
+        "after": "Références publiques seules par défaut, catégories privées facultatives, aperçu, consentement, refus si données/périmètre/texte modifiés.",
+        "acceptance": "Chromium push 46672348486 et public 46672477018 : sélection des sources, révocation du consentement, copie exacte instrumentée et garde de fraîcheur."
+      },
+      {
+        "before": "Liens anciens sans vérification de leur cible et compteurs ambigus.",
+        "after": "Cible unique et périmètre vérifié, horodatage des réponses, compteurs globaux identifiés, source datée sans inventer une date.",
+        "acceptance": "Recette Chromium finale réussie."
+      }
+    ],
+    "done": [
+      "12 fichiers CONTROL modifiés, PWA v154, cahier des charges v1.44.",
+      "Questions de lecture locale : priorités, blocages, retards et missions ; aucun déclenchement de fournisseur.",
+      "Historique isolé par projet, liens actionnables et refus des demandes hors périmètre.",
+      "Briefing à catégories de sources, approbation explicite et annulation après changement de données.",
+      "Les deux commits concurrents de Banque IA ont été préservés ; le site final est vérifié sur le descendant 267e4082."
+    ],
+    "blockers": [
+      "Les comptes Cloud et les connexions natives aux IA restent désactivés.",
+      "Recette humaine et appareils physiques non validés.",
+      "La suite native finale reste à confirmer."
+    ],
+    "quality": {
+      "ci": "pending",
+      "real_browser_verified": true,
+      "checks_run": [
+        "V153 CI 46671260179 et navigateur 46671259946",
+        "V154 initiale CI 46671829482 et navigateur 46671829500",
+        "Correction finale navigateur 46672348486 et CI 46672348726",
+        "Publication 46672353243 et Chromium public 46672477018"
+      ],
+      "checks_passed": [
+        "Chromium push V154 corrigée",
+        "GitHub Pages du descendant 267e4082",
+        "Recette publique réelle, comparaison des octets et synthèse projet"
+      ],
+      "checks_failed": [
+        "V153 : test du tableau de bord avec harnais DOM incomplet ; adapté.",
+        "V154 initiale : assertion comptant les accès en lecture à l'adaptateur comme des écritures ; remplacée par contrôle des deux écrivains et de la lecture de fraîcheur."
+      ],
+      "limitations": [
+        "La synthèse est déterministe et locale, pas un modèle génératif connecté.",
+        "Les réponses enregistrées sont historiques et ne certifient pas une activité externe.",
+        "Aucune dépense, automatisation ou connexion IA externe."
+      ]
+    },
+    "deliverables": [
+      {
+        "name": "Chef de projet central v153",
+        "kind": "code",
+        "stage": "merged",
+        "repository": "cosscoll/Avancement-Projet",
+        "ref": "628bc51e9e63841b93a04fa51dd0ae96e8a7964a",
+        "url": "https://github.com/cosscoll/Avancement-Projet/commit/628bc51e9e63841b93a04fa51dd0ae96e8a7964a",
+        "online_url": null,
+        "online_verified_at": null
+      },
+      {
+        "name": "Briefing sélectif et garde de fraîcheur v154",
+        "kind": "code",
+        "stage": "merged",
+        "repository": "cosscoll/Avancement-Projet",
+        "ref": "04421daa66ed0694eafe00fc731ab6de4f7188a1",
+        "url": "https://github.com/cosscoll/Avancement-Projet/commit/04421daa66ed0694eafe00fc731ab6de4f7188a1",
+        "online_url": null,
+        "online_verified_at": null
+      }
+    ],
+    "links": [
+      {
+        "label": "Échec initial v153",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46671260179"
+      },
+      {
+        "label": "Échec initial v154",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46671829482"
+      },
+      {
+        "label": "CI finale",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46672348726"
+      },
+      {
+        "label": "Chromium final",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46672348486"
+      },
+      {
+        "label": "Pages",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46672353243"
+      },
+      {
+        "label": "Recette publique finale",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46672477018"
+      }
+    ],
+    "critique": [
+      "Deux erreurs de tests intermédiaires ont nécessité des correctifs ; aucun contrôle de consentement ni de stockage supprimé.",
+      "Les liens et réponses sont bornés au périmètre local. L'historique ne prouve pas une activité fournisseur en direct."
+    ],
+    "next": "Améliorer la synthèse des sources locales et la traçabilité des résultats, sans prétendre à une connexion externe. Poursuivre les prérequis V1 et les essais humains."
   }
 ]
