@@ -1522,14 +1522,16 @@ try{
    log('CONTROL 21: three-step real onboarding creates project, saves task, completes task and disappears in isolated Chromium');
    // CONTROL 22: real task categorization is visible, unique, filterable and editable.
    // Keep all test records inside this independently disposed Chromium context.
-   await starter.evaluate("(()=>{const state=JSON.parse(localStorage.getItem('control-command-v1'));const today=window.CONTROL_TASKS.localDay();const yesterday=new Date();yesterday.setDate(yesterday.getDate()-1);state.actions.push({id:'triage-late',title:'Retard contrôle',status:'todo',project:'',priority:'Haute',due:window.CONTROL_TASKS.localDay(yesterday)},{id:'triage-today',title:'Échéance du jour',status:'doing',project:'',priority:'Normale',due:today},{id:'triage-next',title:'Autre tâche locale',status:'todo',project:'',priority:'Normale',due:''});state.missions=Array.isArray(state.missions)?state.missions:[];state.missions.push({id:'triage-review',title:'Livrable à vérifier',status:'review',provider:'Test local',project:''});localStorage.setItem('control-command-v1',JSON.stringify(state));location.hash='#/control/inbox'})()");
+   await starter.evaluate("(()=>{const state=JSON.parse(localStorage.getItem('control-command-v1'));const today=window.CONTROL_TASKS.localDay();const yesterday=new Date();yesterday.setDate(yesterday.getDate()-1);state.actions.push({id:'triage-late',title:'Retard contrôle',status:'todo',project:'',priority:'Haute',due:window.CONTROL_TASKS.localDay(yesterday)},{id:'triage-today',title:'Échéance du jour',status:'doing',project:'',priority:'Normale',due:today},{id:'triage-next',title:'Autre tâche locale',status:'todo',project:'',priority:'Normale',due:''},{id:'triage-critical',title:'Critique de contrôle',status:'todo',project:'',priority:'Critique',due:''});state.missions=Array.isArray(state.missions)?state.missions:[];state.missions.push({id:'triage-review',title:'Livrable à vérifier',status:'review',provider:'Test local',project:''});localStorage.setItem('control-command-v1',JSON.stringify(state));location.hash='#/control/inbox'})()");
    await starter.pageCDP.command('Page.reload',{ignoreCache:true});
-   await starter.ready("document.querySelectorAll('.control-task-group').length===5",18000);
+   await starter.ready("document.querySelectorAll('.control-task-group').length===6",18000);
    const triageLayout=await starter.evaluate("({groups:[...document.querySelectorAll('.control-task-group')].map(g=>({type:g.dataset.taskGroup,total:g.querySelectorAll('.control-task-row').length,hidden:g.hidden})),buttons:document.querySelectorAll('[data-task-filter-quick]').length})");
-   assert.deepEqual(triageLayout.groups.map(g=>g.type),['overdue','today','review','next','done']);
-   assert.deepEqual(triageLayout.groups.map(g=>g.total),[1,1,1,1,1]);
-   assert.equal(triageLayout.buttons,5);
+   assert.deepEqual(triageLayout.groups.map(g=>g.type),['overdue','today','critical','review','next','done']);
+   assert.deepEqual(triageLayout.groups.map(g=>g.total),[1,1,1,1,1,1]);
+   assert.equal(triageLayout.buttons,6);
    assert.equal(triageLayout.groups.find(g=>g.type==='done').hidden,true,'Default active view hides closed tasks without dropping their record');
+   await starter.evaluate("document.querySelector('[data-task-filter-quick=\"critical\"]').click()");
+   assert.deepEqual(await starter.evaluate("[...document.querySelectorAll('.control-task-group')].filter(g=>!g.hidden).map(g=>g.dataset.taskGroup)"),['critical']);
    await starter.evaluate("document.querySelector('[data-task-filter-quick=\"overdue\"]').click()");
    const lateView=await starter.evaluate("({selected:document.querySelector('#control-task-filter').value,pressed:document.querySelector('[data-task-filter-quick=\"overdue\"]').getAttribute('aria-pressed'),visible:[...document.querySelectorAll('.control-task-group')].filter(g=>!g.hidden).map(g=>g.dataset.taskGroup),count:document.querySelector('#control-task-visible').textContent})");
    assert.equal(lateView.selected,'overdue');
@@ -1546,12 +1548,26 @@ try{
    assert.deepEqual(reviewView.visible,[],'Search must still narrow the review view until cleared');
    await starter.evaluate("(()=>{const field=document.querySelector('#control-task-search');field.value='';field.dispatchEvent(new Event('input',{bubbles:true}))})()");
    assert.deepEqual(await starter.evaluate("[...document.querySelectorAll('.control-task-group')].filter(g=>!g.hidden).map(g=>g.dataset.taskGroup)"),['review']);
-   assert.equal(reviewView.link,'#/control/missions','Mission review keeps a working destination');
+   assert.equal(reviewView.link,'#/control/missions?mission=triage-review','Mission review links to the exact record');
    await starter.evaluate("document.querySelector('[data-task-filter-quick=\"done\"]').click()");
    await starter.ready("!document.querySelector('[data-task-group=\"done\"]').hidden&&!!document.querySelector('[data-act^=\"reopen:\"]')",6000);
    await starter.evaluate("document.querySelector('[data-task-group=\"done\"] [data-act^=\"reopen:\"]').click()");
    assert.equal(await starter.evaluate("JSON.parse(localStorage.getItem('control-command-v1')).actions.find(x=>x.title==='Première tâche enregistrée')?.status"),'todo');
-   log('CONTROL 22: real Chromium triage groups each task once, filters/searches review and reopens a recorded task');
+   await starter.evaluate("location.hash='#/'");
+   await starter.ready("!!document.querySelector('.control-home-v6-priority-list')",6000);
+   const titles=await starter.evaluate("[...document.querySelectorAll('.control-home-v6-priority-row strong')].map(e=>e.textContent)");
+   assert.deepEqual(titles,['Retard contrôle','Échéance du jour','Critique de contrôle']);
+   await starter.evaluate("location.hash='#/control/alerts'");
+   await starter.ready("!!document.querySelector('a[href=\"#/control/missions?mission=triage-review\"]')",6000);
+   await starter.evaluate("document.querySelector('a[href=\"#/control/missions?mission=triage-review\"]').click()");
+   await starter.ready("!!document.querySelector('[data-mission-focus=\"triage-review\"].control-mission-highlight')",6000);
+   assert.equal(await starter.evaluate("JSON.parse(localStorage.getItem('control-command-v1')).missions.find(m=>m.id==='triage-review').status"),'review');
+   await starter.evaluate("location.hash='#/control/missions?mission=inexistante'");
+   await starter.ready("document.querySelector('#mission-focus-status')?.textContent.includes('absente')",6000);
+   assert.equal(await starter.evaluate("document.querySelectorAll('.control-mission-highlight').length"),0);
+   await starter.evaluate("location.hash='#/control/inbox'");
+   await starter.ready("!!document.querySelector('#control-task-filter')",6000);
+   log('CONTROL 55: priority alignment, critical filter and precise read-only mission navigation');
    // CONTROL 23: a client followup turns into a correctly linked task only
    // after the user explicitly submits the creation form.
    await starter.evaluate("location.hash='#/control/clients'");

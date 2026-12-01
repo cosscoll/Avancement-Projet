@@ -30,3 +30,9 @@ test('ambiguous project names require disambiguation before a write',()=>{
  const priority=interpret('Mes priorités',fixture);assert.ok(priority.text.indexOf('Critique en retard')<priority.text.indexOf('Normal à venir'));assert.doesNotMatch(priority.text,/Annulée privée/);
  assert.notEqual(interpret('Termine la tâche Annulée privée',fixture).kind,'draft');
  });
+
+test('Assistant uses deadline before declared priority and does not print an impossible date',()=>{
+ const today=new Date(),date=[today.getFullYear(),String(today.getMonth()+1).padStart(2,'0'),String(today.getDate()).padStart(2,'0')].join('-');
+ const fixture={...data,actions:[{id:'1',project:'a',title:'A critique futur',status:'todo',priority:'Critique',due:'2099-12-01'},{id:'2',project:'a',title:'B normal retard',status:'doing',priority:'Normale',due:'2020-01-01'},{id:'3',project:'a',title:'C normal jour',status:'blocked',priority:'Normale',due:date},{id:'4',project:'a',title:'D date invalide',status:'todo',priority:'Normale',due:'2026-02-30'}]};
+ const answer=interpret('Mes priorités',fixture);assert.ok(answer.text.indexOf('B normal retard')<answer.text.indexOf('C normal jour'));assert.ok(answer.text.indexOf('C normal jour')<answer.text.indexOf('A critique futur'));assert.doesNotMatch(answer.text,/2026-02-30/);
+});

@@ -18,6 +18,7 @@ function category(task,today){
  if(task.status==='cancelled')return 'cancelled';
  if(validDue(task.due)&&task.due&&task.due<today)return 'overdue';
  if(validDue(task.due)&&task.due===today)return 'today';
+ if(task.priority==='Critique')return 'critical';
  return 'open';
 }
 function rank(item,today){
@@ -25,7 +26,7 @@ function rank(item,today){
  const c=category(item,today);
  if(c==='overdue')return 0;
  if(c==='today')return 1;
- if(item.priority==='Critique')return 2;
+ if(c==='critical')return 2;
  if(item.priority==='Haute')return 4;
  if(item.due&&validDue(item.due))return 5;
  return 6;
@@ -40,6 +41,7 @@ function sort(items,today=localDay()){
 const GROUPS=[
  {id:'overdue',title:'En retard',description:'Échéance dépassée, à reprendre en priorité'},
  {id:'today',title:"Aujourd’hui",description:'Tâches à réaliser dans la journée'},
+ {id:'critical',title:'Priorité critique',description:'Tâches critiques sans échéance dépassée ou du jour'},
  {id:'review',title:'À vérifier',description:'Résultats de missions en attente de validation'},
  {id:'next',title:'À suivre',description:'Autres tâches ouvertes et échéances à venir'},
  {id:'done',title:'Terminées',description:'Actions clôturées sur cet appareil'}
@@ -47,10 +49,10 @@ const GROUPS=[
 function bucket(item,today=localDay()){
  if(!item||typeof item!=='object')return null;
  if(item.kind==='mission')return item.status==='review'?'review':null;
- if(item.kind!=='action')return null;
+ if(item.kind!=='action'||!['todo','doing','review','blocked','done','cancelled'].includes(item.status))return null;
  const c=category(item,today);
  if(c==='cancelled')return null;
- return c==='overdue'||c==='today'||c==='done'?c:'next';
+ return ['overdue','today','critical','done'].includes(c)?c:'next';
 }
 function group(items,today=localDay()){
  const groups=GROUPS.map(({id,title,description})=>({id,title,description,items:[]}));

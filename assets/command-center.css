@@ -141,3 +141,6 @@ header.control-head{flex-wrap:wrap;gap:10px}
 .control-search-hit:hover{background:#f5f9fc}
 .control-search-hit:focus-visible{outline:3px solid #3876b9;outline-offset:-3px}
 @media(max-width:580px){.control-search-toolbar{grid-template-columns:1fr}.control-search-hit{padding:11px 10px}.control-search-group-head{padding:10px}}
+
+/* A priority link identifies one local mission, without opening share consent. */
+.control-mission-highlight{outline:2px solid var(--control-ink,#20252B);outline-offset:3px;scroll-margin-block:110px}

@@ -32,7 +32,7 @@ test('malformed storage and bad record types do not show invented zeros',()=>{
   assert.match(render(bad,{},day),/>—</);
  }
 });
-test('prioritizes late and today over review and other open actions',()=>{
+test('prioritizes late, today and critical tasks before mission review',()=>{
  const s=summarize(JSON.stringify(data),day);
  assert.equal(s.status,'ready');
  assert.equal(s.open,4);
@@ -42,7 +42,7 @@ test('prioritizes late and today over review and other open actions',()=>{
  assert.equal(s.items.length,3);
  assert.equal(s.items[0].title,'Devis client');
  assert.equal(s.items[1].title,'Appeler un client');
- assert.equal(s.items[2].title,'Bilan mensuel');
+ assert.equal(s.items[2].title,'Faire la revue sécurité');
 });
 test('ignores impossible dates and counts only valid due dates',()=>{
  const input={actions:[
@@ -82,4 +82,10 @@ test('task priority links use encoded identifiers, while missing IDs have safe f
  assert.match(html,/href="#\/control\/inbox\?task=a%2Fb%20%26%20%3F"/);
  assert.match(html,/href="#\/control\/inbox"/);
  assert.ok(!html.includes('href="javascript:'));
+});
+
+test('Critical dated and undated tasks precede mission review; unknown statuses are not presented as open',()=>{
+ const raw={actions:[{id:'later',title:'Critique à venir',status:'todo',priority:'Critique',due:'2026-11-05'},{id:'invalid',title:'État inconnu',status:'unexpected',priority:'Critique'},{id:'none',title:'Critique sans date',status:'blocked',priority:'Critique'}],missions:[{id:'m/a ?',title:'Mission',status:'review'}]};
+ const s=summarize(raw,day);assert.equal(s.open,2);assert.deepEqual(Array.from(s.items,x=>x.id),['later','none','m/a ?']);
+ assert.match(render(raw,{},day),/href="#\/control\/missions\?mission=m%2Fa%20%3F"/);
 });

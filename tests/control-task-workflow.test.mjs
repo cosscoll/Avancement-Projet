@@ -49,8 +49,8 @@ test('CONTROL 22: cancelled tasks and missions not in review never appear in tri
   {kind:'action',title:'En cours',status:'doing',due:'invalid'},
   {kind:'action',title:'Critique',status:'todo',priority:'Critique',due:''}
  ],day);
- assert.deepEqual(Array.from(groups,x=>x.id),['next']);
- assert.equal(groups[0].items.length,2);
+ assert.deepEqual(Array.from(groups,x=>x.id),['critical','next']);
+ assert.equal(groups[0].items.length,1);assert.equal(groups[1].items.length,1);
 });
 test('CONTROL 22: overdue and due-today sorting is stable even when the input is scrambled',()=>{
  const unordered=[
@@ -117,4 +117,10 @@ test('deployed inbox is wired for edit/reopen/search and recency-safe persistenc
  assert.match(command,/getItem\(KEY\)!==localLastLoadedRaw/);
  assert.match(sw,/control-shell-v\d+/);
  assert.match(sw,/control-task-workflow\.js/);
+});
+
+test('Critical is an exclusive triage category, while overdue and today keep precedence',()=>{
+ const sample=[{kind:'action',id:'critical',status:'todo',priority:'Critique',due:'2026-11-06'},{kind:'action',id:'late',status:'doing',priority:'Critique',due:'2026-11-01'},{kind:'action',id:'today',status:'blocked',priority:'Critique',due:day},{kind:'mission',id:'review',status:'review'},{kind:'action',id:'invalid',status:'unknown',priority:'Critique'}];
+ const groups=task.group(sample,day);assert.deepEqual(Array.from(groups,g=>g.id),['overdue','today','critical','review']);
+ assert.deepEqual(Array.from(groups).flatMap(g=>Array.from(g.items,x=>x.id)),['late','today','critical','review']);
 });

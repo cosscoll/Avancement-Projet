@@ -165,7 +165,7 @@ function home(){
   ?'<div class="control-home-v6-empty" role="alert"><strong>Les priorités ne sont pas disponibles.</strong>Les données locales sont illisibles. Ouvrez « À traiter » pour examiner la situation sans effacer vos données.</div>'
   :(day.items||[]).length
    ?'<div class="control-home-v6-priority-list">'+day.items.map(item=>{
-     const href=item.kind==='mission'?'#/control/missions':item.id?'#/control/inbox?task='+encodeURIComponent(item.id):'#/control/inbox';
+     const href=item.kind==='mission'?(item.id?'#/control/missions?mission='+encodeURIComponent(item.id):'#/control/missions'):item.id?'#/control/inbox?task='+encodeURIComponent(item.id):'#/control/inbox';
      return '<a class="control-home-v6-priority-row" href="'+href+'"><span class="control-home-v6-priority-icon">'+icon('circle')+'</span>'+
       '<span class="control-home-v6-priority-copy"><strong>'+esc(item.title)+'</strong><small>'+esc(projectName(item.project))+' · '+esc(item.label)+'</small></span>'+
       '<span class="control-home-v6-chevron" aria-hidden="true">›</span></a>';

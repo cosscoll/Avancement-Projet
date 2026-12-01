@@ -167,10 +167,11 @@ function interpret(input,snapshot={},scope='general'){
  if(/\b(?:taches?|actions?|priorites?|retard|a faire|todo)\b/.test(q)){
   const today=new Date(),day=today.getFullYear()+'-'+String(today.getMonth()+1).padStart(2,'0')+'-'+String(today.getDate()).padStart(2,'0');
   const overdue=/\bretard\b/.test(q),priority=/\bpriorites?\b/.test(q);
-  const open=v.actions.filter(a=>openTask(a)&&(!project||a.project===project.id)&&(!overdue||(typeof a.due==='string'&&a.due!==''&&/^\d{4}-\d{2}-\d{2}$/.test(a.due)&&a.due<day&&validateDate(a.due+'T00:00'))));
-  const rank={Critique:0,Haute:1,Normale:2};
-  const ordered=priority?open.slice().sort((a,b)=>(rank[a.priority]??3)-(rank[b.priority]??3)||(a.due||'9999').localeCompare(b.due||'9999')):open.slice().reverse();
-  return {kind:'read',text:open.length?(overdue?'Actions en retard':priority?'Actions par priorité':'Actions ouvertes')+' ('+open.length+') :\n'+ordered.slice(0,10).map(a=>'• '+trim(a.title,100)+' — '+(a.priority||'Normale')+(a.due?' · '+a.due:'')).join('\n'):(overdue?'Aucune action en retard enregistrée dans CONTROL pour ce périmètre.':'Aucune action ouverte enregistrée dans CONTROL pour ce périmètre.'),links:[{label:'À traiter',href:'#/control/inbox'}]};
+  const due=a=>typeof a.due==='string'&&validateDate(a.due+'T00:00')?a.due:'';
+  const open=v.actions.filter(a=>['todo','doing','review','blocked'].includes(a.status)&&(!project||a.project===project.id)&&(!overdue||(due(a)&&due(a)<day)));
+  const rank=a=>due(a)&&due(a)<day?0:due(a)===day?1:a.priority==='Critique'?2:a.priority==='Haute'?4:due(a)?5:6;
+  const ordered=priority||overdue?open.slice().sort((a,b)=>rank(a)-rank(b)||(due(a)||'9999').localeCompare(due(b)||'9999')||String(a.title||'').localeCompare(String(b.title||''),'fr')):open.slice().reverse();
+  return {kind:'read',text:open.length?(overdue?'Actions en retard':priority?'Actions par priorité':'Actions ouvertes')+' ('+open.length+') :\n'+ordered.slice(0,10).map(a=>'• '+trim(a.title,100)+' — '+(a.priority||'Normale')+(due(a)?' · '+due(a):'')).join('\n'):(overdue?'Aucune action en retard enregistrée dans CONTROL pour ce périmètre.':'Aucune action ouverte enregistrée dans CONTROL pour ce périmètre.'),links:[{label:'À traiter',href:'#/control/inbox'}]};
  }
  if(/\b(?:ou|retrouve|localise|projets?|avance|statut|etat|progression|reste a faire)\b/.test(q)){
   if(!project)return {kind:'read',text:'Projets CONTROL :\n'+v.projects.slice(0,20).map(p=>'• '+trim(p.name,90)+' — '+(p.status||'Statut inconnu')).join('\n')+'\nLes statuts de référence peuvent être anciens.',links:[{label:'Projets',href:'#/control/manager'}]};

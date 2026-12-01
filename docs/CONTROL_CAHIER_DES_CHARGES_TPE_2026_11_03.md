@@ -1,5 +1,9 @@
 # CONTROL — Cahier des charges TPE : priorités entrepreneur
-_Mise à jour : 1 décembre 2026 · version de travail 1.37 · ciblage indépendants et équipes de 2 à 10 personnes_
+_Mise à jour : 1 décembre 2026 · version de travail 1.38 · ciblage indépendants et équipes de 2 à 10 personnes_
+
+## CONTROL 55 — Priorités cohérentes et accès direct aux validations (1 décembre 2026)
+
+Le classement des urgences suit une règle explicite : retards (échéance la plus ancienne), échéances du jour, tâches critiques non échues, missions à vérifier, priorité haute, échéances futures, puis tâches non datées. Accueil, boîte « À traiter », alertes, assistant local et rapport appliquent le même ordre sur leur périmètre respectif. La catégorie critique est exclusive, avec un filtre dédié. Les statuts inconnus ne sont plus comptés parmi les tâches ouvertes sur l'accueil et dans la boîte ; ils restent dans les données et le diagnostic. Les liens depuis l'accueil, les alertes et les tâches pointent vers l'identifiant exact d'une mission, sans changement de statut ni ouverture automatique du consentement de partage. Identifiant absent ou ambigu : avertissement, aucun autre élément sélectionné. PWA v148. Tests Node et Chromium ajoutés ; publication et validation publique à confirmer. Aucune connexion externe, automatisation ou dépense.
 
 ## CONTROL 54 — Recette V1 : analyse par version et appareil (1 décembre 2026)
 
