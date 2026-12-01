@@ -1755,7 +1755,7 @@ function searchResults(scope='',query=''){
    '#/control/clients?project='+encodeURIComponent(client.project),client.nextStep||'');
  }
  for(const action of db.actions||[]){
-  const linked=(Array.isArray(db.clients)?db.clients:[]).find(x=>x?.id===action.clientId);
+  const linked=action.clientId?(Array.isArray(db.clients)?db.clients:[]).find(x=>x?.id===action.clientId&&x.project===action.project):null;
   add(action.project,'Action',action.title,
    'Action locale · '+(action.status||'état inconnu')+(linked?' · client : '+linked.name:'')+' · '+freshness(action.at||action.due),
    '#/control/inbox?task='+encodeURIComponent(action.id||''),[action.priority||'',linked?.name||''].join(' '));

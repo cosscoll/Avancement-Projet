@@ -112,5 +112,13 @@ test('the normal current file still receives its complete preview',async()=>{
  await running;
  assert.equal(h.pending()?.data.id,'current');
  assert.equal(h.preview(),false);
+ assert.match(h.message(),/Sauvegarde non chiffrée et vérifiée/);
+});
+
+test('encrypted envelope is explicitly labelled as decrypted only after preview',async()=>{
+ const h=createHarness(async envelope=>data(envelope.id));
+ const file=deferred();const running=h.submit(fakeFile(file),'test-phrase');
+ file.resolve(JSON.stringify({id:'encrypted',format:'control-v2-aes-gcm'}));await running;
+ assert.equal(h.pending()?.data.id,'encrypted');assert.equal(h.preview(),false);
  assert.match(h.message(),/Sauvegarde déchiffrée et vérifiée/);
 });

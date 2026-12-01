@@ -5,7 +5,7 @@ import vm from 'node:vm';
 const source=readFileSync('assets/command-center.js','utf8');
 const start=source.indexOf('function searchResults('),end=source.indexOf('function search(){',start);
 assert.ok(start>0&&end>start,'Extract live production search');
-const resource=source.slice(source.indexOf('function resourceURL('),source.indexOf('function resourceDraft('));
+const resource=source.slice(source.indexOf('function resourceKind('),source.indexOf('function resourceDraft('));
 const code=resource+'\n'+source.slice(start,end);
 function setup(){
  const ctx={projects:[{id:'a',name:'Projet Alpha'},{id:'b',name:'Projet Beta'}]};
@@ -69,4 +69,18 @@ test('deleted exact memory route shows no stale selected entry',()=>{
  const m=source.slice(source.indexOf('function memory(){'),source.indexOf('function budget(){',source.indexOf('function memory(){')));
  assert.match(m,/db\.decisions\.find\(d=>d\.id===wanted&&ctx\.projects\.some/);
  assert.match(m,/Décision introuvable ou supprimée/);assert.match(m,/data-memory-id/);
+});
+
+test('corrupt cross-project client link never exposes the other client in search',()=>{
+ const h=setup();h.db.clients=[{id:'foreign',project:'b',name:'Client confidentiel Beta'},{id:'local',project:'a',name:'Client local Alpha'}];
+ h.db.actions[0].clientId='foreign';
+ const action=h.search('a','Action Alpha').find(x=>x.kind==='Action');
+ assert.ok(action);assert.doesNotMatch(action.metadata,/Client confidentiel Beta/);
+ assert.equal(h.search('a','Client confidentiel Beta').length,0);
+ h.db.actions[0].clientId='local';
+ assert.match(h.search('a','Action Alpha').find(x=>x.kind==='Action').metadata,/Client local Alpha/);
+});
+test('search rejects links carrying sensitive URL parameters or fragments',()=>{
+ const h=setup();h.db.resources.push({project:'a',label:'Jeton privé',url:'https://example.org/?access_token=secret'},{project:'a',label:'Fragment privé',url:'https://example.org/#api_key=secret'});
+ assert.equal(h.search('a','Jeton privé').length,0);assert.equal(h.search('a','Fragment privé').length,0);
 });

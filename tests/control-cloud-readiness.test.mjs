@@ -9,7 +9,7 @@ const runner=read('tests/control-cloud-real-auth-e2e.mjs');
 
 test('Cloud public setup reflects existing separate backend but never claims completed Auth JWT',()=>{
  assert.match(setup,/CONTROL Cloud : base créée, accès en validation/);
- assert.match(setup,/six tables protégées par RLS et 22 politiques/);
+ assert.match(setup,/six tables et 22 politiques RLS/);
  assert.match(setup,/deux connexions Supabase Auth réelles/);
  assert.match(setup,/Les inscriptions ne sont pas encore ouvertes/);
  assert.equal(config.enabled,false);
@@ -56,7 +56,7 @@ test('launch readiness remains visible while signup stays locked and project obs
 
 test('dated readiness dashboard renders actual observation, zero validation and no tokens',()=>{
  const script=read('assets/cloud-app.js');
- const from=script.indexOf('function showCloudReadiness(cfg){');
+ const from=script.indexOf('function safeClientConfig(v){');
  const to=script.indexOf('async function boot(){',from);
  assert.ok(from>=0&&to>from,'readiness function exists');
  const elements={'cloud-readiness':{innerHTML:''}};
