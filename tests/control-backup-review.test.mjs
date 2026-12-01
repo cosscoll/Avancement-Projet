@@ -372,3 +372,20 @@ test('CONTROL 30: reinitialization must not certify a concurrent replacement',()
  const result=review.compare(next,previous);const row=result.changes.find(x=>x.key==='operatorAudit');
  assert.equal(row.removed,1);assert.ok(result.losses.includes(row));assert.doesNotMatch(JSON.stringify(result),/Instruction confidentielle|private-id/);
  });
+
+test('current Hub scopes and automation draft maps are compared without disclosing keys or content',()=>{
+ const old=fixture(),next=fixture();
+ old.hub['private-project']={memo:'PRIVATE NOTE',chats:[{title:'PRIVATE CHAT'}],links:[]};next.hub['private-project']={memo:'changed',chats:[],links:[]};
+ old.hub['removed-project']={links:[]};next.hub['added-project']={memo:'new'};
+ old.automations.extra=[{uid:'private-uid',title:'private title'}];next.automations.extra=[{uid:'private-uid',title:'different'}];
+ old.automations.edits={'private-edit':{title:'old'}};next.automations.edits={};
+ old.command.globalRules='private policy';next.command.globalRules='new rule';
+ const diff=review.compare(next,old),row=k=>diff.changes.find(x=>x.key===k);
+ assert.deepEqual([row('workspace-records').before,row('workspace-records').after,row('workspace-records').added,row('workspace-records').removed,row('workspace-records').modified],[2,2,1,1,1]);
+ assert.equal(row('automation-local').modified,1);assert.equal(row('automation-edits').removed,1);assert.equal(row('global-rules').modified,1);
+ assert.doesNotMatch(JSON.stringify(diff),/PRIVATE|private-project|removed-project|private-uid|private-edit|private policy/);
+});
+test('workspace shape rejects malformed nested arrays/maps, permits historical map and partial valid scopes',()=>{
+ for(const bad of [{a:{chats:{}}},{a:{links:[null]}},{a:{reports:[]}},{a:{spaces:{ChatGPT:4}}},{a:{customProviders:[{}]}},{a:{memo:9}},{uxRecent:'a'}])assert.ok(review.hubScopeIssues(bad).length);
+ assert.deepEqual(review.hubScopeIssues({projects:{old:{}},custom:[],uxRecent:['a'],a:{memo:'note',chats:[],reports:{ChatGPT:{text:'note'}},spaces:{ChatGPT:'https://chatgpt.com/'}}}),[]);
+});

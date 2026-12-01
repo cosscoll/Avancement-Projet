@@ -4,7 +4,7 @@
 (function(root){
 'use strict';
 const DATE=/^\d{4}-\d{2}-\d{2}$/;
-const TASK_STATUS=new Set(['todo','doing','done','cancelled']);
+const TASK_STATUS=new Set(['todo','doing','review','blocked','done','cancelled']);
 const PRIORITIES=new Set(['Normale','Haute','Critique']);
 const CLIENT_STATUS=new Set(['Prospect','En cours','Terminé']);
 function isRecord(x){return x!==null&&typeof x==='object'&&!Array.isArray(x)}
@@ -69,7 +69,7 @@ function inspect({projects=[],clients=[],actions=[],validateProjectCatalog=true,
    issue({kind:'task',code:'orphan_project',id,message:'Projet de la tâche introuvable dans ce navigateur.'});
   if(task.due&&!validDate(task.due))
    issue({kind:'task',code:'invalid_date',id,message:'Date de tâche invalide.'});
-  if(task.status&&!TASK_STATUS.has(task.status))
+  if(!TASK_STATUS.has(task.status))
    issue({kind:'task',code:'unknown_status',id,message:'Statut de tâche ancien ou inconnu.'});
   if(task.priority&&!PRIORITIES.has(task.priority))
    issue({kind:'task',code:'unknown_priority',id,message:'Priorité de tâche ancienne ou inconnue.'});

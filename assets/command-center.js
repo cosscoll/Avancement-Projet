@@ -2,7 +2,7 @@
    Aucune API privée, dépense, autorisation ou modification d'automatisation. */
 (()=>{'use strict';
 const KEY='control-command-v1',HUB='control-hub-v2',AUTOS='control-automations-v1',OWNER='cosscoll';
-const CONTROL_RELEASE='150';
+const CONTROL_RELEASE='151';
 const DEVICE_NOTIFICATIONS='control-device-notifications-v1',NOTIFIED_DAY='control-notified-day';
 let localStoreCorrupt=false,localLastLoadedRaw=null;
 let db,ctx={projects:[],state:{}},live={},sprints={},sprintLoaded={},sprintLoading=null;
@@ -1339,7 +1339,12 @@ function settings(){$('#main').innerHTML=view('Règles et sécurité','Protectio
 }
 // Never silently replace an unreadable source with {} during backup.
 function readBackupStore(key){const raw=localStorage.getItem(key);if(raw===null)return {};const parsed=JSON.parse(raw);if(!parsed||typeof parsed!=='object'||Array.isArray(parsed))throw Error('Invalid backup source');return parsed}
-function backupStorageIssues(){const issues=[];for(const [key,label] of [[KEY,'Centre de commande'],[HUB,'Espaces et projets'],[AUTOS,'Automatisations'],[STUDIO,'Studio IA : agents et mémoires']]){try{readBackupStore(key)}catch{issues.push({key,label})}}return issues}
+function backupStorageIssues(){const issues=[];for(const [key,label] of [[KEY,'Centre de commande'],[HUB,'Espaces et projets'],[AUTOS,'Automatisations'],[STUDIO,'Studio IA : agents et mémoires']]){try{
+ const value=readBackupStore(key);
+ if(key===KEY&&commandShapeIssues(value).length)throw Error('Malformed command');
+ if(key===HUB&&window.CONTROL_BACKUP_REVIEW?.hubScopeIssues(value).length)throw Error('Malformed workspace');
+ if(key===AUTOS&&((Object.hasOwn(value,'extra')&&!Array.isArray(value.extra))||(Object.hasOwn(value,'edits')&&(!value.edits||typeof value.edits!=='object'||Array.isArray(value.edits)))))throw Error('Malformed automation drafts');
+ }catch{issues.push({key,label})}}return issues}
 const STUDIO='control-ai-studio-v1';
 const getStorage=readBackupStore;
 function downloadRawStorage(key,label){try{const raw=localStorage.getItem(key);if(raw===null)throw Error('Empty storage');const url=URL.createObjectURL(new Blob([raw],{type:'text/plain;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='CONTROL-brut-'+label+'-'+new Date().toISOString().slice(0,10)+'.txt';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);toast('Copie brute téléchargée : elle peut contenir des données sensibles.')}catch{toast('Récupération impossible. Vérifie les permissions du navigateur.')}}
@@ -1382,6 +1387,12 @@ function validateBackupData(data){
   catch{return false}
  }
  const command=data.command;
+ // The preview may not accept malformed project collections that would crash
+ // or be silently normalized on opening the restored workspace.
+ if(window.CONTROL_BACKUP_REVIEW?.hubScopeIssues(data.hub).length)return false;
+ const auto=data.automations;
+ if(auto.extra!==undefined&&(!Array.isArray(auto.extra)||auto.extra.some(x=>!obj(x)||typeof x.uid!=='string'||!x.uid)||new Set(auto.extra.map(x=>x.uid)).size!==auto.extra.length))return false;
+ if(auto.edits!==undefined&&(!obj(auto.edits)||Object.values(auto.edits).some(x=>!obj(x))))return false;
  for(const [key,limit] of [['scenarios',100],['scenarioHistory',30]]){const rows=data.automations[key];if(rows!==undefined&&(!Array.isArray(rows)||rows.length>limit||rows.some(x=>!obj(x)||typeof x.id!=='string'||!x.id||typeof x.title!=='string'||!x.title.trim()||x.title.length>100||typeof x.project!=='string'||!x.project||!['overdue','today','critical','review'].includes(x.condition)||!Number.isInteger(x.threshold)||x.threshold<1||x.threshold>100||x.mode!=='simulation-only'||x.action!=='preview-local-summary'||(key==='scenarioHistory'&&(!Number.isSafeInteger(x.count)||x.count<0||typeof x.matched!=='boolean'||x.matched!==(x.count>=x.threshold)||typeof x.at!=='string'||!Number.isFinite(Date.parse(x.at)))) )||new Set(rows.map(x=>x.id)).size!==rows.length))return false;}
  if(!Array.isArray(command.actions)||!Array.isArray(command.missions))return false;
  for(const key of ['actions','missions','events','meetings','expenses','income','decisions','goalPlans','websites','messages','clients','resources','operatorAudit']){
@@ -1452,7 +1463,7 @@ function backup(){
    '<div class="backup-diff-scroll" tabindex="0" role="region" aria-label="Comparaison détaillée des sauvegardes"><table class="backup-diff-table"><thead><tr><th>Type</th><th>Actuel</th><th>Fichier</th><th>Ajouts</th><th>Retraits</th><th>Modifiés</th></tr></thead><tbody>'+body+'</tbody></table></div>'+
    (review.losses.length||review.modified.length?'<p role="alert" class="notice"><strong>Attention :</strong> '+review.losses.length+' catégorie(s) avec suppressions, '+review.modified.length+' avec modifications identifiées. La restauration écrasera ces informations locales.</p>':'')+
    (review.uncertain.length?'<p class="muted">Comparaison incomplète pour '+review.uncertain.length+' catégorie(s) sans identifiants uniques ou au format ancien. Des changements peuvent ne pas apparaître.</p>':'')+
-   '<p class="muted">Les nombres ne révèlent aucun contenu privé. Les espaces présents dans le fichier sont remplacés, pas fusionnés. Les anciennes sauvegardes sans Studio IA le laissent intact. Conserve une copie avant de restaurer.</p>';
+   '<p class="muted">Les nombres ne révèlent aucun contenu privé. Pour le contenu des espaces projets, une modification représente un espace dont les notes, liens, conversations ou réglages ont changé, et non le nombre de modifications internes. Les espaces présents dans le fichier sont remplacés, pas fusionnés. Les anciennes sauvegardes sans Studio IA le laissent intact. Conserve une copie avant de restaurer.</p>';
   const count=integrity.counts.errors+integrity.counts.warnings;
   const labels=integrity.issues.slice(0,8).map(row=>'<li>'+h(row.message)+'</li>').join('');
   const workflowSummary=integrity.workflowSummary;
@@ -1487,8 +1498,10 @@ function backup(){
    // A valid backup is only inspected; no storage writes during this phase.
    const original=restore.snapshot(localStorage);
    const corrupt=backupStorageIssues();
-   const current=key=>{try{return readBackupStore(key)}catch{return{}}};
-   const existing={command:current(KEY),hub:current(HUB),automations:current(AUTOS),studio:current(STUDIO)};
+   // Parse exactly the captured baseline, not a second potentially newer read.
+   const current=index=>{try{const raw=original[index];const value=raw===null?{}:JSON.parse(raw);return value&&typeof value==='object'&&!Array.isArray(value)?value:{}}catch{return{}}};
+   const existing={command:current(0),hub:current(1),automations:current(2),studio:current(3)};
+   if(!restore.unchanged(localStorage,original)){message.textContent='Des données ont changé pendant la comparaison. Relance la vérification.';return;}
    const report=restore.compare(data,existing);
    const baseCatalog=ctx.projects.filter(p=>p&&typeof p.id==='string'&&!p.id.startsWith('custom-'));
    const integrity=window.CONTROL_DATA_AUDIT?.inspectBackup(data,baseCatalog.length?{catalogProjects:baseCatalog}:{});

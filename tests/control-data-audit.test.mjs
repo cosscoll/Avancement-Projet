@@ -300,3 +300,8 @@ test('client audit links focus local records without exposing them elsewhere',()
  const result=ctx.module.exports.inspectBackup({command:{actions:[],missions:[{id:'m1',project:'not-in-file',status:'error'}],goalPlans:[{id:'g1',project:'not-in-file',steps:[{criterion:'a'},{criterion:'b'}]}]},hub:{}});
  assert.equal(result.counts.errors,0);assert.equal(result.counts.warnings,0);
  });
+
+test('supported blocked/review tasks are not flagged as unknown, missing state is reported',()=>{
+ const result=ctx.module.exports.inspect({actions:[{id:'blocked',title:'Blocked',status:'blocked'},{id:'review',title:'Review',status:'review'},{id:'missing',title:'Missing'}]});
+ assert.equal(result.issues.filter(x=>x.code==='unknown_status').length,1);assert.equal(result.issues.find(x=>x.code==='unknown_status').id,'missing');
+});

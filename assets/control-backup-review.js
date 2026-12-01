@@ -12,6 +12,33 @@ function fitsBackupSize(bytes){return Number.isSafeInteger(bytes)&&bytes>0&&byte
 const storeKeys=Object.freeze(['control-command-v1','control-hub-v2','control-automations-v1','control-ai-studio-v1']);
 const safeObject=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
 function amount(v){return Array.isArray(v)?v.length:0}
+// The live Hub uses top-level project IDs, not the historical hub.projects map.
+// Use wrapper IDs without exposing project keys, values or titles in the result.
+const HUB_META=new Set(['custom','projects','uxRecent']);
+function workspaceRecords(hub){
+ return Object.entries(safeObject(hub)?hub:{}).filter(([key,value])=>!HUB_META.has(key)&&safeObject(value)).map(([id,value])=>({id,value}));
+}
+function mapRecords(value){return safeObject(value)?Object.entries(value).map(([id,value])=>({id,value})):[]}
+function automationRecords(automations){return (Array.isArray(automations?.extra)?automations.extra:[]).map(row=>({id:safeObject(row)?row.uid:null,value:row}))}
+function rulesRecords(command){return typeof command?.globalRules==='string'?[{id:'global-rules',value:command.globalRules}]:[]}
+function hubScopeIssues(hub){
+ if(!safeObject(hub))return ['structure'];
+ const issues=[];
+ if(Object.hasOwn(hub,'uxRecent')&&(!Array.isArray(hub.uxRecent)||hub.uxRecent.some(v=>typeof v!=='string')))issues.push('recent');
+ for(const [key,value] of Object.entries(hub)){
+  if(HUB_META.has(key))continue;
+  if(!safeObject(value)){issues.push('workspace');continue}
+  for(const field of ['chats','links','pilotChat','agents']){
+   if(Object.hasOwn(value,field)&&(!Array.isArray(value[field])||value[field].some(row=>!safeObject(row))))issues.push('collection');
+  }
+  if(Object.hasOwn(value,'customProviders')&&(!Array.isArray(value.customProviders)||value.customProviders.some(v=>typeof v!=='string')))issues.push('providers');
+  for(const field of ['spaces','reports']){
+   if(Object.hasOwn(value,field)&&(!safeObject(value[field])||Object.values(value[field]).some(row=>field==='spaces'?typeof row!=='string':!safeObject(row))))issues.push('map');
+  }
+  for(const field of ['memo','projectUrl'])if(Object.hasOwn(value,field)&&typeof value[field]!=='string')issues.push('text');
+ }
+ return [...new Set(issues)];
+}
 function list(data){
  const command=safeObject(data?.command)?data.command:{};
  const hub=safeObject(data?.hub)?data.hub:{};
@@ -21,7 +48,11 @@ function list(data){
  const projectCount=safeObject(hub.projects)?Object.keys(hub.projects).length:amount(hub.projects);
  const customProjects=amount(hub.custom);
  const automationCount=amount(automations.entries)||amount(automations.automations)||amount(automations.drafts);
- result.push({key:'projects',label:'Espaces projets enregistrés',after:projectCount});
+ result.push({key:'projects',label:'Espaces projets (ancien format)',after:projectCount});
+ result.push({key:'workspace-records',label:'Contenu des espaces projets',after:workspaceRecords(hub).length});
+ result.push({key:'automation-local',label:'Fiches d’automatisation locales',after:automationRecords(automations).length});
+ result.push({key:'automation-edits',label:'Brouillons d’automatisation modifiés',after:mapRecords(automations.edits).length});
+ result.push({key:'global-rules',label:'Règles générales de CONTROL',after:rulesRecords(command).length});
  result.push({key:'custom-projects',label:'Projets personnalisés',after:customProjects});
  for(const [bucket,label] of [['imports','Conversations du Studio IA'],['memories','Mémoires du Studio IA'],['agents','Agents du Studio IA']])result.push({key:'studio-'+bucket,label,after:amount(studio[bucket])});
  result.push({key:'automations',label:'Brouillons de programmation',after:automationCount});
@@ -65,6 +96,10 @@ function compare(next,current){
   if(BUCKETS.some(b=>b[0]===x.key)){
    return {...x,before:oldCount,...compareRecords(next.command[x.key],previous.command?.[x.key])};
   }
+  if(x.key==='workspace-records')return {...x,before:oldCount,...compareRecords(workspaceRecords(next.hub),workspaceRecords(previous.hub))};
+  if(x.key==='automation-local')return {...x,before:oldCount,...compareRecords(automationRecords(next.automations),automationRecords(previous.automations))};
+  if(x.key==='automation-edits')return {...x,before:oldCount,...compareRecords(mapRecords(next.automations.edits),mapRecords(previous.automations?.edits))};
+  if(x.key==='global-rules')return {...x,before:oldCount,...compareRecords(rulesRecords(next.command),rulesRecords(previous.command))};
   if(x.key==='custom-projects'){
    return {...x,before:oldCount,...compareRecords(next.hub.custom,previous.hub?.custom)};
   }
@@ -155,5 +190,5 @@ function safeImportError(error){
  }
  return 'Impossible de lire cette sauvegarde. Vérifie qu’il s’agit d’un fichier CONTROL complet et compatible.';
 }
-window.CONTROL_BACKUP_REVIEW=Object.freeze({compare,snapshot,unchanged,applyTransaction,safeImportError,storeKeys,BUCKETS,MAX_BACKUP_BYTES,fitsBackupSize});
+window.CONTROL_BACKUP_REVIEW=Object.freeze({compare,snapshot,unchanged,applyTransaction,safeImportError,hubScopeIssues,storeKeys,BUCKETS,MAX_BACKUP_BYTES,fitsBackupSize});
 })();

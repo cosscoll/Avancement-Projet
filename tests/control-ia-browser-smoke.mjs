@@ -1129,6 +1129,17 @@ try{
  await js("document.querySelector('#import-cancel').click()");
  assert.equal(await js("document.querySelector('#import-preview').hidden"),true);
  log('backup detects same-count content edits and shows only redacted change counts');
+ // Real Hub scopes and local automation drafts are part of the backup.
+ await js("(()=>{const original=JSON.parse(localStorage.getItem('control-hub-v2')||'{}');const current={...original,'backup-test-scope':{memo:'PRIVATE-OLD-MEMO',chats:[],links:[]}};localStorage.setItem('control-hub-v2',JSON.stringify(current));const hub={...current,'backup-test-scope':{memo:'PRIVATE-NEW-MEMO',chats:[],links:[]}};const command=JSON.parse(localStorage.getItem('control-command-v1'));const automations=JSON.parse(localStorage.getItem('control-automations-v1')||'{}');window.__scopeBefore=JSON.stringify(current);const dt=new DataTransfer();dt.items.add(new File([JSON.stringify({format:'control-v2-plain',data:{command,hub,automations}})],'scope-diff.json',{type:'application/json'}));const form=document.querySelector('#import-data');form.elements.file.files=dt.files;form.requestSubmit()})()");
+ await ready(()=>js("!document.querySelector('#import-preview').hidden"),10000)();
+ assert.match(await js("Array.from(document.querySelectorAll('.backup-diff-table tbody tr')).find(r=>r.textContent.includes('Contenu des espaces projets'))?.lastElementChild.textContent"),/^1$/);
+ assert.doesNotMatch(await js("document.querySelector('#import-comparison').textContent"),/PRIVATE-OLD-MEMO|PRIVATE-NEW-MEMO|backup-test-scope/);
+ assert.equal(await js("localStorage.getItem('control-hub-v2')"),await js("window.__scopeBefore"));
+ await js("document.querySelector('#import-cancel').click();delete window.__scopeBefore");
+ await js("(()=>{const command=JSON.parse(localStorage.getItem('control-command-v1'));const hub={'broken-scope':{chats:{bad:true}}};const dt=new DataTransfer();dt.items.add(new File([JSON.stringify({format:'control-v2-plain',data:{command,hub,automations:{}}})],'broken-scope.json',{type:'application/json'}));const form=document.querySelector('#import-data');form.elements.file.files=dt.files;form.requestSubmit()})()");
+ await ready(()=>js("document.querySelector('#import-status').textContent.includes('Impossible de lire')"),10000)();
+ assert.equal(await js("document.querySelector('#import-preview').hidden"),true);
+ log('CONTROL 58: workspace content diff is private and malformed nested project scopes cannot be restored');
 
 
 
