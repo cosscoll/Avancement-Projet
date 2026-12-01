@@ -202,6 +202,32 @@ function deleteThread(state,agentId,threadId){
  if(a.threads.length<=1)throw Error('Conserve au moins une discussion par assistant.');
  return {...a,threads:a.threads.filter(t=>t.id!==threadId)};
 }
+// Search archived messages, not live accounts. Return exact positions for
+// the reader and the approved-memory workflow, including messages beyond the last 80.
+function searchArchives(state,query='',provider='',limit=160){
+ const normalize=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('fr').trim();
+ const term=normalize(String(query??'').slice(0,120)),allowed=['','chatgpt','claude','gemini'];
+ if(!allowed.includes(provider))return {total:0,results:[]};
+ const rows=[];
+ for(const c of list(state?.imports)){
+  if(!c||!safeId(c.id)||provider&&c.provider!==provider)continue;
+  const titleMatch=!term||normalize(c.title).includes(term)||normalize(c.provider).includes(term);
+  const hits=[];
+  if(term)for(let i=0;i<list(c.messages).length;i++)if(normalize(c.messages[i]?.content).includes(term))hits.push(i);
+  if(titleMatch||hits.length)rows.push({id:c.id,title:c.title,provider:c.provider,messageCount:c.messages.length,hitCount:hits.length,firstIndex:hits.length?hits[0]:null});
+ }
+ const max=Number.isInteger(limit)?Math.max(1,Math.min(180,limit)):160;
+ return {total:rows.length,results:rows.slice(0,max)};
+}
+function archiveWindow(state,id,page=0,focus=null){
+ const c=list(state?.imports).find(x=>x?.id===id);
+ if(!c||!Array.isArray(c.messages)||!c.messages.length)return null;
+ const size=80,total=c.messages.length,pages=Math.ceil(total/size);
+ if(focus!==null&&(!Number.isInteger(focus)||focus<0||focus>=total))return null;
+ const selected=focus!==null?Math.floor(focus/size):Math.max(0,Math.min(pages-1,Number.isInteger(page)?page:0));
+ const start=selected*size,end=Math.min(total,start+size);
+ return {id:c.id,page:selected,pages,total,start,end,focus,rows:c.messages.slice(start,end).map((m,i)=>({role:m.role,content:m.content,index:start+i}))};
+}
 function contextTerms(value){
  const stop=new Set(['dans','avec','pour','quel','quelle','quels','quelles','comment','pourquoi','est','sont','les','des','une','aux','sur','par','mon','mes','notre','nous','vous','que','qui','quoi','faire','peux','peut','cette','ces','plus','tout','tous','etre']);
  const norm=String(value??'').slice(0,1400).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
@@ -258,7 +284,7 @@ function validContextReceipt(receipt){
 function receiptDetails(state,agent,receipt){
  if(!validContextReceipt(receipt))return null;
  const memories=receipt.memories.map(ref=>{const m=list(state.memories).find(m=>m.id===ref.id&&(m.projectId==='general'||m.projectId===agent.projectId)&&list(agent.memoryIds).includes(m.id));return {title:m?m.title:'Mémoire retirée ou inaccessible',version:ref.version,changed:!!m&&Math.max(1,Number(m.version)||1)!==ref.version,available:!!m}});
- const archives=receipt.archives.map(ref=>{const c=list(state.imports).find(c=>c.id===ref.id&&list(agent.conversationIds).includes(c.id));return {title:c?c.title:'Archive retirée ou inaccessible',provider:c?c.provider:'',messageIndices:ref.messageIndices.slice(),available:!!c&&ref.messageIndices.every(i=>i<c.messages.length)}});
+ const archives=receipt.archives.map(ref=>{const c=list(state.imports).find(c=>c.id===ref.id&&list(agent.conversationIds).includes(c.id));return {id:c&&ref.messageIndices.every(i=>i<c.messages.length)?c.id:null,title:c?c.title:'Archive retirée ou inaccessible',provider:c?c.provider:'',messageIndices:ref.messageIndices.slice(),available:!!c&&ref.messageIndices.every(i=>i<c.messages.length)}});
  return {memories,archives,memoriesOmitted:receipt.memoriesOmitted,archivesOmitted:receipt.archivesOmitted,instructionsTruncated:receipt.instructionsTruncated,configChanged:Math.max(1,Number(agent.configVersion)||1)!==receipt.configVersion};
 }
 
@@ -327,5 +353,5 @@ function backupComparison(previous,next){
  const countThreads=s=>list(s.agents).reduce((sum,a)=>sum+list(a.threads).length,0);
  return {before:{imports:list(before.imports).length,memories:list(before.memories).length,agents:list(before.agents).length,threads:countThreads(before)},after:{imports:next.imports.length,memories:next.memories.length,agents:next.agents.length,threads:countThreads(next)}};
 }
-window.CONTROL_AI_STUDIO_CORE=Object.freeze({KEY,read,write,parse,importRows,memory,agent,editMemory,editAgent,renameThread,deleteThread,searchThreads,context,contextReport,contextReceipt,receiptDetails,validContextReceipt,empty,parseBackup,backupComparison,validateBackupState});
+window.CONTROL_AI_STUDIO_CORE=Object.freeze({KEY,read,write,parse,importRows,memory,agent,editMemory,editAgent,renameThread,deleteThread,searchThreads,context,contextReport,contextReceipt,receiptDetails,validContextReceipt,searchArchives,archiveWindow,empty,parseBackup,backupComparison,validateBackupState});
 })();

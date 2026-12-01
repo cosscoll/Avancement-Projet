@@ -342,3 +342,15 @@ test('nested corrupt Studio data is not silently loaded or written',()=>{
  const loaded=x.read(store);assert.equal(loaded.state,null);assert.ok(loaded.error);
  assert.throws(()=>x.write(store,bad,loaded.raw));assert.equal(store.getItem(x.KEY),JSON.stringify(bad));
 });
+
+test('archive search finds accent-insensitive older messages and opens their exact page and position',()=>{
+ const s=fresh();
+ s.imports.push({id:'old-chat',provider:'claude',title:'Historique',messages:Array.from({length:203},(_,i)=>({role:i%2?'assistant':'user',content:i===3?'Décision confidentielle à retrouver':'Message '+i}))});
+ s.imports.push({id:'another',provider:'chatgpt',title:'Décision',messages:[{role:'user',content:'Exemple'}]});
+ const search=x.searchArchives(s,'decision','claude');
+ assert.equal(search.total,1);assert.equal(search.results[0].firstIndex,3);assert.equal(search.results[0].hitCount,1);
+ const first=x.archiveWindow(s,'old-chat',0,3);assert.equal(first.start,0);assert.equal(first.rows[3].index,3);assert.equal(first.pages,3);
+ const last=x.archiveWindow(s,'old-chat',99);assert.equal(last.start,160);assert.equal(last.end,203);assert.equal(last.rows.at(-1).index,202);
+ assert.equal(x.archiveWindow(s,'old-chat',0,203),null);assert.equal(x.archiveWindow(s,'unknown'),null);
+ const m=x.memory(s,{title:'Décision',content:first.rows[3].content,conversationId:'old-chat',projectId:'ucp',sourceMessageIndex:first.rows[3].index,sourceRole:first.rows[3].role});assert.equal(m.sourceMessageIndex,3);
+});

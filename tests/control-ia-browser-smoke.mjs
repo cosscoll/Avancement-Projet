@@ -1798,6 +1798,20 @@ try{
  await ready(()=>js("!!document.querySelector('#as-chat-message:not(:disabled)')"),6000)();
  await js("(()=>{document.querySelector('#as-chat-message').value='Seconde question';document.querySelector('#as-chat-form').requestSubmit()})()");
  await ready(()=>js("!!window.__fakeWorker?.last&&window.__fakeWorker.last.action==='generate'"),6000)();
+ // Deliver a synthetic reply through the real worker handler, then verify its
+ // stored receipt and the archive navigation. No model download or generated claim.
+ await js("window.__fakeWorker.onmessage({data:{type:'answer',requestId:window.__fakeWorker.last.requestId,text:'Réponse fictive de recette'}})");
+ await ready(()=>js("!!document.querySelector('.as-message-receipt')"),6000)();
+ const receipt=await js("(()=>{const s=JSON.parse(localStorage.getItem('control-ai-studio-v1'));return s.agents[0].threads[0].messages.at(-1).contextReceipt})()");
+ assert.equal(receipt.version,1);assert.equal(receipt.configVersion,4);assert.equal(receipt.memories.length,1);assert.ok(receipt.archives.length>=1);
+ assert.doesNotMatch(JSON.stringify(receipt),/Nouvelle directive UX|Seconde source/);
+ await js("document.querySelector('.as-message-receipt').open=true;document.querySelector('[data-as-receipt-archive]').click()");
+ await ready(()=>js("!!document.querySelector('#as-reader .as-found-message')"),6000)();
+ assert.equal(await js("Number(document.querySelector('#as-reader .as-found-message').dataset.asArchiveMessage)"),receipt.archives[0].messageIndices[0]);
+ await js("document.querySelector('[data-as-tab=agents]').click()");
+ await ready(()=>js("!!document.querySelector('#as-chat-message')"),6000)();
+ await js("document.querySelector('#as-chat-message').value='Troisième question';document.querySelector('#as-chat-form').requestSubmit()");
+ await ready(()=>js("window.__fakeWorker?.last?.question==='Troisième question'"),6000)();
  await js("window.__oldWorker=window.__fakeWorker");
  await js("document.querySelector('[data-as-tab=memories]').click()");
  await ready(()=>js("!!document.querySelector('[data-as-delete-memory]')"),6000)();
@@ -1807,6 +1821,10 @@ try{
  assert.equal(await js("JSON.parse(localStorage.getItem('control-ai-studio-v1')).agents[0].memoryIds.length"),0);
  await js("window.__oldWorker.onmessage({data:{type:'answer',requestId:window.__oldWorker.last.requestId,text:'STALE-RESPONSE-MEMORY'}})");
  assert.equal(await js("JSON.stringify(JSON.parse(localStorage.getItem('control-ai-studio-v1'))).includes('STALE-RESPONSE-MEMORY')"),false);
+ await js("document.querySelector('[data-as-tab=agents]').click()");
+ await ready(()=>js("!!document.querySelector('.as-message-receipt')"),6000)();
+ assert.match(await js("document.querySelector('.as-message-receipt').textContent"),/Mémoire retirée ou inaccessible/);
+ log('CONTROL 63: persistent synthetic reply receipt, exact archive jump and revocation');
  await js("(()=>{window.Worker=window.__origWorker;delete window.__origWorker;delete window.__oldWorker;delete window.__fakeWorker})()");
  log('In-flight local model replies are discarded on agent edits and memory revocations');
 
