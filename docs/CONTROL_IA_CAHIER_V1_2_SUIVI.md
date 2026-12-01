@@ -1,3 +1,7 @@
+## 1er décembre 2026 — CONTROL 45 : qualification des retours de recette locale
+
+Dix missions, trois résultats exclusifs (réussie, essayée mais bloquée, non essayée), compteur réactif des réussites et ventilation des autres résultats. Le rapport JSON v1 conserve le champ historique `terminee` et ajoute `statut` par mission. Aucune lecture des données CONTROL, persistance du formulaire ou transmission automatique. PWA v137. Treize contrôles ciblés (DOM simulé, structure, compilation, version) réussis. CI native, publication et test Chromium sur la version finale non confirmés ; recette physique, comptes Cloud et connecteurs IA toujours non validés. Aucun critère global déclaré accepté sans preuve réelle.
+
 ## 3 novembre 2026 — CONTROL 04 : refonte visible de l'accueil
 
 **Livraison réelle sur `main` :** refonte perceptible immédiatement de la page d'accueil personnelle, et non seulement un ajout interne. Le bandeau passe de « Interface V3 » à **« Vue 04 · Nouveau »**. La nouvelle présentation comprend une typographie et une hiérarchie revues, un grand panneau de recherche bleu foncé, une grille de cinq raccourcis distincts, un bloc « Reprendre mon travail » et trois indicateurs calculés depuis les données *locales* (projets accessibles, actions à traiter, agents créés sur cet appareil). Si les données sont illisibles, le compteur affiche « — » sans annoncer de faux chiffres.

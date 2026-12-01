@@ -1,8 +1,12 @@
 **Charte graphique CONTROL :** [contrat « Simple & Humain »](docs/CONTROL_CHARTE_APPLICATIVE_2026_11_06.md) — palette, composants, pages et contrôles visuels.
 
+## CONTROL 45 — Recette locale V1 : résultats par mission (1er décembre 2026)
+
+[Guide des dix missions](testeurs.html) : chaque testeur peut signaler une mission réussie, bloquée ou non essayée. Le rapport JSON conserve `terminee` et ajoute `statut` pour identifier les blocages sans confondre absence de test et échec. Aucun stockage du formulaire ni transfert automatique. PWA v137. [Code sur main](https://github.com/cosscoll/Avancement-Projet/commit/b6624ec49884ad68a78c047468832af47101bcf0) ; 13 contrôles ciblés passés, recette Chromium et publication publique à confirmer. Les preuves historiques ci-dessous ne certifient pas cette version.
+
 ## CONTROL — Première campagne de tests utilisateurs préparée (6 novembre 2026)
 
-**Test encadré de l’application locale :** [Ouvrir les six missions](testeurs.html). Le guide est accessible depuis l'accueil, sans inscription Cloud ; il fournit une archive ChatGPT **entièrement fictive** et permet à chaque testeur de télécharger un retour structuré (6 accomplissements, appareil, facilité 1–5, blocages) sans envoi réseau ni lecture des autres données du navigateur.
+**Test encadré de l’application locale :** [Ouvrir le guide actualisé](testeurs.html). Le guide est accessible depuis l'accueil, sans inscription Cloud ; il fournit une archive ChatGPT **entièrement fictive** et permet à chaque testeur de télécharger un retour structuré (6 accomplissements, appareil, facilité 1–5, blocages) sans envoi réseau ni lecture des autres données du navigateur.
 
 **Preuves :** [800/800 tests qualité](https://github.com/cosscoll/Avancement-Projet/actions/runs/42213250878) ; [test navigateur sur le site publié](https://github.com/cosscoll/Avancement-Projet/actions/runs/42213333846) : guide affiché à 320 px, sans débordement, fonctionnel après mise hors ligne, cache PWA v106 ; [déploiement Pages](https://github.com/cosscoll/Avancement-Projet/actions/runs/42213250581). Les testeurs doivent utiliser des **données fictives**, idéalement dans une fenêtre privée. Les sauvegardes et conversations locales ne sont pas chiffrées ; le compte rendu ne doit pas contenir de secrets ni de fichier de sauvegarde.
 

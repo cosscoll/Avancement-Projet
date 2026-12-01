@@ -4242,5 +4242,68 @@
       "Aucune automatisation ni notification activée."
     ],
     "next": "Renforcer la validation des structures imbriquées et les parcours de récupération, puis recette navigateur et validation V1."
+  },
+  {
+    "schema_version": 2,
+    "id": "control-ia-20261201-pilot-outcomes-v137",
+    "started_at": "2026-12-01T07:39:00Z",
+    "ended_at": "2026-12-01T07:41:08Z",
+    "summary": "CONTROL 45 : recette locale V1, trois résultats exclusifs pour chacune des dix missions ; rapport JSON enrichi, PWA v137.",
+    "objectives": [
+      {
+        "before": "Un seul résultat binaire ne distinguait pas une mission bloquée d'une mission non essayée.",
+        "after": "Trois états explicites, compteurs réactifs, résultat structuré rétrocompatible.",
+        "acceptance": "13 contrôles ciblés passés ; recette réelle à confirmer."
+      }
+    ],
+    "done": [
+      "Guide de dix missions avec choix exclusifs et compteurs.",
+      "Rapport JSON v1 enrichi sans transmission ni stockage.",
+      "Tests ciblés et scénarios Chromium mis à jour.",
+      "Version 137 enregistrée directement dans main."
+    ],
+    "blockers": [
+      "Publication et CI finale non confirmées.",
+      "Recette physique et Cloud A/B non validés."
+    ],
+    "quality": {
+      "ci": "not_verified",
+      "real_browser_verified": false,
+      "checks_run": [
+        "13 contrôles ciblés DOM simulé, structure, compilation et version"
+      ],
+      "checks_passed": [
+        "13/13 contrôles ciblés"
+      ],
+      "checks_failed": [],
+      "limitations": [
+        "Suite native complète et navigateur réel non exécutés dans cette session."
+      ]
+    },
+    "deliverables": [
+      {
+        "name": "Guide de recette CONTROL 45",
+        "kind": "code",
+        "stage": "merged",
+        "repository": "cosscoll/Avancement-Projet",
+        "ref": "b6624ec49884ad68a78c047468832af47101bcf0",
+        "url": "https://github.com/cosscoll/Avancement-Projet/commit/b6624ec49884ad68a78c047468832af47101bcf0",
+        "online_url": null,
+        "online_verified_at": null
+      }
+    ],
+    "links": [
+      {
+        "label": "Commit CONTROL 45",
+        "url": "https://github.com/cosscoll/Avancement-Projet/commit/b6624ec49884ad68a78c047468832af47101bcf0"
+      }
+    ],
+    "incidents": [],
+    "critique": [
+      "Les résultats restent déclaratifs : une mission cochée n'est pas une preuve indépendante de fonctionnement.",
+      "Aucun critère Cloud ou recette physique accepté.",
+      "Aucune automatisation activée."
+    ],
+    "next": "Renforcer la validation des structures imbriquées et les parcours de récupération, puis vérifier CI et Chromium et collecter les retours du pilote."
   }
 ]

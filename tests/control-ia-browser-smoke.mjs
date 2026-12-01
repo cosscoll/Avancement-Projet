@@ -1712,6 +1712,7 @@ try{
  assert.equal(pilot.tasks,10);
  assert.equal(pilot.report.steps.length,10);
  assert.equal(pilot.report.steps.some(x=>x.terminee),false);
+ assert.ok(pilot.report.steps.every(x=>x.statut==='not_attempted'));
  assert.equal(pilot.report.ease,null);
  assert.equal(pilot.report.device,'non_precise');
  assert.equal(pilot.download,true);
@@ -1722,16 +1723,20 @@ try{
  assert.equal(pilotTheme.loaded,true);
 
  assert.match(pilot.url,/testeurs\.html$/);
- await js("(()=>{const x=document.querySelector('[data-pilot-check]');x.checked=true;x.dispatchEvent(new Event('change',{bubbles:true}))})()");
+ await js("document.querySelector('[data-pilot-blocked]').click()");
+ assert.equal(await js("window.CONTROL_PILOT_REPORT.collect().steps[0].statut"),'blocked');
+ await js("document.querySelector('[data-pilot-check]').click()");
+ assert.equal(await js("window.CONTROL_PILOT_REPORT.collect().steps[0].statut"),'success');
+ assert.equal(await js("document.querySelector('[data-pilot-blocked]').checked"),false);
  assert.equal((await js("document.querySelector('#pilot-progress').textContent")).trim(),'1 / 10');
  assert.equal(await js("window.CONTROL_PILOT_REPORT.collect().steps[0].terminee"),true);
  await command('Emulation.setDeviceMetricsOverride',{width:320,height:780,deviceScaleFactor:1,mobile:true});
  const pilotMobile=await js("({body:document.documentElement.scrollWidth,screen:innerWidth,link:[...document.querySelectorAll('a')].some(a=>a.getAttribute('href')==='index.html#/control/aistudio')})");
  assert.ok(pilotMobile.body<=pilotMobile.screen+2,'Tester guide must not overflow at 320px');
  assert.ok(pilotMobile.link,'Tester guide must link to real assistant screen');
- log('CONTROL pilot guide: six real missions, optional feedback, responsive 320px');
+ log('CONTROL pilot guide: ten missions, three outcomes, optional feedback, responsive 320px');
  // The guide itself registers the PWA, even when it is a participant's first page.
- await ready(()=>js("(async()=>{if(!navigator.serviceWorker?.controller)return false;const keys=await caches.keys();if(!keys.includes('control-shell-v136'))return false;const cache=await caches.open('control-shell-v136');return !!(await cache.match(new URL('./testeurs.html',location.href)))&&!!(await cache.match(new URL('./assets/control-test-pilot.js',location.href)))})()"),30000)();
+ await ready(()=>js("(async()=>{if(!navigator.serviceWorker?.controller)return false;const keys=await caches.keys();if(!keys.includes('control-shell-v137'))return false;const cache=await caches.open('control-shell-v137');return !!(await cache.match(new URL('./testeurs.html',location.href)))&&!!(await cache.match(new URL('./assets/control-test-pilot.js',location.href)))})()"),30000)();
  await command('Network.enable');
  await command('Network.emulateNetworkConditions',{offline:true,latency:0,downloadThroughput:0,uploadThroughput:0});
  await command('Page.reload',{ignoreCache:false});
