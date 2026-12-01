@@ -662,5 +662,38 @@
         "url": "https://cosscoll.github.io/Banque-Outils-IA/outils/cadrage-site.html"
       }
     ]
+  },
+  {
+    "id": "banque-ia-20261201T145606Z-cartographe-flux-v01",
+    "started_at": "2026-12-01T14:56:06Z",
+    "ended_at": "2026-12-01T15:03:56.641Z",
+    "summary": "Sprint A-01/A-02 : Cartographe du flux V1 public et candidat privé Automatisation V0.1. PR #24, 13 fichiers, CI réussie, fusion et déploiement Pages réussis ; recette publique finale en cours au dernier contrôle.",
+    "done": [
+      "Outil public : 3 cas fictifs, 5 hypothèses, 3 décisions humaines, 7 résultats, historique local des doublons, journal, exports documentaires Markdown et JSON.",
+      "Tests Node 45 combinaisons, choix invalides et échappement ; Chromium sur 4 largeurs, exports, branches, sans JavaScript ; aucun appel réel.",
+      "Candidat privé : 23 fichiers, 10 modèles distincts, 3 cas commentés, atelier HTML autonome, guide, checklist, recette et notice droits/support. 79 contrôles Chromium par set_content réussis, dont 70 combinaisons métier, 22 empreintes vérifiées, SHA-256 archive 9c5405e268343a4ce68dcc79bbc2e4c9f67409daf45c79e95ee28124b63649d6.",
+      "PR #24 fusionnée sur SHA 1732a4bd99a7de34a85d290a825a5ef1796e0ad0 ; Pages success ; workflow public étendu aux 3 assistants, résultat final non encore confirmé.",
+      "État CONTROL et cahier des charges actualisés."
+    ],
+    "blockers": [
+      "Recette publique de production en cours au dernier contrôle : ne pas déclarer le résultat final sans preuve.",
+      "Kit privé testé avec Chromium par injection HTML, pas d'ouverture directe file:// ni tests sur appareils physiques ou Safari.",
+      "Aucune automatisation réelle ni intégration de connecteur ; pas de preuve de fonctionnement d'un connecteur ou d'idempotence réelle. Recettes humaines, droits, support et autorisation commerciale non acquis."
+    ],
+    "next": "Confirmer la recette publique #46674324082 ; développer Design & visuels, outil de brief graphique et premier kit privé, avec exports et contrôles techniques.",
+    "links": [
+      {
+        "label": "PR #24",
+        "url": "https://github.com/cosscoll/Banque-Outils-IA/pull/24"
+      },
+      {
+        "label": "Recette publique",
+        "url": "https://github.com/cosscoll/Banque-Outils-IA/actions/runs/46674324082"
+      },
+      {
+        "label": "Cartographe du flux",
+        "url": "https://cosscoll.github.io/Banque-Outils-IA/outils/cartographe-flux.html"
+      }
+    ]
   }
 ]
