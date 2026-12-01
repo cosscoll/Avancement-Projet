@@ -23,21 +23,30 @@ function normalizeReport(report){
  const ease=Number.isInteger(report.ease)&&report.ease>=1&&report.ease<=5?report.ease:null;
  return {date:new Date(report.date).toISOString(),version,device,ease,steps:missions.map(mission=>({mission,statut:byMission.get(mission)}))};
 }
-function summarize(reports){
- const rows=missions.map(mission=>({mission,success:0,blocked:0,not_attempted:0,attempted:0,blockedRate:null}));
- const versions=new Map(),seen=new Set();let duplicates=0,invalid=0,ratings=0,ratingSum=0;
+function prepareReports(reports){
+ const seen=new Set(),valid=[];let duplicates=0,invalid=0;
  for(const raw of reports){
   let report;try{report=normalizeReport(raw)}catch{invalid++;continue}
-  // Only identical normalized report metadata/outcomes are counted once. No name or comment is retained.
-  const key=JSON.stringify(report);if(seen.has(key)){duplicates++;continue}seen.add(key);
+  const key=JSON.stringify(report);if(seen.has(key)){duplicates++;continue}seen.add(key);valid.push(report);
+ }
+ return {valid,duplicates,invalid};
+}
+function summarizePrepared(data,filters={}){
+ const rows=missions.map(mission=>({mission,success:0,blocked:0,not_attempted:0,attempted:0,blockedRate:null}));
+ const versions=new Map(),devices=new Map();let ratings=0,ratingSum=0,reports=0;
+ for(const report of data.valid){
   versions.set(report.version,(versions.get(report.version)||0)+1);
+  devices.set(report.device,(devices.get(report.device)||0)+1);
+  if((filters.version&&report.version!==filters.version)||(filters.device&&report.device!==filters.device))continue;
+  reports++;
   if(report.ease!==null){ratings++;ratingSum+=report.ease}
   report.steps.forEach((step,i)=>rows[i][step.statut]++);
  }
  for(const row of rows){row.attempted=row.success+row.blocked;row.blockedRate=row.attempted?row.blocked/row.attempted:null}
  rows.sort((a,b)=>b.blocked-a.blocked||((b.blockedRate??-1)-(a.blockedRate??-1)));
- return {reports:seen.size,duplicates,invalid,ratings,meanEase:ratings?ratingSum/ratings:null,versions:[...versions],rows};
+ return {reports,totalReports:data.valid.length,duplicates:data.duplicates,invalid:data.invalid,ratings,meanEase:ratings?ratingSum/ratings:null,versions:[...versions],devices:[...devices],rows};
 }
+function summarize(reports,filters={}){return summarizePrepared(prepareReports(reports),filters)}
 const progress=root.querySelector('#pilot-progress');
 const blockedFor=item=>root.querySelector('[data-pilot-blocked="'+item.dataset.pilotCheck+'"]');
 const outcome=item=>item.checked?'success':blockedFor(item)?.checked?'blocked':'not_attempted';
@@ -68,8 +77,36 @@ root.querySelector('#pilot-download').addEventListener('click',()=>{
 const reviewFiles=root.querySelector('#pilot-review-files');
 if(reviewFiles){
  const status=root.querySelector('#pilot-review-status'),result=root.querySelector('#pilot-review-result'),rows=root.querySelector('#pilot-review-rows');
- let generation=0;
- const clear=()=>{generation++;result.hidden=true;rows.replaceChildren();root.querySelector('#pilot-review-totals').textContent='';root.querySelector('#pilot-review-versions').textContent=''};
+ const versionSelect=root.querySelector('#pilot-review-version'),deviceSelect=root.querySelector('#pilot-review-device');
+ const deviceLabels={ordinateur:'Ordinateur',android:'Android',iphone:'iPhone',tablette:'Tablette',autre:'Autre',non_precise:'Non précisé'};
+ let generation=0,dataset=null;
+ function options(select,values,label,display){
+  select.replaceChildren();
+  const add=(value,text)=>{const option=document.createElement('option');option.value=value;option.textContent=text;select.append(option)};
+  add('',label);for(const [value,n] of values)add(value,display(value)+' ('+n+')');
+ }
+ const clear=()=>{generation++;dataset=null;result.hidden=true;rows.replaceChildren();root.querySelector('#pilot-review-totals').textContent='';root.querySelector('#pilot-review-versions').textContent='';options(versionSelect,[],'Toutes les versions',String);options(deviceSelect,[],'Tous les appareils',String)};
+ function render(){
+  if(!dataset)return;
+  const summary=summarizePrepared(dataset,{version:versionSelect.value,device:deviceSelect.value});
+  rows.replaceChildren();
+  const totals=root.querySelector('#pilot-review-totals');
+  const attempted=summary.rows.reduce((n,x)=>n+x.attempted,0),blocked=summary.rows.reduce((n,x)=>n+x.blocked,0);
+  totals.textContent=summary.reports+' / '+summary.totalReports+' rapport(s) dans cette sélection · '+attempted+' essai(s) déclarés · '+blocked+' blocage(s) · Facilité : '+(summary.meanEase===null?'non renseignée':summary.meanEase.toFixed(1)+' / 5 ('+summary.ratings+' avis)');
+  root.querySelector('#pilot-review-versions').textContent=summary.reports?'Version du guide et appareil déclarés, sans preuve de version applicative.':'Aucun rapport ne correspond aux filtres. Modifiez la sélection.';
+  if(summary.reports){
+   const labels=new Map(checks.map(c=>[c.dataset.pilotCheck,c.closest('.pilot-task')?.querySelector('h3')?.textContent||c.dataset.pilotCheck]));
+   for(const row of summary.rows){
+    const tr=document.createElement('tr');
+    for(const [i,value] of [labels.get(row.mission),row.success,row.blocked,row.not_attempted,row.blockedRate===null?'Non testé':Math.round(row.blockedRate*100)+' %'].entries()){
+     const cell=document.createElement(i===0?'th':'td');if(i===0)cell.scope='row';cell.textContent=String(value);tr.append(cell);
+    }
+    rows.append(tr);
+   }
+  }
+  result.hidden=false;
+ }
+ versionSelect.addEventListener('change',render);deviceSelect.addEventListener('change',render);
  root.querySelector('#pilot-review-clear').addEventListener('click',()=>{clear();reviewFiles.value='';status.textContent='Synthèse effacée. Aucun rapport chargé.'});
  reviewFiles.addEventListener('change',async()=>{
   clear();const run=generation,files=Array.from(reviewFiles.files||[]);
@@ -82,22 +119,13 @@ if(reviewFiles){
    try{reports.push(JSON.parse(await file.text()))}catch{rejected++}
   }
   if(run!==generation)return;
-  const summary=summarize(reports);
+  dataset=prepareReports(reports);
+  const summary=summarizePrepared(dataset);
   status.textContent=summary.reports+' rapport(s) retenu(s) · '+(summary.invalid+rejected)+' fichier(s) rejeté(s) · '+summary.duplicates+' doublon(s) de résultats ignoré(s).';
-  if(!summary.reports)return;
-  const totals=root.querySelector('#pilot-review-totals');
-  const attempted=summary.rows.reduce((n,x)=>n+x.attempted,0),blocked=summary.rows.reduce((n,x)=>n+x.blocked,0);
-  totals.textContent=attempted+' essai(s) déclarés · '+blocked+' blocage(s) · Facilité : '+(summary.meanEase===null?'non renseignée':summary.meanEase.toFixed(1)+' / 5 ('+summary.ratings+' avis)');
-  root.querySelector('#pilot-review-versions').textContent='Versions du guide : '+summary.versions.map(([version,n])=>version+' ('+n+')').join(' · ');
-  const labels=new Map(checks.map(c=>[c.dataset.pilotCheck,c.closest('.pilot-task')?.querySelector('h3')?.textContent||c.dataset.pilotCheck]));
-  for(const row of summary.rows){
-   const tr=document.createElement('tr');
-   for(const [i,value] of [labels.get(row.mission),row.success,row.blocked,row.not_attempted,row.blockedRate===null?'Non testé':Math.round(row.blockedRate*100)+' %'].entries()){
-    const cell=document.createElement(i===0?'th':'td');if(i===0)cell.scope='row';cell.textContent=String(value);tr.append(cell);
-   }
-   rows.append(tr);
-  }
-  result.hidden=false;
+  if(!summary.reports){dataset=null;return}
+  options(versionSelect,summary.versions,'Toutes les versions',String);
+  options(deviceSelect,summary.devices,'Tous les appareils',value=>deviceLabels[value]||'Non précisé');
+  render();
  });
 }
 window.CONTROL_PILOT_REPORT=Object.freeze({collect,summarize});

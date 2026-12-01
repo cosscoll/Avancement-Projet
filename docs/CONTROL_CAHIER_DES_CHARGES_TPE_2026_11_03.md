@@ -1,5 +1,9 @@
 # CONTROL — Cahier des charges TPE : priorités entrepreneur
-_Mise à jour : 1 décembre 2026 · version de travail 1.36 · ciblage indépendants et équipes de 2 à 10 personnes_
+_Mise à jour : 1 décembre 2026 · version de travail 1.37 · ciblage indépendants et équipes de 2 à 10 personnes_
+
+## CONTROL 54 — Recette V1 : analyse par version et appareil (1 décembre 2026)
+
+La synthèse locale du guide de test propose deux filtres combinables (version déclarée du guide et appareil déclaré). Les taux, essais, blocages et notes sont recalculés uniquement sur les rapports correspondants ; le nombre total de rapports uniques reste visible. Une sélection vide ne produit ni taux ni réussite fictive. Les doublons et fichiers invalides restent comptés sur l'ensemble importé. Aucun commentaire libre n'est conservé dans le jeu de données normalisé ni transmis. Version PWA 147 ; tests de régression Node et Chromium ajoutés, résultats CI et publication à vérifier. Les essais humains et physiques ainsi que les huit conditions Cloud restent non validés. Aucune automatisation ni connexion externe activée.
 
 ## CONTROL 44 — Intégrité locale et conditions de recette (1 décembre 2026)
 

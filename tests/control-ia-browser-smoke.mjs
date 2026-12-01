@@ -1776,9 +1776,17 @@ try{
  assert.equal(await js("document.querySelector('[data-pilot-blocked]').checked"),false);
  assert.equal((await js("document.querySelector('#pilot-progress').textContent")).trim(),'1 / 10');
  assert.equal(await js("window.CONTROL_PILOT_REPORT.collect().steps[0].terminee"),true);
- await js("(()=>{const a=window.CONTROL_PILOT_REPORT.collect();const b=JSON.parse(JSON.stringify(a));b.date='2035-01-01T10:00:00Z';b.steps[0].statut='blocked';b.steps[0].terminee=false;b.answers.blocages='PRIVE-NE-PAS-AFFICHER';const bad=JSON.parse(JSON.stringify(b));bad.steps[0].terminee=true;const dt=new DataTransfer();for(const [i,r] of [a,a,b,bad].entries())dt.items.add(new File([JSON.stringify(r)],'retour-'+i+'.json',{type:'application/json'}));const input=document.querySelector('#pilot-review-files');input.files=dt.files;input.dispatchEvent(new Event('change',{bubbles:true}))})()");
+ await js("(()=>{const a=window.CONTROL_PILOT_REPORT.collect();const b=JSON.parse(JSON.stringify(a));b.date='2035-01-01T10:00:00Z';b.device='android';b.guide_version='145';b.steps[0].statut='blocked';b.steps[0].terminee=false;b.answers.blocages='PRIVE-NE-PAS-AFFICHER';const bad=JSON.parse(JSON.stringify(b));bad.steps[0].terminee=true;const dt=new DataTransfer();for(const [i,r] of [a,a,b,bad].entries())dt.items.add(new File([JSON.stringify(r)],'retour-'+i+'.json',{type:'application/json'}));const input=document.querySelector('#pilot-review-files');input.files=dt.files;input.dispatchEvent(new Event('change',{bubbles:true}))})()");
  await ready(()=>js("!document.querySelector('#pilot-review-result').hidden"),10000)();
  assert.match(await js("document.querySelector('#pilot-review-status').textContent"),/2 rapport\(s\) retenu\(s\).*1 fichier\(s\) rejeté\(s\).*1 doublon/);
+ assert.match(await js("document.querySelector('#pilot-review-rows tr').textContent"),/50 %/);
+ await js("(()=>{const s=document.querySelector('#pilot-review-device');s.value='android';s.dispatchEvent(new Event('change'))})()");
+ assert.match(await js("document.querySelector('#pilot-review-totals').textContent"),/1 \/ 2 rapport/);
+ assert.match(await js("document.querySelector('#pilot-review-rows tr').textContent"),/100 %/);
+ await js("(()=>{const s=document.querySelector('#pilot-review-version');s.value=window.CONTROL_PILOT_REPORT.collect().guide_version;s.dispatchEvent(new Event('change'))})()");
+ assert.match(await js("document.querySelector('#pilot-review-versions').textContent"),/Aucun rapport/);
+ assert.equal(await js("document.querySelector('#pilot-review-rows').children.length"),0);
+ await js("(()=>{for(const id of ['pilot-review-version','pilot-review-device']){const s=document.querySelector('#'+id);s.value='';s.dispatchEvent(new Event('change'))}})()");
  assert.match(await js("document.querySelector('#pilot-review-rows tr').textContent"),/50 %/);
  assert.doesNotMatch(await js("document.querySelector('#analyse-retours').textContent"),/PRIVE-NE-PAS-AFFICHER/);
  await js("document.querySelector('#pilot-review-clear').click()");assert.equal(await js("document.querySelector('#pilot-review-result').hidden"),true);

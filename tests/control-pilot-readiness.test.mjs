@@ -76,6 +76,14 @@ test('Report exports only the intentional feedback fields and progress is reacti
  const bad=JSON.parse(JSON.stringify(second));bad.steps[0].terminee=true;
  const summary=window.CONTROL_PILOT_REPORT.summarize([report,report,second,bad]);
  assert.equal(summary.reports,2);assert.equal(summary.duplicates,1);assert.equal(summary.invalid,1);
+ const other=JSON.parse(JSON.stringify(second));other.device='iphone';other.guide_version='145';
+ const cohort=window.CONTROL_PILOT_REPORT.summarize([report,other,other,bad],{device:'iphone',version:'145'});
+ assert.equal(cohort.reports,1);assert.equal(cohort.totalReports,2);assert.equal(cohort.duplicates,1);assert.equal(cohort.invalid,1);
+ assert.equal(cohort.rows.find(x=>x.mission==='create-project').blockedRate,1);
+ assert.equal(cohort.meanEase,4);assert.equal(cohort.devices.length,2);
+ const empty=window.CONTROL_PILOT_REPORT.summarize([report,other],{device:'iphone',version:report.guide_version});
+ assert.equal(empty.reports,0);assert.equal(empty.meanEase,null);assert.ok(empty.rows.every(x=>x.blockedRate===null));
+ assert.doesNotMatch(JSON.stringify(cohort),/Contenu privé/);
  assert.equal(summary.rows[0].mission,'create-project');assert.equal(summary.rows[0].blockedRate,0.5);assert.equal(summary.rows.find(x=>x.mission==='create-task').blockedRate,null);
  assert.doesNotMatch(JSON.stringify(summary),/Contenu privé|Le menu de recherche/);
  const legacy=JSON.parse(JSON.stringify(report));delete legacy.guide_version;legacy.steps.forEach(x=>delete x.statut);assert.equal(window.CONTROL_PILOT_REPORT.summarize([legacy]).versions[0][0],'non précisée');
@@ -369,6 +377,7 @@ test('CONTROL 44 : diagnostic des plans et collections locales protégées',()=>
  const version=JSON.parse(read('config/release.json')).version;
  assert.match(html,new RegExp('data-pilot-release="'+version+'"'));
  assert.match(html,/id="pilot-review-files"[^>]+multiple/);
+ assert.match(html,/id="pilot-review-version"/);assert.match(html,/id="pilot-review-device"/);
  assert.match(html,/les rapports, pas les personnes/);
  assert.match(script,/files.length>50/);assert.match(script,/file.size>128000/);assert.match(script,/run!==generation/);
  assert.match(script,/cell.textContent=String\(value\)/);
