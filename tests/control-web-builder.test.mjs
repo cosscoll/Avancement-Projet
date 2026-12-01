@@ -110,7 +110,7 @@ test('user interface is in a sandbox with no scripts or remote publishing',()=>{
  assert.match(app,/const pages=\{manager,team,clients,audit:auditData,tools,aistudio,webbuilder/);
  assert.match(app,/return commitLocal\(\(\)=>\{/);
  assert.match(app,/websites:\[\]/);
- assert.match(app,/decisions','websites','messages/);
+ assert.match(app,/decisions','goalPlans','websites','messages/);
  assert.equal(JSON.parse(readFileSync(new URL('../config/cloud.json',import.meta.url),'utf8')).enabled,false);
 });
 

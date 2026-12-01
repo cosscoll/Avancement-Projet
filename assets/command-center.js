@@ -2,7 +2,7 @@
    Aucune API privée, dépense, autorisation ou modification d'automatisation. */
 (()=>{'use strict';
 const KEY='control-command-v1',HUB='control-hub-v2',AUTOS='control-automations-v1',OWNER='cosscoll';
-const CONTROL_RELEASE='140';
+const CONTROL_RELEASE='141';
 const DEVICE_NOTIFICATIONS='control-device-notifications-v1',NOTIFIED_DAY='control-notified-day';
 let localStoreCorrupt=false,localLastLoadedRaw=null;
 let db,ctx={projects:[],state:{}},live={},sprints={},sprintLoaded={},sprintLoading=null;
@@ -1084,7 +1084,7 @@ function command(){
  if(!window.CONTROL_MULTI_AI){target.innerHTML=note('Poste multi-IA indisponible. Recharge CONTROL.');return}
  const pid=new URLSearchParams(location.hash.split('?')[1]||'').get('project')||'';
  window.CONTROL_MULTI_AI.mount(target,{mode:'personal',projectId:pid,projects:ctx.projects,
- listMissions:project=>db.missions.filter(x=>x.project===project&&['Claude','Gemini'].includes(x.provider)).map(x=>({
+ listMissions:project=>db.missions.filter(x=>x.project===project&&!x.planId&&['Claude','Gemini'].includes(x.provider)).map(x=>({
    id:x.id,projectId:x.project,provider:x.provider,title:x.title,prompt:x.instruction,status:x.status||'todo',
    result:x.result||'',proofUrl:x.proofUrl||'',resultOrigin:x.resultOrigin||'manual',updatedAt:x.updated||x.at,url:providerURL(x.project,x.provider)
  })),
@@ -1098,9 +1098,8 @@ function command(){
   db.missions.push(row);if(!save()){db.missions.pop();throw Error('Impossible d’enregistrer cette mission.')}return true;
  },
  updateMission:async(m,patch)=>{
-  const orig=db.missions.find(x=>x.id===m.id);if(!orig)throw Error('Mission introuvable.');
-  const previous={...orig};Object.assign(orig,{status:patch.status,result:patch.result,proofUrl:patch.proofUrl,resultOrigin:'manual',updated:new Date().toISOString()});
-  if(!save()){Object.assign(orig,previous);throw Error('Échec du stockage local.')}return true;
+  const orig=db.missions.find(x=>x.id===m.id&&x.project===m.projectId&&x.provider===m.provider);if(!orig||orig.planId)throw Error('Mission introuvable ou intégrée à un plan : utilise Missions IA.');
+  if(!commitLocal(()=>Object.assign(orig,{status:patch.status,result:patch.result,proofUrl:patch.proofUrl,resultOrigin:'manual',updated:new Date().toISOString()})))throw Error('Échec du stockage local.');return true;
  }
  });
 }

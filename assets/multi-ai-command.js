@@ -35,11 +35,11 @@ function ui(root,adapter={}){
  '<div class="cmd-hint"><strong>État des connexions :</strong> la liaison API directe n’est pas encore activée. Tu peux préparer une mission, l’envoyer via le site officiel et enregistrer son résultat ici. « Terminé » signifie validé dans CONTROL, pas vérifié automatiquement auprès du fournisseur.</div>'+
  (projects.length?'<div class="cmd-builder"><label>Projet<select id="cmd-project" class="cmd-input">'+opts()+'</select></label><label>Mission à confier<textarea id="cmd-task" class="cmd-input" rows="4" maxlength="6000" placeholder="Ex. Compare l’architecture du projet et propose des améliorations concrètes…"></textarea></label><div class="cmd-toggle"><span>IA destinataires</span><label><input type="checkbox" data-ai="Claude" checked> Claude</label><label><input type="checkbox" data-ai="Gemini" checked> Gemini</label></div><button id="cmd-prepare" type="button" class="cmd-primary">Préparer les missions</button><p class="cmd-small">Aucune commande n’est envoyée ni facturée par ce bouton.</p></div>':'<div class="cmd-hint">Crée d’abord un projet CONTROL pour y associer des missions.</div>')+
  '<section class="cmd-main"><div class="cmd-sectiontop"><h2>Avancement par IA</h2><span id="cmd-count"></span></div><div id="cmd-results"></div></section>'+
- '<section class="cmd-guide"><details><summary>Comment fonctionne la centralisation ?</summary><p>Les missions créées depuis CONTROL sont enregistrées par projet. Les réponses Claude et Gemini sont importées dans leurs fiches respectives : elles ne sont ni inventées ni récupérées dans tes anciennes conversations privées. Une connexion API sécurisée pourra plus tard envoyer les demandes et enregistrer les réponses automatiquement dans CONTROL, mais uniquement après activation explicite.</p></details></section>'+
+ '<section class="cmd-guide"><details><summary>Comment fonctionne la centralisation ?</summary><p>Les missions indépendantes sont enregistrées par projet. <a href="#/control/missions">Les plans ordonnés se suivent dans Missions IA</a>, avec leurs validations et preuves. Les réponses Claude et Gemini sont importées dans leurs fiches respectives : elles ne sont ni inventées ni récupérées dans tes anciennes conversations privées. Une connexion API sécurisée pourra plus tard envoyer les demandes et enregistrer les réponses automatiquement dans CONTROL, mais uniquement après activation explicite.</p></details></section>'+
  '<p id="cmd-message" role="status" aria-live="polite" class="cmd-message"></p></div>';
  const one=s=>root.querySelector(s);
  const alert=(msg,bad=false)=>{const el=one('#cmd-message');if(el){el.textContent=msg;el.className='cmd-message'+(bad?' cmd-error':'')}};
- const getRuns=()=>typeof adapter.listMissions==='function'?adapter.listMissions(projectId).filter(m=>supported.includes(m.provider)):[],
+ const getRuns=()=>typeof adapter.listMissions==='function'?adapter.listMissions(projectId).filter(m=>m?.projectId===projectId&&supported.includes(m.provider)&&!m.planId):[],
   current=()=>projects.find(p=>p.id===projectId)||null;
  const icon=t=>t==='Claude'?'C':'G';
  const countText=rows=>{const groups=Object.fromEntries(supported.map(provider=>[provider,rows.filter(x=>x.provider===provider)]));
@@ -63,7 +63,7 @@ function ui(root,adapter={}){
     }).join(''):'<p class="cmd-empty">Pas encore de mission '+provider+'.</p>')+'</section>';
   }).join('')+'</div>';
  }
- const shareApproved=button=>{const details=button.closest('details.cmd-share');return !!(details?.open&&details.querySelector('[data-cmd-share-consent]')?.checked)};
+ const shareApproved=(button,mission)=>{const details=button.closest('details.cmd-share'),consent=details?.querySelector('[data-cmd-share-consent]'),preview=details?.querySelector('pre');if(!details?.open||!consent?.checked||!preview)return false;if(preview.textContent!==String(mission.prompt||'')){consent.checked=false;preview.textContent=String(mission.prompt||'');return false}return true};
  const copy=async content=>{try{await navigator.clipboard.writeText(content);alert('Mission copiée. Ouvre l’IA pour l’exécuter.')}catch{alert('Copie indisponible dans ce navigateur.',true)}};
  if(projects.length)one('#cmd-project').addEventListener('change',e=>{if(busy){e.target.value=projectId;return}projectId=e.target.value;selectedRun='';paint()});
  root.addEventListener('change',e=>{const ai=e.target.closest('[data-ai]');if(ai)selected[ai.dataset.ai]=ai.checked},{signal:listeners.signal});
@@ -86,15 +86,15 @@ function ui(root,adapter={}){
   if(send){
    const m=getRuns().find(x=>x.id===send.dataset.dispatch);
    if(!m||!adapter.canDispatch?.()||!adapter.dispatchMission||busy)return;
-   if(!shareApproved(send)){alert('Vérifie et approuve les données à partager.',true);return}
+   if(!shareApproved(send,m)){alert('Vérifie et approuve les données à partager.',true);return}
    if(!confirm('Envoyer cette mission à '+m.provider+' via son API ? Cet appel peut entraîner une consommation facturée selon les quotas du fournisseur. Annuler si aucun coût n’est autorisé.'))return;
    busy=true;send.disabled=true;
-   try{await adapter.dispatchMission(m);alert('Commande envoyée. Le résultat disponible sera affiché avec la mention « Réponse reçue via API (contenu à vérifier) ».');paint()}
+   try{if(await adapter.dispatchMission(m)===false)throw Error('Envoi non confirmé : session ou autorisation modifiée.');if(listeners.signal.aborted)return;alert('Commande envoyée. Le résultat disponible sera affiché avec la mention « Réponse reçue via API (contenu à vérifier) ».');paint()}
    catch(error){alert(error?.message||'Appel IA indisponible.',true);paint()}
    finally{busy=false}return;
   }
   const edit=e.target.closest('[data-edit]');if(edit){selectedRun=selectedRun===edit.dataset.edit?'':edit.dataset.edit;paint();return}
-  const cp=e.target.closest('[data-copy]');if(cp){const m=getRuns().find(x=>x.id===cp.dataset.copy);if(m){if(!shareApproved(cp)){alert('Vérifie et approuve les données à partager.',true);return}copy(m.prompt)}return}
+  const cp=e.target.closest('[data-copy]');if(cp){const m=getRuns().find(x=>x.id===cp.dataset.copy);if(m){if(!shareApproved(cp,m)){alert('Vérifie et approuve les données à partager.',true);return}copy(m.prompt)}return}
  },{signal:listeners.signal});
  root.addEventListener('submit',async e=>{
   const form=e.target.closest('[data-result]');if(!form)return;e.preventDefault();
@@ -102,7 +102,7 @@ function ui(root,adapter={}){
   const fd=new FormData(form),status=String(fd.get('status')||''),result=String(fd.get('result')||'').trim(),proof=String(fd.get('proof')||'').trim();
   if(!statuses[status]||result.length>14000||proof.length>2000||proof&&(!u(proof))){alert('Statut, réponse ou lien de preuve invalide.',true);return}
   if(status==='done'&&!result){alert('Un résultat est nécessaire avant de marquer une mission comme validée.',true);return}
-  busy=true;try{await adapter.updateMission(m,{status,result,proofUrl:proof,resultOrigin:'manual'});selectedRun='';alert('Suivi enregistré pour '+m.provider+'. Il ne reflète pas automatiquement son historique natif.');paint()}
+  busy=true;try{if(await adapter.updateMission(m,{status,result,proofUrl:proof,resultOrigin:'manual'})===false)throw Error('Enregistrement non confirmé. Actualise les données.');if(listeners.signal.aborted)return;selectedRun='';alert('Suivi enregistré pour '+m.provider+'. Il ne reflète pas automatiquement son historique natif.');paint()}
   catch(error){alert(error?.message||'Enregistrement impossible.',true)}
   finally{busy=false}
  },{signal:listeners.signal});

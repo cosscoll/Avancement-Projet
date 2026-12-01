@@ -173,7 +173,7 @@ test('Client pages are reachable from projects, management shortcuts and univers
  assert.match(command,/function clients\(\)/);
  assert.match(command,/const pages=\{manager,team,clients,/);
  assert.match(command,/clients:\[\]/);
- assert.match(command,/,'clients'\]\)/);
+ assert.match(command,/function commandShapeIssues\(value\)/);assert.match(command,/'messages','clients','resources','operatorAudit'/);
  assert.match(command,/\['clients','Clients et suivi'\]/);
  assert.match(command,/for\(const client of db\.clients\|\|\[\]\)/);
  assert.match(backup,/\['clients','Clients locaux'\]/);

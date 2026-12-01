@@ -86,5 +86,5 @@ test('IMP-01 local UI makes editable proposal and labels source without implying
  const ui=source.slice(source.indexOf('function goals(){'),source.indexOf('function searchResults(',source.indexOf('function goals(){')));
  assert.match(ui,/id="goal-request"/);assert.match(ui,/id="goal-confirm"/);
  assert.match(ui,/Source :/);assert.match(ui,/Sauvegarder le plan ne crée aucune tâche/);
- assert.match(ui,/saveGoalPlan/);assert.match(source,/memory,goals,budget/);
+ assert.match(ui,/saveGoalPlan/);assert.match(source,/memory,goals,reports,alerts,budget/);
 });

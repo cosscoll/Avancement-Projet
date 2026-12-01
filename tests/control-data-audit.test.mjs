@@ -201,7 +201,7 @@ test('raw malformed legacy collections are reported instead of silently normaliz
  assert.equal(result.counts.errors,2);
  assert.deepEqual(Array.from(result.issues,x=>x.code),['malformed_collection','malformed_collection']);
  const command=read('assets/command-center.js');
- const audit=command.slice(command.indexOf('function auditData(){'),command.indexOf('function settings(){'));
+ const audit=command.slice(command.indexOf('function auditData(){'),command.indexOf('function localAlerts(',command.indexOf('function auditData(){')));
  assert.match(audit,/localStorage\.getItem\(KEY\)/);
  assert.match(audit,/Object\.hasOwn\(persisted,'clients'\)/);
  assert.match(audit,/Object\.hasOwn\(persisted,'actions'\)/);
@@ -282,7 +282,7 @@ test('client audit links focus local records without exposing them elsewhere',()
  assert.match(client,/focusedClient=clientParams\.get\('client'\)/);
  assert.match(client,/control-client-highlight/);
  assert.match(client,/querySelector\('\.control-client-edit'\)/);
- const audit=command.slice(command.indexOf('function auditData(){'),command.indexOf('function settings(){'));
+ const audit=command.slice(command.indexOf('function auditData(){'),command.indexOf('function localAlerts(',command.indexOf('function auditData(){')));
  assert.ok(!audit.includes('commitLocal('));
  assert.ok(!audit.includes('fetch('));
  assert.ok(!audit.includes('localStorage.setItem'));

@@ -25,9 +25,11 @@ test('Changing screens aborts old Claude/Gemini delegated listeners',async()=>{
  new Function('window','navigator',read('assets/multi-ai-command.js'))(ui,navigator);
  const root=new FakeRoot(),rows=[{id:'one',projectId:'p',provider:'Claude',title:'Résumé',prompt:'Mission originale',status:'todo',updatedAt:new Date().toISOString()}];
  const adapter={projects:[{id:'p',name:'Projet'}],listMissions:()=>rows};
- root.clickTarget={'[data-copy]':{dataset:{copy:'one'}}};
+ const consent={checked:false},preview={textContent:rows[0].prompt};const details={open:true,querySelector:s=>s==='pre'?preview:consent};
+ root.clickTarget={'[data-copy]':{dataset:{copy:'one'},closest:()=>details}};
  ui.CONTROL_MULTI_AI.mount(root,adapter);
- root.dispatchEvent(new Event('click'));await tick();
+ root.dispatchEvent(new Event('click'));await tick();assert.equal(navigator.clipboard.count,0,'No copy without consent');
+ consent.checked=true;root.dispatchEvent(new Event('click'));await tick();
  assert.equal(navigator.clipboard.count,1);
  ui.CONTROL_MULTI_AI.mount(root,adapter);
  root.dispatchEvent(new Event('click'));await tick();

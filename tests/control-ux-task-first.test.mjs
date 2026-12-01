@@ -33,8 +33,8 @@ test('mission creation form is on-demand but remains operable for both single an
  assert.match(missions,/id="edit-mission"/);
  assert.match(missions,/registerForm\('#new-mission'/);
  assert.match(missions,/registerForm\('#edit-mission'/);
- assert.match(missions,/Préparer un plan avec plusieurs IA/);
- assert.match(missions,/Suivi des missions/);
+ assert.match(missions,/Prévisualiser un plan multi-IA/);
+ assert.match(missions,/mission-plan-consent/);assert.match(missions,/mission-plan-confirm/);assert.match(missions,/Suivi des missions/);
  assert.match(css,/\.shell-progressive-form>summary/);
 });
 test('sensitive integrations remain separate and unchanged by presentation',()=>{

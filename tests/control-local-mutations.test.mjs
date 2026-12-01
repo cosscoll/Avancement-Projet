@@ -70,8 +70,8 @@ test('all routine command-center editors use an atomic storage transaction',()=>
   assert.ok(start>0,event+' handler exists');
   assert.match(source.slice(start,start+600),/commitLocal\(/,event+' handler must roll back on write errors');
  }
- assert.match(source,/if\(!commitLocal\(\(\)=>\{for\(const \[provider,step\] of plans\)/);
- assert.match(source,/if\(status==='done'&&!result\)return toast\(/);
+ assert.match(source,/if\(!commitLocal\(\(\)=>\{const planId=id\(\)/);assert.match(source,/current\.forEach\(\(row,index\)=>db\.missions\.push/);assert.match(source,/JSON\.stringify\(current\)!==approvedDraft/);
+ assert.match(source,/if\(status==='done'&&!result\.trim\(\)\)return /);assert.match(source,/missionUpdateError\(m,db\.missions,status,result,evidence,approved\)/);
  assert.doesNotMatch(source,/m\.status=String\(f\.get\('status'\)\);m\.result=/);
 });
 

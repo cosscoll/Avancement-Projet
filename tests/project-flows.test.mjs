@@ -51,7 +51,10 @@ test('Two model instructions produce two separately tracked outcomes on the corr
   assert.match(get('#cmd-results').innerHTML,/Claude/);
   assert.match(get('#cmd-results').innerHTML,/Gemini/);
 
-  await root.events.click({target:{closest(selector){return selector==='[data-copy]'?{dataset:{copy:'mission-1'}}:null}}});
+  const consent={checked:true},preview={textContent:rows[0].prompt};const details={open:true,querySelector:s=>s==='pre'?preview:consent};
+  const copyClick=()=>root.events.click({target:{closest(selector){return selector==='[data-copy]'?{dataset:{copy:'mission-1'},closest:()=>details}:null}}});
+  rows[0].prompt+='\nContexte modifié';await copyClick();assert.equal(clipboard.last,'');assert.equal(consent.checked,false);assert.equal(preview.textContent,rows[0].prompt);
+  consent.checked=true;await copyClick();
   assert.match(clipboard.last,/Claude/);
   const form={dataset:{result:'mission-1'},formData:{status:'review',result:'Livrable Claude à relire',proof:'https://example.org/rapport'}};
   await root.events.submit({preventDefault(){},target:{closest(selector){return selector==='[data-result]'?form:null}}});

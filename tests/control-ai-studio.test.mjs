@@ -182,8 +182,8 @@ test('many selections disclose omitted sources without foreign project memory le
 });
 test('agent interface previews effective prompt and describes general encrypted backup truthfully',()=>{
  const ui=fs.readFileSync(new URL('../assets/control-ai-studio.js',import.meta.url),'utf8');
- assert.match(ui,/as-context-preview/);assert.match(ui,/core\.contextReport\(db,current\)/);
- assert.match(ui,/La sauvegarde générale CONTROL inclut également le Studio IA/);
+ assert.match(ui,/as-context-preview/);assert.match(ui,/core\.contextReport\(db,agent,question\)/);
+ assert.match(ui,/contextPreview\(current,thread/);assert.match(ui,/La sauvegarde générale CONTROL inclut également le Studio IA/);
  assert.doesNotMatch(ui,/La sauvegarde générale CONTROL n’inclut pas encore le Studio IA/);
 });
 

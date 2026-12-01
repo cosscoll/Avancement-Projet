@@ -48,3 +48,17 @@ test('Direct API is staged off and requires server-only allowlist, quota and ide
  assert.match(sql,/revoke all on function public\.control_claim_ai_quota/);
  assert.match(sql,/to service_role/);
 });
+
+test('ordered plan missions cannot bypass their dedicated validation via the independent command screen',()=>{
+ const center=read('assets/command-center.js');
+ const section=center.slice(center.indexOf('function command(){'),center.indexOf('function meetings(){'));
+ assert.match(section,/x\.project===project&&!x\.planId/);
+ assert.match(section,/x\.project===m\.projectId&&x\.provider===m\.provider/);
+ assert.match(section,/if\(!orig\|\|orig\.planId\)throw/);
+ assert.match(source,/m\?\.projectId===projectId&&supported\.includes\(m\.provider\)&&!m\.planId/);
+ assert.match(source,/Les plans ordonnés se suivent dans Missions IA/);
+});
+test('negative adapter responses are not reported as successful execution or save',()=>{
+ assert.match(source,/await adapter\.dispatchMission\(m\)===false\)throw/);
+ assert.match(source,/await adapter\.updateMission\(m,\{status,result,proofUrl:proof,resultOrigin:'manual'\}\)===false\)throw/);
+});
