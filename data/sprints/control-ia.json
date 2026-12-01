@@ -4398,12 +4398,12 @@
     "id": "control-ia-20261201-0752-search-release-v140",
     "started_at": "2026-12-01T07:52:09Z",
     "ended_at": "2026-12-01T07:55:01Z",
-    "summary": "CONTROL 47 : isolation des métadonnées clients dans la recherche et cohérence des versions PWA. v139 : 827/841 tests, 14 échecs ; v140 : correctifs de cohérence et recette en cours.",
+    "summary": "CONTROL 47 : isolation des métadonnées clients et cohérence PWA v140. 831/841 tests, 10 échecs ; Chromium, Pages et preuve post-déploiement réussis sur le commit applicatif.",
     "objectives": [
       {
         "before": "Un lien client incohérent entre projets pouvait exposer son libellé dans les résultats locaux ; 23 tests natifs échouaient et les tests PWA dépendaient de versions figées.",
         "after": "Recherche limitée au client du même projet ; tests de liens sensibles, libellés de sauvegarde et préparation Cloud ; version chargée et marqueur alignés, assertions PWA dynamiques.",
-        "acceptance": "v139 : 827/841, publication Pages réussie ; v140 : code sur main, validation finale à confirmer."
+        "acceptance": "v140 : 831/841 tests natifs, Chromium, Pages et preuve post-déploiement réussis ; 10 régressions restent ouvertes."
       }
     ],
     "done": [
@@ -4413,27 +4413,35 @@
       "Alignement de la version chargée, des caches et du marqueur public v140."
     ],
     "blockers": [
-      "Recette complète v140 non confirmée.",
+      "10 tests natifs restent en échec ; pas de recette globale validée.",
       "Des échecs natifs préexistants subsistent ; ne pas déclarer la V1 opérationnelle.",
       "Cloud, comptes A/B et appareils physiques non validés."
     ],
     "quality": {
       "ci": "not_verified",
-      "real_browser_verified": false,
+      "real_browser_verified": true,
       "checks_run": [
         "CI v139 46602159852",
         "Publication Pages v139 46602157503",
-        "CI v140 46602341690"
+        "CI v140 46602341690",
+        "Chromium v140 46602341739",
+        "Pages v140 46602339352",
+        "Preuve post-déploiement v140 46602341618"
       ],
       "checks_passed": [
         "827/841 tests natifs v139",
-        "Publication Pages v139"
+        "Publication Pages v139",
+        "831/841 tests natifs v140",
+        "Chromium v140",
+        "Pages v140",
+        "Preuve post-déploiement v140"
       ],
       "checks_failed": [
-        "14 tests natifs v139"
+        "14 tests natifs v139",
+        "10 tests natifs v140"
       ],
       "limitations": [
-        "La v140 n'est pas certifiée par les preuves v139 ; aucune recette physique."
+        "Chromium et publication réussis sur le commit applicatif v140 ; 10 échecs natifs ; aucune recette physique."
       ]
     },
     "deliverables": [
@@ -4460,6 +4468,14 @@
       {
         "label": "Recette Chromium v140",
         "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46602341739"
+      },
+      {
+        "label": "Pages v140",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46602339352"
+      },
+      {
+        "label": "Preuve post-déploiement v140",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46602341618"
       }
     ],
     "incidents": [
@@ -4467,7 +4483,7 @@
         "blocker_id": "CONTROL-NATIVE-REGRESSION-20261201",
         "consecutive_sprints": 3,
         "status": "open",
-        "summary": "14 échecs en v139, dont quatre dus à des versions figées corrigées en v140 ; résultat final à confirmer."
+        "summary": "10 échecs natifs en v140 ; quatre régressions de version corrigées. Chromium et Pages réussis."
       }
     ],
     "critique": [
