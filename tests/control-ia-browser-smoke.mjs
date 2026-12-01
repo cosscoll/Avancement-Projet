@@ -1087,7 +1087,7 @@ try{
  await js("(()=>{const yes=window.confirm;window.confirm=()=>true;try{document.querySelector('#import-apply').click()}finally{window.confirm=yes}})()");
  assert.match(await js("document.querySelector('#import-status').textContent"),/projets ont été actualisés/);
  assert.equal(await js("document.querySelector('#restore-next').hidden"),false);
- assert.equal(await js("!!document.querySelector('#restore-next a[href=\\"#/control/audit\\"]')"),true);
+ assert.equal(await js("Array.from(document.querySelectorAll('#restore-next a')).some(a=>a.getAttribute('href')==='#/control/audit')"),true);
  await js("location.hash='#/project/custom-resume-restore-test/ai'");
  await ready(()=>js("document.querySelector('#main').textContent.includes('Projet fictif repris')"),10000)();
  await js("location.hash='#/control/backup'");await ready(()=>js("!!document.querySelector('#import-data')"),10000)();
