@@ -123,7 +123,49 @@ function inspectBackup(data,{catalogProjects}={}){
  });
  return Object.freeze({...report,unrestorable:unsafeCustom});
 }
-const api={validDate,inspect,inspectBackup};
+function inspectWorkflow({projects=[],actions=[],missions=[],goalPlans=[]}={}){
+ const catalog=new Set((Array.isArray(projects)?projects:[]).filter(isRecord).map(p=>p.id));
+ const issues=[],counts={errors:0,warnings:0},groups=new Map(),goals=new Map(),tasks=new Map(),missionIds=new Set();
+ const emit=(code,message,kind,severity='error')=>{counts[severity==='error'?'errors':'warnings']++;if(issues.length<80)issues.push({code,message,kind,severity})};
+ const records=(value,kind)=>{if(!Array.isArray(value)){emit('malformed_collection','Collection non valide.',kind);return []}return value.filter(x=>{if(isRecord(x))return true;emit('malformed_record','Fiche non valide.',kind);return false})};
+ const aa=records(actions,'task'),mm=records(missions,'mission'),gg=records(goalPlans,'goal');
+ for(const t of aa){if(!safeId(t.id))continue;const list=tasks.get(t.id)||[];list.push(t);tasks.set(t.id,list)}
+ for(const g of gg){
+  if(!safeId(g.id)||goals.has(g.id)){emit('goal_id','Identifiant d’objectif absent ou répété.','goal');continue}
+  goals.set(g.id,g);
+  if(!catalog.has(g.project))emit('goal_project','Projet de l’objectif introuvable.','goal','warning');
+  if(!Array.isArray(g.steps)||g.steps.length<2||g.steps.length>8||g.steps.some(s=>!isRecord(s)||typeof s.criterion!=='string'||!s.criterion.trim()))emit('goal_steps','Étapes ou critères de réussite invalides.','goal');
+  if(g.taskLinks!==undefined&&!Array.isArray(g.taskLinks)){emit('goal_links','Liste de tâches liées invalide.','goal');continue}
+  const indices=new Set();
+  for(const l of g.taskLinks||[]){
+   if(!isRecord(l)||!Number.isInteger(l.index)||l.index<0||!Array.isArray(g.steps)||l.index>=g.steps.length||indices.has(l.index)||!safeId(l.taskId)||l.approvalId!=='local-'+g.id.replace(/[^a-z0-9_-]/gi,'')+'-step-'+l.index){emit('goal_link_invalid','Référence de tâche ou étape incohérente.','goal');continue}
+   indices.add(l.index);const rows=tasks.get(l.taskId)||[];
+   if(!rows.length)emit('goal_task_missing','Tâche liée absente du stockage.','goal','warning');
+   else if(rows.length!==1||rows[0].project!==g.project||(rows[0].goalApprovalId&&rows[0].goalApprovalId!==l.approvalId))emit('goal_task_conflict','Tâche liée ambiguë ou appartenant à un autre projet.','goal');
+  }
+ }
+ for(const m of mm){
+  if(!safeId(m.id)||missionIds.has(m.id))emit('mission_id','Identifiant de mission absent ou répété.','mission');
+  missionIds.add(m.id);
+  if(m.project&&!catalog.has(m.project))emit('mission_project','Projet de mission introuvable.','mission','warning');
+  if(!['todo','doing','review','done'].includes(m.status))emit('mission_status','État de mission inconnu.','mission','warning');
+  if(m.goalPlanId){const g=goals.get(m.goalPlanId);if(!g||g.project!==m.project||!m.planId)emit('mission_goal','Objectif de mission absent ou incompatible.','mission')}
+  if(m.planId){const rows=groups.get(m.planId)||[];rows.push(m);groups.set(m.planId,rows)}
+ }
+ for(const [pid,rows] of groups){
+  rows.sort((a,b)=>a.planStep-b.planStep);
+  if(!safeId(pid)||rows.length!==4||new Set(rows.map(m=>m.id)).size!==4||rows.some((m,i)=>m.planStep!==i+1||m.project!==rows[0].project||(m.goalPlanId||'')!==(rows[0].goalPlanId||''))){emit('plan_structure','Plan multi-IA incomplet ou incohérent.','mission');continue}
+  let previous=true;
+  for(const m of rows){
+   const approved=m.status==='done'&&m.evidenceApproved===true&&typeof m.result==='string'&&!!m.result.trim()&&typeof m.evidence==='string'&&!!m.evidence.trim();
+   if(m.status==='done'&&!approved)emit('mission_evidence','Mission déclarée terminée sans preuve et confirmation.','mission');
+   if(!previous&&m.status!=='todo')emit('mission_order','Étape commencée avant validation de la précédente.','mission');
+   previous=previous&&approved;
+  }
+ }
+ return {counts,issues,omitted:counts.errors+counts.warnings-issues.length,summary:{goals:gg.length,missions:mm.length,plans:groups.size}};
+}
+const api={validDate,inspect,inspectBackup,inspectWorkflow};
 if(typeof module==='object'&&module.exports)module.exports=api;
 if(root)root.CONTROL_DATA_AUDIT=api;
 })(typeof window==='object'?window:undefined);

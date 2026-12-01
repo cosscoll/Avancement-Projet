@@ -1,5 +1,9 @@
 # CONTROL — Cahier des charges TPE : priorités entrepreneur
-_Mise à jour : 30 novembre 2026 · version de travail 1.35 · ciblage indépendants et équipes de 2 à 10 personnes_
+_Mise à jour : 1 décembre 2026 · version de travail 1.36 · ciblage indépendants et équipes de 2 à 10 personnes_
+
+## CONTROL 44 — Intégrité locale et conditions de recette (1 décembre 2026)
+
+Le diagnostic local couvre désormais les plans multi-IA, objectifs et tâches liées : identifiants, périmètres, dépendances, preuves et liens cassés. Les collections mal formées bloquent les écritures du centre de commande ; leur contenu brut reste récupérable. La page d’audit rappelle les conditions distinctes du pilote local et du Cloud, sans déclarer une validation non réalisée. PWA v136, 15 contrôles ciblés ; navigateur, appareils réels et publication restent à confirmer.
 
 ## CONTROL 43 — Recette V1 et corrections ciblées (30 novembre 2026)
 

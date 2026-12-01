@@ -2,7 +2,7 @@
    Aucune API privée, dépense, autorisation ou modification d'automatisation. */
 (()=>{'use strict';
 const KEY='control-command-v1',HUB='control-hub-v2',AUTOS='control-automations-v1',OWNER='cosscoll';
-const CONTROL_RELEASE='135';
+const CONTROL_RELEASE='136';
 const DEVICE_NOTIFICATIONS='control-device-notifications-v1',NOTIFIED_DAY='control-notified-day';
 let localStoreCorrupt=false,localLastLoadedRaw=null;
 let db,ctx={projects:[],state:{}},live={},sprints={},sprintLoaded={},sprintLoading=null;
@@ -20,8 +20,12 @@ const agents=[{id:'ChatGPT',url:'https://chatgpt.com/'},{id:'Claude',url:'https:
 function sourceLink(project,provider){const x=openProject(project);return provider==='ChatGPT'?(x.projectUrl||x.spaces?.ChatGPT||''):(x.spaces?.[provider]||'')}
 function availableAgents(){const ids=new Set(agents.map(a=>a.id));for(const p of ctx.projects){const d=openProject(p.id);for(const key of Object.keys(d.spaces||{}))ids.add(key);for(const key of (d.customProviders||[]))ids.add(key)}return [...ids]}
 function providerURL(project,provider){return safe(sourceLink(project,provider))||agents.find(x=>x.id===provider)?.url||''}
-function storage(){try{const raw=localStorage.getItem(KEY);if(raw===null){localStoreCorrupt=false;localLastLoadedRaw=null;return {}}const a=JSON.parse(raw);if(!a||typeof a!=='object'||Array.isArray(a))throw Error('Invalid local data');localStoreCorrupt=false;localLastLoadedRaw=raw;return a}catch{localStoreCorrupt=true;return{}}}
-function init(){db=Object.assign({version:1,actions:[],missions:[],events:[],expenses:[],decisions:[],goalPlans:[],websites:[],messages:[],clients:[],resources:[],globalRules:'Aucune dépense, abonnement, achat de crédits ou action engageante sans autorisation explicite. Ne pas utiliser de quotas partagés interdits par les consignes du projet. Ne pas publier de données sensibles. Vérifier les résultats avant de les annoncer terminés.',notifications:false},storage());for(const key of ['actions','missions','events','meetings','expenses','income','decisions','goalPlans','websites','messages','clients','resources'])if(!Array.isArray(db[key]))db[key]=[]}
+function commandShapeIssues(value){
+ const keys=['actions','missions','events','meetings','expenses','income','decisions','goalPlans','websites','messages','clients','resources','operatorAudit'];
+ return keys.filter(k=>Object.hasOwn(value,k)&&(!Array.isArray(value[k])||value[k].some(x=>!x||typeof x!=='object'||Array.isArray(x))));
+}
+function storage(){try{const raw=localStorage.getItem(KEY);if(raw===null){localStoreCorrupt=false;localLastLoadedRaw=null;return {}}const a=JSON.parse(raw);if(!a||typeof a!=='object'||Array.isArray(a))throw Error('Invalid local data');localStoreCorrupt=commandShapeIssues(a).length>0;localLastLoadedRaw=raw;return a}catch{localStoreCorrupt=true;return{}}}
+function init(){db=Object.assign({version:1,actions:[],missions:[],events:[],expenses:[],decisions:[],goalPlans:[],websites:[],messages:[],clients:[],resources:[],globalRules:'Aucune dépense, abonnement, achat de crédits ou action engageante sans autorisation explicite. Ne pas utiliser de quotas partagés interdits par les consignes du projet. Ne pas publier de données sensibles. Vérifier les résultats avant de les annoncer terminés.',notifications:false},storage());for(const key of ['actions','missions','events','meetings','expenses','income','decisions','goalPlans','websites','messages','clients','resources','operatorAudit']){if(!Array.isArray(db[key]))db[key]=[];else if(localStoreCorrupt)db[key]=db[key].filter(x=>x&&typeof x==='object'&&!Array.isArray(x))}}
 function save(){if(localStoreCorrupt){toast('Stockage local illisible : restaure une sauvegarde avant toute modification.');return false}try{if(localStorage.getItem(KEY)!==localLastLoadedRaw){toast('Données modifiées dans un autre onglet : enregistrement annulé. Recharge CONTROL pour récupérer la dernière version.');return false}db.lastChanged=new Date().toISOString();const serialized=JSON.stringify(db);localStorage.setItem(KEY,serialized);localLastLoadedRaw=serialized;return true}catch{toast('Stockage indisponible ou plein. Effectue une sauvegarde.');return false}}
 // A local operation is confirmed only after durable storage has accepted the full state.
 // Roll back the in-memory changes too: rerendering an unpersisted state would mislead users.
@@ -1188,6 +1192,11 @@ function auditData(){
   clients:Object.hasOwn(persisted,'clients')?persisted.clients:db.clients,
   actions:Object.hasOwn(persisted,'actions')?persisted.actions:db.actions
  });
+ const workflow=engine.inspectWorkflow?engine.inspectWorkflow({projects:ctx.projects,actions:Object.hasOwn(persisted,'actions')?persisted.actions:db.actions,missions:Object.hasOwn(persisted,'missions')?persisted.missions:db.missions,goalPlans:Object.hasOwn(persisted,'goalPlans')?persisted.goalPlans:db.goalPlans}):null;
+ const malformed=commandShapeIssues(persisted);
+ const workflowContent=workflow?'<p>'+workflow.summary.goals+' objectif(s) · '+workflow.summary.missions+' mission(s) · '+workflow.summary.plans+' plan(s)</p><p><strong>'+workflow.counts.errors+' erreur(s)</strong> · '+workflow.counts.warnings+' avertissement(s).</p>'+
+ (workflow.issues.length?'<ul class="control-audit-list">'+workflow.issues.map(r=>'<li class="control-audit-item"><span class="control-audit-severity '+(r.severity==='error'?'is-error':'is-warning')+'">'+(r.severity==='error'?'À corriger':'À vérifier')+'</span><span class="control-audit-item-info">'+h(r.message)+'</span><a class="button" href="'+(r.kind==='goal'?'#/control/goals':'#/control/missions')+'">Consulter</a></li>').join('')+'</ul>':tiny('Aucune incohérence d’orchestration détectée.'))+
+ (workflow.omitted?tiny(workflow.omitted+' autres signalements.'):''):tiny('Module indisponible : vérification non réalisée.');
  const issueLink=row=>{
   if(row.kind==='task'&&row.id)return '#/control/inbox?task='+encodeURIComponent(row.id);
   if(row.kind==='client'&&row.id)return '#/control/clients?client='+encodeURIComponent(row.id);
@@ -1198,7 +1207,7 @@ function auditData(){
   '<span class="control-audit-item-info"><strong>'+h(row.kind==='task'?'Tâche':row.kind==='client'?'Client':'Projet')+'</strong><span>'+h(row.message)+'</span></span>'+
   '<a class="button" href="'+h(issueLink(row))+'">Ouvrir la fiche</a></li>';
  const shown=report.issues.slice(0,12),more=report.issues.slice(12);
- const content=note('Diagnostic en lecture seule : aucune réparation automatique, aucun transfert réseau et aucune modification des fiches. Seules les relations locales entre projets, clients et tâches sont examinées. Les autorisations Cloud ne sont pas auditées ici.')+
+ const content=note('Diagnostic en lecture seule : aucune réparation automatique, aucun transfert réseau et aucune modification des fiches. Les relations locales entre projets, clients, tâches, objectifs et missions sont examinées. Les autorisations Cloud ne sont pas auditées ici.')+
  (localStoreCorrupt?'<p class="notice" role="alert"><strong>Stockage illisible.</strong> Les résultats sont partiels ; récupérez une copie brute depuis Sauvegardes.</p>':'')+
  '<div class="control-audit-stats" role="group" aria-label="Résumé du diagnostic">'+
  '<div><strong>'+report.summary.projects+'</strong><span>Projets examinés</span></div>'+
@@ -1211,6 +1220,9 @@ function auditData(){
  (report.omitted?'<p class="notice">+'+report.omitted+' signalement(s) supplémentaires. L’affichage est limité pour rester lisible ; aucune donnée n’a été supprimée.</p>':'')
  :'<p>Les contrôles locaux n’ont pas relevé de lien client–tâche cassé, de projet inconnu, de date invalide ou d’identifiant répété.</p>')+
  '</section>'+
+ (malformed.length?box('Collections locales à récupérer',note('Enregistrement bloqué : '+h(malformed.join(', '))+'. Récupère une copie brute avant toute restauration.')):'')+
+ box('Objectifs et orchestration',workflowContent)+
+ box('Conditions de recette V1','<p>Le pilote local est destiné aux données fictives. La suite navigateur, les appareils mobiles réels et la publication doivent être confirmés avant lancement. La version Cloud et les connexions aux comptes IA nécessitent une validation distincte.</p><div class="actions"><a class="button" href="testeurs.html">Guide de recette</a><a class="button" href="#/control/settings">Vérifier la version</a><a class="button" href="#/control/team">État Cloud</a></div>')+
  box('Que faire ensuite ?', '<p>Ouvrez chaque fiche signalée, corrigez l’association ou la date, puis revenez relancer le diagnostic. Sauvegardez vos données avant une modification importante.</p>'+
  '<div class="actions"><a class="button primary" href="#/control/backup">Sauvegarder mes données</a>'+
  btn('Relancer le diagnostic','rerun-audit')+'</div>'+

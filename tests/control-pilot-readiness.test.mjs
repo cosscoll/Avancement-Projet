@@ -37,8 +37,8 @@ test('Synthetic ChatGPT fixture is parsed by the actual Studio core without pers
 });
 test('Participant guide and synthetic archive are precached with versioned PWA assets',()=>{
  for(const asset of ['testeurs.html','assets/control-test-pilot.css','assets/control-test-pilot.js','data/control-pilot-chatgpt.json'])assert.ok(sw.includes("'./"+asset+"'"),asset);
- assert.match(sw,/control-shell-v135/);
- assert.match(sw,/control-public-data-v135/);
+ assert.match(sw,/control-shell-v136/);
+ assert.match(sw,/control-public-data-v136/);
  assert.match(sw,/endsWith\('\.json'\)/);
 });
 test('Report exports only the intentional feedback fields and progress is reactive',async()=>{
@@ -269,11 +269,11 @@ test('CONTROL 40 : version chargée et marqueur public sans fausse certification
  const source=read('assets/command-center.js'),start=source.indexOf('function releaseState('),end=source.indexOf('function settings(){',start);
  const releaseState=new Function(source.slice(start,end)+';return releaseState')();
  const marker=JSON.parse(read('config/release.json'));
- assert.equal(marker.version,'135');
- assert.match(source,/const CONTROL_RELEASE='135'/);
- assert.match(releaseState('135',marker),/correspond/);
+ assert.equal(marker.version,'136');
+ assert.match(source,/const CONTROL_RELEASE='136'/);
+ assert.match(releaseState('136',marker),/correspond/);
  assert.match(releaseState('131',marker),/plus récente/);
- assert.match(releaseState('136',marker),/plus ancien/);
+ assert.match(releaseState('137',marker),/plus ancien/);
  assert.match(releaseState('132',{schema:1,version:132}),/non vérifiable/);
  assert.match(source,/cache:'no-store',credentials:'omit',signal:abort.signal/);
  assert.match(sw,/path\.startsWith\('config\/'\)/);
@@ -318,4 +318,20 @@ test('CONTROL 43 : consentement masqué et validation stricte des scénarios res
  assert.equal(validate({...backup,automations:{scenarios:[scenario,scenario]}}),false);
  assert.equal(validate({...backup,automations:{scenarioHistory:[{...scenario,at:'2026-11-30T12:00:00Z',count:0,matched:true}]}}),false);
  assert.match(read('assets/control-ai-studio.css'),/\.as-consent\[hidden\][^{]*\{display:none!important\}/);
+});
+
+test('CONTROL 44 : diagnostic des plans et collections locales protégées',()=>{
+ const source=read('assets/command-center.js'),a=source.indexOf('function commandShapeIssues('),b=source.indexOf('function storage(){',a);
+ const shape=new Function(source.slice(a,b)+';return commandShapeIssues')();
+ assert.deepEqual(shape({actions:[]}),[]);
+ assert.deepEqual(shape({missions:{},actions:[null]}),['actions','missions']);
+ const holder={};new Function('window',read('assets/control-data-audit.js'))(holder);
+ const inspect=holder.CONTROL_DATA_AUDIT.inspectWorkflow;
+ const g={id:'goal12345',project:'p',steps:[{criterion:'A'},{criterion:'B'}],taskLinks:[{index:0,taskId:'t',approvalId:'local-goal12345-step-0'}]};
+ const m=[1,2,3,4].map(i=>({id:'m'+i,planId:'plan',planStep:i,goalPlanId:g.id,project:'p',status:'todo'}));
+ const fixture={projects:[{id:'p'}],actions:[{id:'t',project:'p'}],missions:m,goalPlans:[g]};
+ assert.equal(inspect(fixture).counts.errors,0);
+ assert.ok(inspect({...fixture,actions:[]}).issues.some(x=>x.code==='goal_task_missing'));
+ assert.ok(inspect({...fixture,missions:m.slice(0,3)}).issues.some(x=>x.code==='plan_structure'));
+ assert.ok(inspect({...fixture,missions:m.map((x,i)=>i===1?{...x,status:'doing'}:x)}).issues.some(x=>x.code==='mission_order'));
 });
