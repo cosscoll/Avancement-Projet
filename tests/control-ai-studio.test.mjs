@@ -182,7 +182,7 @@ test('many selections disclose omitted sources without foreign project memory le
 });
 test('agent interface previews effective prompt and describes general encrypted backup truthfully',()=>{
  const ui=fs.readFileSync(new URL('../assets/control-ai-studio.js',import.meta.url),'utf8');
- assert.match(ui,/as-context-preview/);assert.match(ui,/core\.contextReport\(db,agent,question\)/);
+ assert.match(ui,/as-context-preview/);assert.match(ui,/core\.contextReport\(db,agent,question,policy\)/);
  assert.match(ui,/contextPreview\(current,thread/);assert.match(ui,/La sauvegarde générale CONTROL inclut également le Studio IA/);
  assert.doesNotMatch(ui,/La sauvegarde générale CONTROL n’inclut pas encore le Studio IA/);
 });
@@ -353,4 +353,19 @@ test('archive search finds accent-insensitive older messages and opens their exa
  const last=x.archiveWindow(s,'old-chat',99);assert.equal(last.start,160);assert.equal(last.end,203);assert.equal(last.rows.at(-1).index,202);
  assert.equal(x.archiveWindow(s,'old-chat',0,203),null);assert.equal(x.archiveWindow(s,'unknown'),null);
  const m=x.memory(s,{title:'Décision',content:first.rows[3].content,conversationId:'old-chat',projectId:'ucp',sourceMessageIndex:first.rows[3].index,sourceRole:first.rows[3].role});assert.equal(m.sourceMessageIndex,3);
+});
+
+test('strict lexical retrieval excludes substrings, nonmatches and unapproved project memory; choices are per turn',()=>{
+ const s=fresh();
+ const m1=x.memory(s,{title:'Art',content:'Art et création',projectId:'ucp'}),m2=x.memory(s,{title:'Partenaire',content:'PRIVATE-PARTENAIRE',projectId:'ucp'}),foreign=x.memory(s,{title:'Art',content:'PRIVATE-OTHER',projectId:'other'});s.memories.push(m1,m2,foreign);
+ s.imports.push({id:'c1',title:'Art',provider:'claude',messages:[{role:'user',content:'Art et budget'},{role:'assistant',content:'Partenaire privé'}]},{id:'c2',title:'Partenaire',provider:'gemini',messages:[{role:'user',content:'Partenaire privé'}]});
+ const a=x.agent(s,{name:'Test',instructions:'Conseiller',projectId:'ucp',memoryIds:[m1.id,m2.id],conversationIds:['c1','c2']});a.memoryIds.push(foreign.id);
+ const original=JSON.stringify(a),r=x.contextReport(s,a,'art',{relevantOnly:true});
+ assert.equal(r.memoriesIncluded,1);assert.equal(r.memoriesExcluded,1);assert.equal(r.sourcesIncluded,1);assert.equal(r.sourcesExcluded,1);assert.deepEqual(Array.from(r.includedSources[0].messageIndices),[0]);assert.doesNotMatch(r.text,/PRIVATE|Partenaire privé/);
+ const off=x.contextReport(s,a,'art',{memories:false,archives:false,history:false});assert.equal(off.memoriesIncluded,0);assert.equal(off.sourcesIncluded,0);assert.equal(off.memoriesExcluded,2);assert.equal(off.sourcesExcluded,2);
+ assert.equal(x.contextHistory({messages:[{role:'assistant',content:'PRIVATE-HISTORY'}]},{history:false}).length,0);
+ assert.equal(x.contextHistory({messages:[{role:'assistant',content:'A'.repeat(1500)}]})[0].content.length,1100);
+ assert.equal(x.contextReport(s,a,'quel est le sujet inconnu',{relevantOnly:true}).memoriesIncluded,0);
+ assert.equal(JSON.stringify(a),original);
+ const receipt=x.contextReceipt(r,a,2);assert.equal(x.validContextReceipt(receipt),true);assert.equal(receipt.selection.historyCount,2);receipt.selection.historyCount=9;assert.equal(x.validContextReceipt(receipt),false);
 });

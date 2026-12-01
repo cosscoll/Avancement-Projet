@@ -1,5 +1,9 @@
 # CONTROL — Cahier des charges TPE : priorités entrepreneur
-_Mise à jour : 1 décembre 2026 · version de travail 1.46 · ciblage indépendants et équipes de 2 à 10 personnes_
+_Mise à jour : 1 décembre 2026 · version de travail 1.47 · ciblage indépendants et équipes de 2 à 10 personnes_
+
+## CONTROL 64 — Contexte ponctuel des assistants et pertinence lexicale (1 décembre 2026)
+
+Les utilisateurs peuvent exclure les mémoires, archives et huit messages récents du fil pour une demande, sans modifier la configuration permanente. Un filtre facultatif retient uniquement les mots entiers correspondants (normalisation des accents, pluriels simples), évitant les correspondances par sous-chaîne et les extraits sans rapport. L'aperçu distingue exclusions volontaires et contraintes de place ; la trace de réponse conserve ces volumes et le nombre de messages d'historique effectivement transmis. Les choix sont temporaires, réinitialisés après une écriture validée ; tout changement invalide l'approbation de partage. Le contexte copiable n'inclut pas l'historique. Aucun modèle réel chargé pour la recette ; PWA v157, tests et publication à vérifier.
 
 ## CONTROL 63 — Bibliothèque d'archives : retrouver la preuve source exacte (1 décembre 2026)
 

@@ -233,11 +233,23 @@ function contextTerms(value){
  const norm=String(value??'').slice(0,1400).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
  return [...new Set((norm.match(/[a-z0-9]{3,}/g)||[]).filter(x=>!stop.has(x)))].slice(0,24);
 }
-function contextRank(rows,terms,fields){
- const norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
- return rows.map((row,index)=>({row,index,score:fields(row).reduce((n,[value,weight])=>{const hay=norm(value);return n+terms.reduce((a,t)=>a+(hay.includes(t)?weight:0),0)},0)})).sort((a,b)=>b.score-a.score||a.index-b.index).map(x=>x.row);
+// Match complete lexical tokens, not arbitrary substrings ("art" ≠ "partenaire").
+const contextWords=value=>(String(value??'').match(/[\p{L}\p{N}]+/gu)||[]).map(s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase());
+const contextStem=s=>s.length>=5&&/[sx]$/.test(s)?s.slice(0,-1):s;
+function contextScore(terms,fields){
+ return fields.reduce((n,[value,weight])=>{const tokens=new Set(contextWords(value).map(contextStem));return n+terms.reduce((sum,t)=>sum+(tokens.has(contextStem(t))?weight:0),0)},0);
 }
-function contextReport(state,ag,question=''){
+function contextRank(rows,terms,fields,strict=false){
+ return rows.map((row,index)=>({row,index,score:contextScore(terms,fields(row))})).filter(x=>!strict||x.score>0).sort((a,b)=>b.score-a.score||a.index-b.index).map(x=>x.row);
+}
+function contextPolicy(value={}){
+ return {memories:value?.memories!==false,archives:value?.archives!==false,history:value?.history!==false,relevantOnly:value?.relevantOnly===true};
+}
+function contextHistory(thread,policy={}){
+ return contextPolicy(policy).history?list(thread?.messages).filter(m=>['user','assistant'].includes(m?.role)&&typeof m.content==='string').slice(-8).map(m=>({role:m.role,content:m.content.slice(0,1100)})):[];
+}
+function contextReport(state,ag,question='',options={}){
+ const policy=contextPolicy(options);
  if(!isObj(state)||!isObj(ag))throw Error('Assistant ou données indisponibles.');
  const memories=list(ag.memoryIds).map(id=>list(state.memories).find(m=>m.id===id)).filter(m=>m&&(m.projectId==='general'||m.projectId===ag.projectId)&&(!Object.hasOwn(m,'documentSource')&&!Object.hasOwn(m,'documentApproved')||validDocumentSource(m.documentSource)&&m.documentApproved===true&&m.projectId!=='general'&&!m.conversationId&&!Object.hasOwn(m,'sourceMessageIndex')));
  const sources=list(ag.conversationIds).map(id=>list(state.imports).find(c=>c.id===id)).filter(Boolean);
@@ -249,43 +261,44 @@ function contextReport(state,ag,question=''){
  const terms=contextTerms(question);
  const sourceMessages=c=>{
   const messages=list(c.messages).map((m,index)=>({...m,index}));
-  const chosen=terms.length?contextRank(messages.slice(-1500).reverse(),terms,m=>[[m.content,1]]).slice(0,2):messages.slice(-2);
+  const chosen=terms.length?contextRank(messages.slice(-1500).reverse(),terms,m=>[[m.content,1]],policy.relevantOnly).slice(0,2):policy.relevantOnly?[]:messages.slice(-2);
   return chosen.sort((a,b)=>a.index-b.index);
  };
  const source=c=>'Archive ('+line(c.provider,12)+', '+quote(c.title,55)+') : '+sourceMessages(c).map(m=>'#'+(m.index+1)+' '+(m.role==='user'?'Utilisateur':'Assistant')+' '+quote(excerpt(m.content,65),65)).join(' | ')+'\n';
  function excerpt(value,max){
   const raw=String(value??'').replace(/[\r\n\t]+/g,' ').trim();
   if(raw.length<=max||!terms.length)return raw.slice(0,max);
-  const normalized=raw.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-  const matches=terms.map(term=>normalized.indexOf(term)).filter(i=>i>=0);
+  const wanted=new Set(terms.map(contextStem));
+  const matches=[...raw.matchAll(/[\p{L}\p{N}]+/gu)].filter(m=>wanted.has(contextStem(contextWords(m[0])[0]||''))).map(m=>m.index);
   const offset=matches.length?Math.max(0,Math.min(...matches)-Math.floor(max/4)):0;
   return (offset?'…':'')+raw.slice(offset,offset+max-(offset?1:0));
  }
- const rankedMemories=contextRank(memories,terms,m=>[[m.title,4],[m.documentSource,3],[m.content,1]]);
- const rankedSources=contextRank(sources,terms,c=>[[c.title,4],[list(c.messages).map(m=>m.content).join(' '),1]]);
+ const rankedMemories=policy.memories?contextRank(memories,terms,m=>[[m.title,4],[m.documentSource,3],[m.content,1]],policy.relevantOnly):[];
+ const rankedSources=policy.archives?contextRank(sources,terms,c=>[[c.title,4],[list(c.messages).map(m=>m.content).join(' '),1]],policy.relevantOnly).filter(c=>sourceMessages(c).length):[];
+ const memoriesExcluded=memories.length-rankedMemories.length,sourcesExcluded=sources.length-rankedSources.length;
  const allocate=(items,fmt,budget,metadata)=>{let bytes=0,fragments=[],included=[];for(const item of items){const piece=fmt(item);if(bytes+piece.length>budget)continue;bytes+=piece.length;fragments.push(piece);included.push({id:item.id,title:line(item.title,100),...metadata(item)})}return{content:fragments.join(''),used:fragments.length,included}};
  const memoryMeta=m=>({version:Math.max(1,Number(m.version)||1),...(m.documentSource?{documentSource:line(m.documentSource,140)}:{}),...(m.conversationId?{conversationId:m.conversationId}:{}),...(Number.isInteger(m.sourceMessageIndex)?{sourceMessageIndex:m.sourceMessageIndex,sourceRole:m.sourceRole}:{})});
  const archiveMeta=c=>({provider:line(c.provider,12),messageIndices:sourceMessages(c).map(m=>m.index)});
  const m=allocate(rankedMemories,memory,520,memoryMeta),s=allocate(rankedSources,source,400,archiveMeta),text=role+notice+m.content+s.content;
  if(text.length>1800)throw Error('Contexte trop long : réduis les instructions.');
- return {text,memoriesSelected:memories.length,memoriesIncluded:m.used,memoriesOmitted:memories.length-m.used,
-  sourcesSelected:sources.length,sourcesIncluded:s.used,sourcesOmitted:sources.length-s.used,selectionMode:terms.length?'question':'default',instructionsTruncated:String(ag.instructions||'').length>620,includedMemories:m.included,includedSources:s.included};
+ return {text,memoriesSelected:memories.length,memoriesIncluded:m.used,memoriesOmitted:rankedMemories.length-m.used,memoriesExcluded,
+  sourcesSelected:sources.length,sourcesIncluded:s.used,sourcesOmitted:rankedSources.length-s.used,sourcesExcluded,policy,selectionMode:terms.length?'question':'default',instructionsTruncated:String(ag.instructions||'').length>620,includedMemories:m.included,includedSources:s.included};
 }
-function context(state,ag,question=''){return contextReport(state,ag,question).text}
+function context(state,ag,question='',options={}){return contextReport(state,ag,question,options).text}
 // Record actual included references, not model comprehension or duplicate private text.
-function contextReceipt(report,agent){
- return {version:1,configVersion:Math.max(1,Number(agent.configVersion)||1),memories:report.includedMemories.map(m=>({id:m.id,version:m.version})),archives:report.includedSources.map(c=>({id:c.id,messageIndices:c.messageIndices.slice()})),memoriesOmitted:report.memoriesOmitted,archivesOmitted:report.sourcesOmitted,instructionsTruncated:report.instructionsTruncated===true};
+function contextReceipt(report,agent,historyCount=0){
+ return {version:1,configVersion:Math.max(1,Number(agent.configVersion)||1),memories:report.includedMemories.map(m=>({id:m.id,version:m.version})),archives:report.includedSources.map(c=>({id:c.id,messageIndices:c.messageIndices.slice()})),memoriesOmitted:report.memoriesOmitted,archivesOmitted:report.sourcesOmitted,instructionsTruncated:report.instructionsTruncated===true,selection:{memoriesExcluded:report.memoriesExcluded,archivesExcluded:report.sourcesExcluded,historyCount,relevantOnly:report.policy.relevantOnly}};
 }
 function validContextReceipt(receipt){
  const integer=(v,min,max)=>Number.isSafeInteger(v)&&v>=min&&v<=max;
  const unique=rows=>new Set(rows.map(x=>x.id)).size===rows.length;
- return isObj(receipt)&&receipt.version===1&&integer(receipt.configVersion,1,Number.MAX_SAFE_INTEGER)&&typeof receipt.instructionsTruncated==='boolean'&&integer(receipt.memoriesOmitted,0,50)&&integer(receipt.archivesOmitted,0,30)&&Array.isArray(receipt.memories)&&receipt.memories.length<=50&&receipt.memories.every(m=>isObj(m)&&safeId(m.id)&&integer(m.version,1,Number.MAX_SAFE_INTEGER))&&unique(receipt.memories)&&Array.isArray(receipt.archives)&&receipt.archives.length<=30&&receipt.archives.every(c=>isObj(c)&&safeId(c.id)&&Array.isArray(c.messageIndices)&&c.messageIndices.length>=1&&c.messageIndices.length<=2&&c.messageIndices.every(i=>integer(i,0,1499))&&new Set(c.messageIndices).size===c.messageIndices.length)&&unique(receipt.archives);
+ return isObj(receipt)&&(!Object.hasOwn(receipt,'selection')||isObj(receipt.selection)&&integer(receipt.selection.memoriesExcluded,0,50)&&integer(receipt.selection.archivesExcluded,0,30)&&integer(receipt.selection.historyCount,0,8)&&typeof receipt.selection.relevantOnly==='boolean')&&receipt.version===1&&integer(receipt.configVersion,1,Number.MAX_SAFE_INTEGER)&&typeof receipt.instructionsTruncated==='boolean'&&integer(receipt.memoriesOmitted,0,50)&&integer(receipt.archivesOmitted,0,30)&&Array.isArray(receipt.memories)&&receipt.memories.length<=50&&receipt.memories.every(m=>isObj(m)&&safeId(m.id)&&integer(m.version,1,Number.MAX_SAFE_INTEGER))&&unique(receipt.memories)&&Array.isArray(receipt.archives)&&receipt.archives.length<=30&&receipt.archives.every(c=>isObj(c)&&safeId(c.id)&&Array.isArray(c.messageIndices)&&c.messageIndices.length>=1&&c.messageIndices.length<=2&&c.messageIndices.every(i=>integer(i,0,1499))&&new Set(c.messageIndices).size===c.messageIndices.length)&&unique(receipt.archives);
 }
 function receiptDetails(state,agent,receipt){
  if(!validContextReceipt(receipt))return null;
  const memories=receipt.memories.map(ref=>{const m=list(state.memories).find(m=>m.id===ref.id&&(m.projectId==='general'||m.projectId===agent.projectId)&&list(agent.memoryIds).includes(m.id));return {title:m?m.title:'Mémoire retirée ou inaccessible',version:ref.version,changed:!!m&&Math.max(1,Number(m.version)||1)!==ref.version,available:!!m}});
  const archives=receipt.archives.map(ref=>{const c=list(state.imports).find(c=>c.id===ref.id&&list(agent.conversationIds).includes(c.id));return {id:c&&ref.messageIndices.every(i=>i<c.messages.length)?c.id:null,title:c?c.title:'Archive retirée ou inaccessible',provider:c?c.provider:'',messageIndices:ref.messageIndices.slice(),available:!!c&&ref.messageIndices.every(i=>i<c.messages.length)}});
- return {memories,archives,memoriesOmitted:receipt.memoriesOmitted,archivesOmitted:receipt.archivesOmitted,instructionsTruncated:receipt.instructionsTruncated,configChanged:Math.max(1,Number(agent.configVersion)||1)!==receipt.configVersion};
+ return {memories,archives,selection:receipt.selection||null,memoriesOmitted:receipt.memoriesOmitted,archivesOmitted:receipt.archivesOmitted,instructionsTruncated:receipt.instructionsTruncated,configChanged:Math.max(1,Number(agent.configVersion)||1)!==receipt.configVersion};
 }
 
 /* Restore only a complete export from CONTROL AI Studio, never a provider archive.
@@ -353,5 +366,5 @@ function backupComparison(previous,next){
  const countThreads=s=>list(s.agents).reduce((sum,a)=>sum+list(a.threads).length,0);
  return {before:{imports:list(before.imports).length,memories:list(before.memories).length,agents:list(before.agents).length,threads:countThreads(before)},after:{imports:next.imports.length,memories:next.memories.length,agents:next.agents.length,threads:countThreads(next)}};
 }
-window.CONTROL_AI_STUDIO_CORE=Object.freeze({KEY,read,write,parse,importRows,memory,agent,editMemory,editAgent,renameThread,deleteThread,searchThreads,context,contextReport,contextReceipt,receiptDetails,validContextReceipt,searchArchives,archiveWindow,empty,parseBackup,backupComparison,validateBackupState});
+window.CONTROL_AI_STUDIO_CORE=Object.freeze({KEY,read,write,parse,importRows,memory,agent,editMemory,editAgent,renameThread,deleteThread,searchThreads,context,contextReport,contextPolicy,contextHistory,contextReceipt,receiptDetails,validContextReceipt,searchArchives,archiveWindow,empty,parseBackup,backupComparison,validateBackupState});
 })();

@@ -1465,6 +1465,13 @@ try{
  assert.equal(await js("document.querySelector('#as-share-context').hidden"),true);
  await js("(()=>{const field=document.querySelector('#as-chat-message');field.value='';field.dispatchEvent(new Event('input'))})()");
  log('CONTROL 62: Studio approved exact clipboard copy and draft-change revocation');
+ await js("document.querySelector('#as-next-context').open=true;document.querySelector('[data-as-context-choice=\"memories\"]').click()");
+ assert.doesNotMatch(await js("document.querySelector('#as-next-context pre').textContent"),/Nouvelle directive UX/);
+ await js("document.querySelector('[data-as-action=\"copy-prompt\"]').click();document.querySelector('#as-share-approve').click();document.querySelector('[data-as-context-choice=\"archives\"]').click()");
+ assert.equal(await js("document.querySelector('#as-share-context').hidden"),true);
+ assert.doesNotMatch(await js("document.querySelector('#as-next-context pre').textContent"),/Seconde source/);
+ await js("document.querySelector('[data-as-context-choice=\"memories\"]').click();document.querySelector('[data-as-context-choice=\"archives\"]').click()");
+ log('CONTROL 64: per-turn source switches update preview and invalidate approval');
 
 
  
@@ -1810,8 +1817,13 @@ try{
  assert.equal(await js("Number(document.querySelector('#as-reader .as-found-message').dataset.asArchiveMessage)"),receipt.archives[0].messageIndices[0]);
  await js("document.querySelector('[data-as-tab=agents]').click()");
  await ready(()=>js("!!document.querySelector('#as-chat-message')"),6000)();
- await js("document.querySelector('#as-chat-message').value='Troisième question';document.querySelector('#as-chat-form').requestSubmit()");
+ await js("document.querySelector('[data-as-context-choice=\"memories\"]').click();document.querySelector('[data-as-context-choice=\"archives\"]').click();document.querySelector('[data-as-context-choice=\"history\"]').click();document.querySelector('#as-chat-message').value='Troisième question';document.querySelector('#as-chat-form').requestSubmit()");
  await ready(()=>js("window.__fakeWorker?.last?.question==='Troisième question'"),6000)();
+ assert.equal(await js("window.__fakeWorker.last.history.length"),0);
+ assert.doesNotMatch(await js("window.__fakeWorker.last.context"),/Nouvelle directive UX|Seconde source/);
+ assert.equal(await js("document.querySelector('[data-as-context-choice=\"memories\"]').checked"),true);
+ assert.equal(await js("document.querySelector('[data-as-context-choice=\"history\"]').checked"),true);
+ log('CONTROL 64: actual worker payload respects per-turn exclusions and resets after sending');
  await js("window.__oldWorker=window.__fakeWorker");
  await js("document.querySelector('[data-as-tab=memories]').click()");
  await ready(()=>js("!!document.querySelector('[data-as-delete-memory]')"),6000)();
