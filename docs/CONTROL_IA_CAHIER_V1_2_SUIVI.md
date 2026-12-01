@@ -1,3 +1,7 @@
+## 1er décembre 2026 — CONTROL 52 : assistant central, périmètre et priorités
+
+PWA v145 : agenda et suggestions limités au projet demandé, vraies échéances et priorités, exclusion des tâches annulées, refus des cibles ambiguës avant confirmation et écriture. **854/854 tests natifs**, [Chromium](https://github.com/cosscoll/Avancement-Projet/actions/runs/46606015704) et [Pages](https://github.com/cosscoll/Avancement-Projet/actions/runs/46606013651) réussis. Contrôle public final non confirmé. [CI](https://github.com/cosscoll/Avancement-Projet/actions/runs/46606015620). Assistant local déterministe ; Cloud et appareils physiques non validés.
+
 ## 1er décembre 2026 — CONTROL 51 : reprise immédiate après restauration
 
 PWA v144 : le catalogue personnalisé est actualisé après restauration confirmée, sans réécriture, avec vérification de l'état du stockage. Un panneau de reprise ouvre le diagnostic, les projets, tâches et assistants ; un rechargement explicite est proposé si l'actualisation échoue. **850/850 tests natifs**, [Chromium](https://github.com/cosscoll/Avancement-Projet/actions/runs/46605488868) et [Pages du code applicatif](https://github.com/cosscoll/Avancement-Projet/actions/runs/46605486947) réussis. [CI](https://github.com/cosscoll/Avancement-Projet/actions/runs/46605613323). Les appareils physiques, le Cloud et le contrôle public du dernier commit restent à confirmer.

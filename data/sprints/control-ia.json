@@ -4803,5 +4803,84 @@
       "Aucun compte externe ni automatisation activé."
     ],
     "next": "Renforcer la recette de l'assistant central et préparer les parcours utilisateurs V1 sur données fictives."
+  },
+  {
+    "schema_version": 2,
+    "id": "control-ia-20261201-0818-operator-scope-v145",
+    "started_at": "2026-12-01T08:18:53Z",
+    "ended_at": "2026-12-01T08:20:44Z",
+    "summary": "CONTROL 52 : assistant central, agenda par projet, priorités et tâches en retard, refus des cibles ambiguës ; v145, 854/854 tests, Chromium et Pages réussis.",
+    "objectives": [
+      {
+        "before": "Agenda nommé et suggestions pouvaient exposer d'autres projets ; requêtes de priorité et retard ne filtraient pas réellement ; cibles dupliquées et tâches annulées insuffisamment protégées.",
+        "after": "Agenda et suggestions filtrés par projet, tâches ouvertes et échéances réelles, classement des priorités, validation et écriture refusées pour les identifiants ambigus.",
+        "acceptance": "854/854 tests natifs, Chromium et Pages réussis ; contrôle public final non confirmé."
+      }
+    ],
+    "done": [
+      "Filtrage de l'agenda et des suggestions de rendez-vous par projet.",
+      "Tri des priorités et filtre des échéances passées valides.",
+      "Exclusion des tâches annulées des tâches ouvertes et des confirmations.",
+      "Refus de cibles dupliquées au moment de la validation et de l'écriture.",
+      "Protection des demandes pendant une opération en cours."
+    ],
+    "blockers": [
+      "Recettes Cloud et appareils physiques non validées.",
+      "Contrôle public final non confirmé à la clôture."
+    ],
+    "quality": {
+      "ci": "verified",
+      "real_browser_verified": true,
+      "checks_run": [
+        "CI 46606015620",
+        "Chromium 46606015704",
+        "Pages 46606013651",
+        "Contrôle public 46606015725"
+      ],
+      "checks_passed": [
+        "854/854 tests natifs",
+        "Chromium",
+        "Pages"
+      ],
+      "checks_failed": [],
+      "limitations": [
+        "Quatre tests natifs ciblés nouveaux ; l'assistant reste déterministe, local, sans connexion aux IA externes."
+      ]
+    },
+    "deliverables": [
+      {
+        "name": "Assistant central : périmètre et priorités v145",
+        "kind": "code",
+        "stage": "merged",
+        "repository": "cosscoll/Avancement-Projet",
+        "ref": "eb32294cea1df5a670b3d77cb4d12ab04bf5e7b6",
+        "url": "https://github.com/cosscoll/Avancement-Projet/commit/eb32294cea1df5a670b3d77cb4d12ab04bf5e7b6",
+        "online_url": null,
+        "online_verified_at": null
+      }
+    ],
+    "links": [
+      {
+        "label": "CI v145",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46606015620"
+      },
+      {
+        "label": "Chromium",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46606015704"
+      },
+      {
+        "label": "Pages",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46606013651"
+      },
+      {
+        "label": "Contrôle public",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46606015725"
+      }
+    ],
+    "critique": [
+      "Les requêtes prises en charge ne constituent pas une IA générative connectée ; aucune exécution externe.",
+      "Aucun compte externe ni automatisation activé."
+    ],
+    "next": "Préparer une recette utilisateur V1 sur données fictives et vérifier les parcours de lancement."
   }
 ]
