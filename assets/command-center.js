@@ -2,7 +2,7 @@
    Aucune API privée, dépense, autorisation ou modification d'automatisation. */
 (()=>{'use strict';
 const KEY='control-command-v1',HUB='control-hub-v2',AUTOS='control-automations-v1',OWNER='cosscoll';
-const CONTROL_RELEASE='145';
+const CONTROL_RELEASE='146';
 const DEVICE_NOTIFICATIONS='control-device-notifications-v1',NOTIFIED_DAY='control-notified-day';
 let localStoreCorrupt=false,localLastLoadedRaw=null;
 let db,ctx={projects:[],state:{}},live={},sprints={},sprintLoaded={},sprintLoading=null;

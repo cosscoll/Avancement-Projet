@@ -1776,6 +1776,14 @@ try{
  assert.equal(await js("document.querySelector('[data-pilot-blocked]').checked"),false);
  assert.equal((await js("document.querySelector('#pilot-progress').textContent")).trim(),'1 / 10');
  assert.equal(await js("window.CONTROL_PILOT_REPORT.collect().steps[0].terminee"),true);
+ await js("(()=>{const a=window.CONTROL_PILOT_REPORT.collect();const b=JSON.parse(JSON.stringify(a));b.date='2035-01-01T10:00:00Z';b.steps[0].statut='blocked';b.steps[0].terminee=false;b.answers.blocages='PRIVE-NE-PAS-AFFICHER';const bad=JSON.parse(JSON.stringify(b));bad.steps[0].terminee=true;const dt=new DataTransfer();for(const [i,r] of [a,a,b,bad].entries())dt.items.add(new File([JSON.stringify(r)],'retour-'+i+'.json',{type:'application/json'}));const input=document.querySelector('#pilot-review-files');input.files=dt.files;input.dispatchEvent(new Event('change',{bubbles:true}))})()");
+ await ready(()=>js("!document.querySelector('#pilot-review-result').hidden"),10000)();
+ assert.match(await js("document.querySelector('#pilot-review-status').textContent"),/2 rapport\(s\) retenu\(s\).*1 fichier\(s\) rejeté\(s\).*1 doublon/);
+ assert.match(await js("document.querySelector('#pilot-review-rows tr').textContent"),/50 %/);
+ assert.doesNotMatch(await js("document.querySelector('#analyse-retours').textContent"),/PRIVE-NE-PAS-AFFICHER/);
+ await js("document.querySelector('#pilot-review-clear').click()");assert.equal(await js("document.querySelector('#pilot-review-result').hidden"),true);
+ log('CONTROL 53: pilot report aggregation validates files, counts attempts and hides comments');
+
  await command('Emulation.setDeviceMetricsOverride',{width:320,height:780,deviceScaleFactor:1,mobile:true});
  const pilotMobile=await js("({body:document.documentElement.scrollWidth,screen:innerWidth,link:[...document.querySelectorAll('a')].some(a=>a.getAttribute('href')==='index.html#/control/aistudio')})");
  assert.ok(pilotMobile.body<=pilotMobile.screen+2,'Tester guide must not overflow at 320px');

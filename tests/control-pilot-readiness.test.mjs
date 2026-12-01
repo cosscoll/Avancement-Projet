@@ -63,7 +63,7 @@ test('Report exports only the intentional feedback fields and progress is reacti
  const blocked={checked:false,addEventListener:(event,fn)=>handlers.set('blockedchange',fn)};
  nodes['#pilot-outcomes']={textContent:''};
  nodes['[data-pilot-blocked="create-task"]']=blocked;
- const root={querySelectorAll:selector=>selector==='[data-pilot-check]'?checks:[blocked],querySelector:key=>nodes[key]||null};
+ const root={dataset:{pilotRelease:JSON.parse(read('config/release.json')).version},querySelectorAll:selector=>selector==='[data-pilot-check]'?checks:[blocked],querySelector:key=>nodes[key]||null};
  const document={querySelector:()=>root,body:{appendChild:()=>{}},createElement:()=>fakeLink};
  const URLMock={createObjectURL:blob=>{output=blob;downloads++;return'blob:pilot'},revokeObjectURL:()=>{}};
  const window={};
@@ -71,6 +71,14 @@ test('Report exports only the intentional feedback fields and progress is reacti
  assert.equal(nodes['#pilot-progress'].textContent,'1 / 10');
  const report=JSON.parse(JSON.stringify(window.CONTROL_PILOT_REPORT.collect()));
  assert.equal(report.steps.length,10);
+ assert.equal(report.guide_version,JSON.parse(read('config/release.json')).version);
+ const second=JSON.parse(JSON.stringify(report));second.date='2035-01-01T10:00:00Z';second.steps[0].terminee=false;second.steps[0].statut='blocked';second.answers.blocages='Contenu privé non agrégé';
+ const bad=JSON.parse(JSON.stringify(second));bad.steps[0].terminee=true;
+ const summary=window.CONTROL_PILOT_REPORT.summarize([report,report,second,bad]);
+ assert.equal(summary.reports,2);assert.equal(summary.duplicates,1);assert.equal(summary.invalid,1);
+ assert.equal(summary.rows[0].mission,'create-project');assert.equal(summary.rows[0].blockedRate,0.5);assert.equal(summary.rows.find(x=>x.mission==='create-task').blockedRate,null);
+ assert.doesNotMatch(JSON.stringify(summary),/Contenu privé|Le menu de recherche/);
+ const legacy=JSON.parse(JSON.stringify(report));delete legacy.guide_version;legacy.steps.forEach(x=>delete x.statut);assert.equal(window.CONTROL_PILOT_REPORT.summarize([legacy]).versions[0][0],'non précisée');
  assert.equal(report.steps[0].statut,'success');
  assert.equal(report.steps[1].statut,'not_attempted');
  blocked.checked=true;handlers.get('blockedchange')();
@@ -355,4 +363,14 @@ test('CONTROL 44 : diagnostic des plans et collections locales protégées',()=>
  assert.deepEqual(shape(wrap(g).command),[]);assert.equal(validate(wrap(g)),true);
  for(const invalid of [{...g,steps:null},{...g,steps:[null,g.steps[1]]},{...g,id:3},{...g,taskLinks:[null]},{...g,criteriaReviews:{}}]){assert.deepEqual(shape(wrap(invalid).command),['goalPlans']);assert.equal(validate(wrap(invalid)),false)}
  assert.equal(validate({...wrap(g),command:{...wrap(g).command,operatorAudit:[null]}}),false);
+ });
+
+ test('pilot organizer uses local file selection and distinguishes guide version from app verification',()=>{
+ const version=JSON.parse(read('config/release.json')).version;
+ assert.match(html,new RegExp('data-pilot-release="'+version+'"'));
+ assert.match(html,/id="pilot-review-files"[^>]+multiple/);
+ assert.match(html,/les rapports, pas les personnes/);
+ assert.match(script,/files.length>50/);assert.match(script,/file.size>128000/);assert.match(script,/run!==generation/);
+ assert.match(script,/cell.textContent=String\(value\)/);
+ assert.doesNotMatch(script,/fetch\s*\(|localStorage|sessionStorage|sendBeacon/);
  });
