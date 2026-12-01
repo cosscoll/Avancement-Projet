@@ -4310,5 +4310,87 @@
       "Aucune automatisation activée."
     ],
     "next": "Renforcer la validation des structures imbriquées et les parcours de récupération, puis vérifier CI et Chromium et collecter les retours du pilote."
+  },
+  {
+    "schema_version": 2,
+    "id": "control-ia-20261201-0744-goal-recovery-v138",
+    "started_at": "2026-12-01T07:44:02Z",
+    "ended_at": "2026-12-01T07:46:46Z",
+    "summary": "CONTROL 46 : protection de la récupération des objectifs imbriqués et correction des tests de régression obsolètes, PWA v138. CI native : 815/838, 23 échecs encore ouverts. Contrat sprint réussi.",
+    "objectives": [
+      {
+        "before": "Un objectif contenant des étapes ou liens mal formés pouvait casser l’écran ; la recette native et le contrat du journal étaient en échec.",
+        "after": "Refus des structures imbriquées invalides, lecture de récupération sans écrasement, mise à niveau de plusieurs fixtures, normalisation d’un incident historique.",
+        "acceptance": "16 contrôles ciblés passés, contrat sprint validé ; recette native et navigateur non entièrement validées."
+      }
+    ],
+    "done": [
+      "Protection des structures d’objectifs lors du chargement et de la restauration ; données brutes conservées.",
+      "Refus de journaux opérateur mal formés en sauvegarde.",
+      "Correction des fixtures d’encryption, d’idempotence, de stockage multi-onglets et de cache.",
+      "Correction du format d’incident historique CONTROL 44 sans effacer le contenu.",
+      "Version 138 sur main."
+    ],
+    "blockers": [
+      "23 tests natifs échouent encore.",
+      "Recette Chromium finale non confirmée.",
+      "Cloud et recette physique non validés."
+    ],
+    "quality": {
+      "ci": "not_verified",
+      "real_browser_verified": false,
+      "checks_run": [
+        "16 contrôles ciblés",
+        "CI native 46601183908",
+        "Contrat de rapports 46601183850"
+      ],
+      "checks_passed": [
+        "16/16 contrôles ciblés",
+        "815/838 tests natifs",
+        "Contrat des rapports"
+      ],
+      "checks_failed": [
+        "23 tests natifs"
+      ],
+      "limitations": [
+        "Un test ciblé ne certifie pas le parcours réel."
+      ]
+    },
+    "deliverables": [
+      {
+        "name": "Protection de récupération et correctifs de recette v138",
+        "kind": "code",
+        "stage": "merged",
+        "repository": "cosscoll/Avancement-Projet",
+        "ref": "fef5f718ad9061302dc8e0101b1a7d2d95e26c43",
+        "url": "https://github.com/cosscoll/Avancement-Projet/commit/fef5f718ad9061302dc8e0101b1a7d2d95e26c43",
+        "online_url": null,
+        "online_verified_at": null
+      }
+    ],
+    "links": [
+      {
+        "label": "CI native (23 échecs)",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46601183908"
+      },
+      {
+        "label": "Contrat sprint validé",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46601183850"
+      }
+    ],
+    "incidents": [
+      {
+        "blocker_id": "CONTROL-NATIVE-REGRESSION-20261201",
+        "consecutive_sprints": 2,
+        "status": "open",
+        "summary": "23 tests en échec après correctifs ; continuer sans assouplir les protections."
+      }
+    ],
+    "critique": [
+      "Les fixtures corrigées ne démontrent pas à elles seules la qualité de tous les parcours.",
+      "La validation structurelle protège contre des données non conformes, pas contre toutes les incohérences métier.",
+      "Aucun Cloud ou automatisation activé."
+    ],
+    "next": "Corriger les 23 échecs restants avec vérification des comportements, puis relancer la recette Chromium. Vérifier la restauration locale avec données synthétiques."
   }
 ]
