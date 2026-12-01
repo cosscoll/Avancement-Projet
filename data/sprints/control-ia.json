@@ -5532,5 +5532,115 @@
       "Les tests publics portent sur le descendant dont les seuls changements supplémentaires sont Banque IA."
     ],
     "next": "Améliorer le classement du contexte et la gestion des sources approuvées, puis vérifier les parcours réels avec des utilisateurs et appareils physiques."
+  },
+  {
+    "schema_version": 2,
+    "id": "control-ia-20261201-1634-context-handoff-v158",
+    "started_at": "2026-12-01T16:34:00Z",
+    "ended_at": "2026-12-01T16:40:40Z",
+    "summary": "CONTROL 64–65 : sélection temporaire des sources et de l'historique, pertinence lexicale, relais manuel entre assistants d'un même projet. V157–V158 ; 872/872 tests natifs, navigateur Chromium et publication publique vérifiés.",
+    "objectives": [
+      {
+        "before": "Contexte et historique systématiques, classement par sous-chaînes, impossibilité de distinguer sources écartées et manque de place.",
+        "after": "Choix par demande des mémoires, archives et historique ; filtre lexical facultatif par mots entiers, compteurs distincts et trace des volumes ; remise à zéro après écriture validée.",
+        "acceptance": "V157 871/871 tests, Chromium et Pages ; contrôle du payload worker instrumenté et invalidation du consentement."
+      },
+      {
+        "before": "Coordination des assistants par copie manuelle sans garde de périmètre ni protection de brouillon.",
+        "after": "Relais d'une réponse locale vers une discussion d'un autre assistant du même projet, aperçu et consentement explicites, refus des brouillons existants et changements de données.",
+        "acceptance": "V158 872/872 tests ; scénario Chromium : conservation du brouillon existant, copie exacte du résultat, aucune écriture du Studio ni appel du worker lors du relais."
+      }
+    ],
+    "done": [
+      "10 fichiers CONTROL modifiés ; PWA v158 ; cahier des charges 1.48.",
+      "Recherche lexicale par mots entiers, accents et pluriels simples ; exclusion volontaire des sources et de l'historique pour la prochaine demande.",
+      "Compte de sources écartées et omises, historique réellement préparé ; sauvegarde compatible avec les traces précédentes.",
+      "Relais limité à un résultat enregistré, même projet, 1 400 caractères maximum, approbation et refus d'écrasement.",
+      "Précédente livraison V156 : suite native, contrat journal et Chromium public sur commit de documentation réussis."
+    ],
+    "blockers": [
+      "Qualité effective du modèle génératif réel et appareils physiques non évalués.",
+      "Pas de connexions natives aux comptes IA ni de synchronisation Cloud active.",
+      "Recette par utilisateurs réels et critères V1 restant à valider."
+    ],
+    "quality": {
+      "ci": "verified",
+      "real_browser_verified": true,
+      "checks_run": [
+        "V157 CI 46693293172, Chromium 46693292627, Pages 46693286307, public 46693426111",
+        "V158 CI 46693825980, Chromium 46693826015, Pages 46693823504, contrôle public 46693825940, recette publique 46693943731"
+      ],
+      "checks_passed": [
+        "871/871 tests V157",
+        "872/872 tests V158, zéro échec et zéro test ignoré",
+        "Chromium : exclusions par demande et remise à zéro ; protection et consentement du relais",
+        "Recette publique réelle : comparaison des octets déployés et synthèse projet réussies"
+      ],
+      "checks_failed": [],
+      "limitations": [
+        "Le filtre lexical n'est pas une recherche sémantique et peut écarter des synonymes utiles.",
+        "Le contexte copiable n'inclut pas l'historique ; une ancienne réponse peut contenir des informations privées et doit être relue avant relais.",
+        "Le relais est un brouillon local, pas une orchestration autonome ; aucune génération réelle testée par cette recette.",
+        "Aucune dépense, automatisation ou connexion externe activée."
+      ]
+    },
+    "deliverables": [
+      {
+        "name": "Contrôle du contexte v157",
+        "kind": "code",
+        "stage": "merged",
+        "repository": "cosscoll/Avancement-Projet",
+        "ref": "d5ac430057f413bec016b0d859767a5218b2dacc",
+        "url": "https://github.com/cosscoll/Avancement-Projet/commit/d5ac430057f413bec016b0d859767a5218b2dacc",
+        "online_url": null,
+        "online_verified_at": null
+      },
+      {
+        "name": "Relais entre assistants v158",
+        "kind": "code",
+        "stage": "merged",
+        "repository": "cosscoll/Avancement-Projet",
+        "ref": "3dc738ae190b5c37100177f0d7598b5c27de91ad",
+        "url": "https://github.com/cosscoll/Avancement-Projet/commit/3dc738ae190b5c37100177f0d7598b5c27de91ad",
+        "online_url": null,
+        "online_verified_at": null
+      }
+    ],
+    "links": [
+      {
+        "label": "CI v157",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46693293172"
+      },
+      {
+        "label": "Chromium public v157",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46693426111"
+      },
+      {
+        "label": "CI v158",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46693825980"
+      },
+      {
+        "label": "Chromium v158",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46693826015"
+      },
+      {
+        "label": "Pages v158",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46693823504"
+      },
+      {
+        "label": "Preuve publique v158",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46693825940"
+      },
+      {
+        "label": "Recette publique v158",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46693943731"
+      }
+    ],
+    "critique": [
+      "Les contrôles prouvent la transmission et l'isolement du contexte, pas la qualité du raisonnement du modèle.",
+      "Le filtre strict est facultatif pour ne pas écarter silencieusement les sources pertinentes sans correspondance lexicale.",
+      "Les brouillons restent locaux à l'onglet, non envoyés et non inclus dans les sauvegardes."
+    ],
+    "next": "Poursuivre les parcours de coordination et la préparation V1, notamment la revue des critères de validation et les tests utilisateurs, sans activation externe non autorisée."
   }
 ]
