@@ -220,7 +220,7 @@ function managerRead(input,data={},selected='',now=new Date()){
  if(/\b(?:aujourd hui|aujourd'hui|ce jour)\b/.test(q)&&/\b(?:taches?|actions?|echeances?)\b/.test(q))return rows(sort(actions.filter(x=>due(x)===day)),'Tâches dues aujourd’hui','Aucune tâche due aujourd’hui enregistrée.');
  if(/\b(?:missions?|quelle ia|quelles ia|qui travaille|agents?)\b/.test(q)){
   const provider=['ChatGPT','Claude','Gemini','Codex'].filter(p=>words(input).includes(words(p)));
-  const filter=/\b(?:a verifier|validation|validations)\b/.test(q)?'review':/\b(?:en cours|travaille|travaillent)\b/.test(q)?'doing':/\b(?:terminees?|terminees|validees?)\b/.test(q)?'done':null;
+  const filter=/\b(?:a verifier|validation|validations)\b/.test(q)?'review':/\b(?:en cours|travaille|travaillent)\b/.test(q)?'doing':/\b(?:termines?|terminees?|validees?|valides?)\b/.test(q)?'done':null;
   const selectedMissions=missions.filter(x=>(!provider.length||provider.some(p=>fold(x.provider)===fold(p)))&&(!filter||x.status===filter));
   return rows(selectedMissions.map(x=>({...x,kind:'mission'})),'Missions déclarées'+(filter?' · '+statuses[filter]:'')+(provider.length?' · '+provider.join(', '):''),'Aucune mission enregistrée correspondant à cette demande.','\n« En cours » reste un état déclaratif, pas une preuve d’activité en direct.');
  }

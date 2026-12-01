@@ -50,7 +50,9 @@ test('catalog and deployment references use the same guarded project store trans
  const app=readFileSync(new URL('../assets/command-center.js',import.meta.url),'utf8');
  const shell=readFileSync(new URL('../index.html',import.meta.url),'utf8');
  assert.match(shell,/window\.CONTROL_HUB_STORAGE=\{commit:commitHub/);
- assert.equal((app.match(/window\.CONTROL_HUB_STORAGE(?!\?\.refreshRestored)/g)||[]).length,2);
+ assert.equal((app.match(/const writer=window\.CONTROL_HUB_STORAGE;/g)||[]).length,2);
+ assert.match(app,/window\.CONTROL_HUB_STORAGE\?\.isCurrent\?\.\(\)/);
+ assert.match(shell,/isCurrent:\(\)=>\{try\{return !hubCorrupt&&localStorage\.getItem\(base\)===hubLoadedRaw/);
  assert.match(app,/window\.CONTROL_HUB_STORAGE\?\.refreshRestored\?\.\(JSON\.stringify\(staged\.data\.hub\)\)/);
  assert.doesNotMatch(app,/localStorage\.setItem\('control-hub-v2'/);
  assert.match(app,/Stockage des projets non disponible : outil non ajouté/);

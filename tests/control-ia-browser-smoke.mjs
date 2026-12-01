@@ -273,10 +273,17 @@ try{
  assert.equal(await js("document.querySelector('#c-brief-preview').hidden"),true);
  await js("document.querySelector('[data-act=\"brief\"]').click()");
  assert.equal(await js("document.querySelector('#c-brief-preview').hidden"),false);
+ const approvedCopy=await js("(async()=>{const original=Object.getOwnPropertyDescriptor(navigator,'clipboard');const texts=[];try{Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async t=>texts.push(t)}});const expected=document.querySelector('#c-brief-text').value;document.querySelector('#c-brief-copy').click();if(texts.length)throw Error('Copied without consent');document.querySelector('#c-brief-consent').click();document.querySelector('#c-brief-copy').click();await Promise.resolve();return {calls:texts.length,exact:texts[0]===expected,hidden:document.querySelector('#c-brief-preview').hidden}}finally{if(original)Object.defineProperty(navigator,'clipboard',original);else delete navigator.clipboard}})()");
+ assert.deepEqual(approvedCopy,{calls:1,exact:true,hidden:true});
+ await js("document.querySelector('[data-act=\"brief\"]').click()");
+ assert.equal(await js("document.querySelector('#c-brief-preview').hidden"),false);
  await js("document.querySelector('#c-project').value='iagile';document.querySelector('#c-project').dispatchEvent(new Event('change'))");
  assert.equal(await js("document.querySelector('#c-brief-preview').hidden"),true);
  assert.match(await js("document.querySelector('#c-messages').textContent"),/PRIVATE-OTHER-HISTORY/);
  assert.doesNotMatch(await js("document.querySelector('#c-messages').textContent"),/Blocage test CONTROL/);
+ await js("(()=>{const before=localStorage.getItem('control-hub-v2');localStorage.setItem('control-hub-v2',(before||'{}')+' ');document.querySelector('[data-act=\"brief\"]').click();if(before===null)localStorage.removeItem('control-hub-v2');else localStorage.setItem('control-hub-v2',before)})()");
+ assert.equal(await js("document.querySelector('#c-brief-preview').hidden"),true);
+ assert.match(await js("document.querySelector('#c-answer-status').textContent"),/Recharge les données/);
  await js("(()=>{const old="+JSON.stringify(managerBefore)+";if(old===null)localStorage.removeItem('control-command-v1');else localStorage.setItem('control-command-v1',old)})()");
  log('CONTROL 60: isolated manager history, scope refusal, exact task link and explicit briefing approval');
  await js("location.hash='#/'");

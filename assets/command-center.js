@@ -169,8 +169,15 @@ function manager(preferredScope){
  const core=window.CONTROL_OPERATOR_CORE,scopeCheck=core?.managerScope('',ctx.projects,requested);
  const k=scopeCheck?.ok?scopeCheck.scope:'',options=projopts(k,true);
  const unavailable=!!requested&&!scopeCheck?.ok;
- const readLinks=links=>(Array.isArray(links)?links:[]).filter(l=>l&&typeof l.label==='string'&&typeof l.href==='string'&&/^#\/control\/(?:inbox\?task=|missions\?mission=)[^#\s]+$/.test(l.href)).slice(0,8);
- const paintHistory=scope=>{const rows=core?.managerHistory(db.messages,scope)||[];return rows.length?rows.map(m=>'<div class="pilot-message '+(m.role==='user'?'pilot-user':'pilot-answer')+'"><span class="muted">'+h(m.role==='user'?'Vous':'CONTROL · synthèse locale')+' · '+date(m.at)+'</span><p class="control-manager-text">'+h(m.text)+'</p>'+(m.role==='assistant'&&readLinks(m.links).length?'<div class="actions control-manager-links">'+readLinks(m.links).map(l=>'<a class="button" href="'+h(l.href)+'">'+h(l.label)+' →</a>').join('')+'</div>':'')+'</div>').join(''):'<p class="empty">Aucun échange dans ce périmètre. Choisis une question proposée ou saisis ta demande.</p>'};
+ const readLinks=(links,scope)=>(Array.isArray(links)?links:[]).filter(l=>{
+  if(!l||typeof l.label!=='string'||typeof l.href!=='string')return false;
+  const m=l.href.match(/^#\/control\/(inbox\?task=|missions\?mission=)([^&#\s]+)(?:&project=([^&#\s]+))?$/);
+  if(!m)return false;
+  try{const kind=m[1]==='inbox?task='?'action':'mission',id=decodeURIComponent(m[2]),records=kind==='action'?db.actions:db.missions,matched=records.filter(x=>x?.id===id);
+   return matched.length===1&&(!scope||matched[0].project===scope)&&(!m[3]||decodeURIComponent(m[3])===matched[0].project);
+  }catch{return false}
+ }).slice(0,8);
+ const paintHistory=scope=>{const rows=core?.managerHistory(db.messages,scope)||[];return rows.length?rows.map(m=>'<div class="pilot-message '+(m.role==='user'?'pilot-user':'pilot-answer')+'"><span class="muted">'+h(m.role==='user'?'Vous':'CONTROL · réponse enregistrée')+' · '+dt(m.at)+'</span><p class="control-manager-text">'+h(m.text)+'</p>'+(m.role==='assistant'&&readLinks(m.links,scope).length?'<div class="actions control-manager-links">'+readLinks(m.links,scope).map(l=>'<a class="button" href="'+h(l.href)+'">'+h(l.label)+' →</a>').join('')+'</div>':'')+'</div>').join(''):'<p class="empty">Aucun échange dans ce périmètre. Choisis une question proposée ou saisis ta demande.</p>'};
  const openCount=db.actions.filter(x=>x&&typeof x.title==='string'&&x.title.trim()&&['todo','doing','review','blocked'].includes(x.status)).length;
  const content='<p class="muted">Indicateurs globaux de tous les projets enregistrés sur cet appareil.</p><div class="dash-stats"><a href="#/control/inbox" class="stat"><strong>'+openCount+'</strong><span>Actions ouvertes</span></a><a href="#/control/missions" class="stat"><strong>'+db.missions.filter(x=>x.status==='doing').length+'</strong><span>Missions en cours (déclarées)</span></a><a href="#/control/calendar" class="stat"><strong>'+(db.events.filter(x=>x.date>=new Date().toISOString().slice(0,10)).length+db.meetings.filter(x=>Date.parse(x.startsAt)+Number(x.minutes||30)*60000>=Date.now()).length)+'</strong><span>Échéances enregistrées</span></a></div>'+
  note('Assistant de synthèse fondé sur les données disponibles dans CONTROL. Ce n’est pas un modèle IA connecté aux conversations privées : chaque réponse distingue les bilans importés et les données GitHub publiques vérifiées.')+
@@ -186,7 +193,7 @@ function manager(preferredScope){
  let invalidScope=unavailable,brief=null;
  const picker=$('#c-project'),messages=$('#c-messages'),answerStatus=$('#c-answer-status'),preview=$('#c-brief-preview'),briefText=$('#c-brief-text'),consent=$('#c-brief-consent'),copyButton=$('#c-brief-copy'),briefStatus=$('#c-brief-status');
  const sources=()=>Object.fromEntries([...preview.querySelectorAll('[data-brief-source]')].map(n=>[n.dataset.briefSource,n.checked]));
- const fresh=()=>{try{return !localStoreCorrupt&&localStorage.getItem(KEY)===localLastLoadedRaw&&window.CONTROL_HUB_STORAGE?.isCurrent?.()!==false}catch{return false}};
+ const fresh=()=>{try{return !localStoreCorrupt&&localStorage.getItem(KEY)===localLastLoadedRaw&&window.CONTROL_HUB_STORAGE?.isCurrent?.()===true}catch{return false}};
  const resetBrief=()=>{brief=null;preview.hidden=true;briefText.value='';consent.checked=false;copyButton.disabled=true;briefStatus.textContent='';preview.querySelectorAll('[data-brief-source]').forEach(n=>n.checked=n.dataset.briefSource==='public')};
  const refreshHistory=scope=>{messages.innerHTML=paintHistory(scope);$('#c-scope-status').textContent='Historique de '+(scope?pname(scope):'la synthèse générale')+' uniquement.'};
  picker.onchange=()=>{invalidScope=false;resetBrief();answerStatus.textContent='';refreshHistory(picker.value)};
