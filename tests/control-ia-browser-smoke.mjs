@@ -1374,7 +1374,7 @@ try{
   log('AI Studio can rename and safely delete discussion, retain valid selection and fit 320px');
   // Synthetic conversations and searches remain inside this isolated browser.
   await js("window.__studioSearchSnapshot=localStorage.getItem('control-ai-studio-v1')");
-  await js("(()=>{const s=JSON.parse(localStorage.getItem('control-ai-studio-v1'));s.agents[0].threads[0].messages=[{role:'user',content:'La décision stratégique mobile est validée'},{role:'assistant',content:'Le plan responsive est confirmé'}];s.agents.push({id:'agt-second-test',name:'Assistant Référencement',projectId:'studio-search-project',instructions:'Auditer',conversationIds:[],memoryIds:[],configVersion:1,threads:[{id:'thr-search-test',name:'Projet SEO',messages:[{role:'user',content:'Mieux référencer le site sur les moteurs'}]}]});localStorage.setItem('control-ai-studio-v1',JSON.stringify(s));location.hash='#/'})()");
+  await js("(()=>{const s=JSON.parse(localStorage.getItem('control-ai-studio-v1'));s.agents[0].threads[0].messages=[{role:'user',content:'La décision stratégique mobile est validée'},{role:'assistant',content:'Le plan responsive est confirmé'}];s.agents.push({id:'agt-second-test',name:'Assistant Référencement',projectId:'studio-search-project',instructions:'Auditer',conversationIds:[],memoryIds:[],configVersion:1,threads:[{id:'thr-search-test',name:'Projet SEO',messages:[{role:'user',content:'Mieux référencer le site sur les moteurs'}]},...Array.from({length:21},(_,i)=>({id:'thr-page-'+i,name:'Audit '+i,messages:[{role:'user',content:'Pagination recette '+i}]}))]});localStorage.setItem('control-ai-studio-v1',JSON.stringify(s));location.hash='#/'})()");
   await ready(()=>js("!!document.querySelector('.control-home-v6')"),7000)();
   await js("location.hash='#/control/aistudio'");
   await ready(()=>js("!!document.querySelector('[data-as-tab=agents]')"),7000)();
@@ -1399,6 +1399,23 @@ try{
   await js("document.querySelector('.as-thread-hit').click()");
   assert.match(await js("document.querySelector('.as-agent-toolbar h2').textContent"),/Référencement/);
   assert.equal(await js("document.querySelector('#as-thread').value"),'thr-search-test');
+  await js("(()=>{const p=document.querySelector('#as-thread-project');p.value='studio-search-project';p.dispatchEvent(new Event('change'));const i=document.querySelector('#as-thread-search-input');i.value='pagination';i.dispatchEvent(new Event('input',{bubbles:true}))})()");
+  assert.match(await js("document.querySelector('.as-thread-results-count').textContent"),/21 discussion/);
+  assert.equal(await js("document.querySelectorAll('.as-thread-hit').length"),20);
+  assert.equal(await js("document.querySelector('[data-as-search-page=prev]').disabled"),true);
+  await js("document.querySelector('[data-as-search-page=next]').click()");
+  assert.equal(await js("document.querySelectorAll('.as-thread-hit').length"),1);
+  assert.equal(await js("document.querySelector('[data-as-jump-thread]').dataset.asJumpThread"),'thr-page-20');
+  assert.equal(await js("document.querySelector('[data-as-search-page=next]').disabled"),true);
+  await js("document.querySelector('[data-as-search-page=prev]').click()");
+  assert.equal(await js("document.querySelectorAll('.as-thread-hit').length"),20);
+  await js("document.querySelector('[data-as-search-page=next]').click()");
+  await js("document.querySelector('.as-thread-hit').click()");
+  assert.equal(await js("document.querySelector('#as-thread').value"),'thr-page-20');
+  await js("(()=>{const i=document.querySelector('#as-thread-search-input');i.value='referencer';i.dispatchEvent(new Event('input',{bubbles:true}))})()");
+  assert.equal(await js("document.querySelectorAll('.as-thread-hit').length"),1);
+  assert.equal(await js("document.querySelector('.as-search-pages')===null"),true);
+  log('CONTROL 69: bounded search pages expose last matching thread and reset on query change');
   await command('Emulation.setDeviceMetricsOverride',{width:320,height:700,deviceScaleFactor:2,mobile:true});
   await delay(250);
   const searchedMobile=await js("({width:innerWidth,scroll:document.documentElement.scrollWidth,search:!!document.querySelector('#as-thread-search-input')})");

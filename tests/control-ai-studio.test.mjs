@@ -267,7 +267,7 @@ test('agent local search UI displays counts, escapes content and jumps to the ma
  const ui=fs.readFileSync(new URL('../assets/control-ai-studio.js',import.meta.url),'utf8');
  const css=fs.readFileSync(new URL('../assets/control-ai-studio.css',import.meta.url),'utf8');
  assert.match(ui,/id="as-thread-search-input"/);
- assert.match(ui,/core\.searchThreads\(db,threadQuery,20,threadProject\|\|null\)/);
+ assert.match(ui,/core\.searchThreads\(db,threadQuery,20,threadProject\|\|null,threadPage\*20\)/);
  assert.match(ui,/esc\(hit\.excerpt\)/);
  assert.match(ui,/data-as-jump-message/);
  assert.match(ui,/selectedAgent=agent\.id;selectedThread=thread\.id/);
@@ -433,7 +433,25 @@ test('local thread search scopes counts and excerpts to the exact selected proje
 test('search input and scope refresh only search results, not the agent form',()=>{
  const ui=fs.readFileSync(new URL('../assets/control-ai-studio.js',import.meta.url),'utf8');
  assert.match(ui,/id="as-thread-project"/);
- assert.match(ui,/threadQuery=e\.target\.value\.slice\(0,100\);updateThreadSearch\(\)/);
- assert.match(ui,/threadProject=e\.target\.value;updateThreadSearch\(\)/);
+ assert.match(ui,/threadQuery=e\.target\.value\.slice\(0,100\);threadPage=0;updateThreadSearch\(\)/);
+ assert.match(ui,/threadProject=e\.target\.value;threadPage=0;updateThreadSearch\(\)/);
  assert.match(ui,/results\.innerHTML=threadSearchResults\(\)/);
+});
+
+test('thread search returns every matching discussion through bounded project-scoped pages',()=>{
+ const s=fresh();
+ for(const projectId of ['ucp','iagile']){
+  const a=x.agent(s,{name:'Assistant '+projectId,instructions:'Aider',projectId});
+  a.threads=Array.from({length:25},(_,i)=>({id:projectId+'-thread-'+i,name:'Discussion '+i,messages:[{role:'user',content:'audit '+i}]}));s.agents.push(a);
+ }
+ const first=x.searchThreads(s,'audit',20,'ucp',0),last=x.searchThreads(s,'audit',20,'ucp',20);
+ assert.equal(first.total,25);assert.equal(last.total,25);
+ assert.equal(first.results.length,20);assert.equal(last.results.length,5);
+ assert.equal(last.results[0].threadId,'ucp-thread-20');
+ assert.equal(new Set([...first.results,...last.results].map(h=>h.threadId)).size,25);
+ assert.ok(last.results.every(h=>h.projectId==='ucp'));
+ assert.equal(x.searchThreads(s,'audit',20,'ucp',40).results.length,0);
+ assert.equal(x.searchThreads(s,'audit',20,'ucp',-1).results[0].threadId,'ucp-thread-0');
+ assert.equal(x.searchThreads(s,'audit',20,'ucp',1.5).results[0].threadId,'ucp-thread-0');
+ assert.equal(x.searchThreads(s,'audit',20,null,40).total,50);
 });

@@ -6,7 +6,7 @@ function mount(root,adapter={}){
  if(!root||!core)return;
  window.CONTROL_AI_STUDIO?.unmount?.(root);
  const storage=adapter.storage||localStorage,loaded=core.read(storage);
- let db=loaded.state,raw=loaded.raw,blocked=loaded.error,tab='accounts',preview=null,query='',selectedImport=null,selectedAgent=null,selectedThread=null,editingMemoryId=null,memoryDraft=null,restoreDraft=null,threadQuery='',threadProject='',highlightedMessageIndex=-1;
+ let db=loaded.state,raw=loaded.raw,blocked=loaded.error,tab='accounts',preview=null,query='',selectedImport=null,selectedAgent=null,selectedThread=null,editingMemoryId=null,memoryDraft=null,restoreDraft=null,threadQuery='',threadProject='',threadPage=0,highlightedMessageIndex=-1;
  let archiveProvider='',archivePage=0,archiveFocus=null;
  let worker=null,ready=false,loading=false,generating=false,disposed=false,requestId=0,pending=null,lastContext=null,importGeneration=0,studioRestoreGeneration=0;
  const projects=[{id:'general',name:'Tous mes projets'},...(adapter.projects||[]).filter(x=>x&&typeof x.id==='string'&&typeof x.name==='string')];
@@ -108,16 +108,18 @@ function memoryPanel(){
 }
 
  function threadSearchResults(){
- const search=core.searchThreads(db,threadQuery,20,threadProject||null);
+ let search=core.searchThreads(db,threadQuery,20,threadProject||null,threadPage*20);
+ const pages=Math.max(1,Math.ceil(search.total/20));
+ if(threadPage>=pages){threadPage=pages-1;search=core.searchThreads(db,threadQuery,20,threadProject||null,threadPage*20)}
  const projectsById=new Map(projects.map(p=>[p.id,p.name]));
  if(search.needsMore)return '';
  return '<div class="as-thread-results" role="region" aria-label="Résultats de recherche">'+
-  '<p class="as-thread-results-count" role="status" aria-live="polite">'+search.total+' discussion(s) correspondante(s)'+(search.total>search.results.length?' · '+search.results.length+' affichée(s)':'')+'</p>'+
+  '<p class="as-thread-results-count" role="status" aria-live="polite">'+search.total+' discussion(s) correspondante(s)'+(search.total>0?' · '+(threadPage*20+1)+'–'+(threadPage*20+search.results.length)+' affichées':'')+'</p>'+
   (search.results.length?search.results.map(hit=>
    '<button type="button" class="as-thread-hit" data-as-jump-agent="'+esc(hit.agentId)+'" data-as-jump-thread="'+esc(hit.threadId)+'" data-as-jump-message="'+hit.messageIndex+'">'+
    '<strong>'+esc(hit.threadName)+'</strong><small>'+esc(hit.agentName)+' · '+esc(projectsById.get(hit.projectId)||hit.projectId||'Projet')+'</small>'+
    '<span>'+esc(hit.excerpt)+'</span></button>').join(''):
-   '<p class="as-thread-results-empty">Aucune discussion correspondante dans ce périmètre.</p>')+'</div>';
+   '<p class="as-thread-results-empty">Aucune discussion correspondante dans ce périmètre.</p>')+'</div>'+(pages>1?'<nav class="as-search-pages" aria-label="Pages des résultats"><button type="button" data-as-search-page="prev" '+(threadPage===0?'disabled':'')+'>Précédent</button><span role="status">Page '+(threadPage+1)+' / '+pages+'</span><button type="button" data-as-search-page="next" '+(threadPage+1>=pages?'disabled':'')+'>Suivant</button></nav>':'');
 }
 function threadSearchPanel(){
  const scopes=new Map(projects.map(p=>[p.id,p.name]));
@@ -188,6 +190,7 @@ function agentPanel(){
  function saveImport(){if(!preview)return notify('Analyse une archive avant de confirmer son import.',true);if(!preview.consent)return notify('Autorise d’abord le stockage local.',true);const selected=preview.rows.filter(row=>preview.selectedIds.includes(row.id));if(!selected.length)return notify('Sélectionne au moins une conversation.',true);const result=core.importRows(db,selected);if(commit(copy=>{copy.imports=result.state.imports})){preview=null;refresh();notify(result.added+' conversation(s) importée(s), '+result.duplicates+' doublon(s) ignoré(s).')}}
  function showTab(name){++importGeneration;++studioRestoreGeneration;tab=name;refresh()}
  function wireThreadHits(){
+ root.querySelectorAll('[data-as-search-page]').forEach(b=>b.onclick=()=>{if(b.disabled)return;const direction=b.dataset.asSearchPage; if(direction!=='next'&&direction!=='prev')return;threadPage=Math.max(0,threadPage+(direction==='next'?1:-1));updateThreadSearch();const list=$('.as-thread-results');if(list)list.scrollTop=0;const same=$('[data-as-search-page="'+direction+'"]');const other=$('[data-as-search-page="'+(direction==='next'?'prev':'next')+'"]');(same&&!same.disabled?same:other&&!other.disabled?other:$('#as-thread-search-input'))?.focus()});
  root.querySelectorAll('[data-as-jump-thread]').forEach(b=>b.onclick=()=>{
    const agent=db.agents.find(a=>a.id===b.dataset.asJumpAgent);
    const thread=agent?.threads.find(t=>t.id===b.dataset.asJumpThread);
@@ -210,9 +213,9 @@ function updateThreadSearch(){
 }
 function wire(){
  const threadSearch=$('#as-thread-search-input');
- if(threadSearch)threadSearch.oninput=e=>{threadQuery=e.target.value.slice(0,100);updateThreadSearch()};
+ if(threadSearch)threadSearch.oninput=e=>{threadQuery=e.target.value.slice(0,100);threadPage=0;updateThreadSearch()};
  const scope=$('#as-thread-project');
- if(scope)scope.onchange=e=>{threadProject=e.target.value;updateThreadSearch()};
+ if(scope)scope.onchange=e=>{threadProject=e.target.value;threadPage=0;updateThreadSearch()};
  wireThreadHits();
  root.querySelectorAll('[data-as-tab]').forEach(b=>b.onclick=()=>showTab(b.dataset.asTab));
 root.querySelectorAll('[data-as-import-choice]').forEach(el=>el.onchange=()=>{if(!preview)return;const id=el.dataset.asImportChoice;preview.selectedIds=el.checked?[...new Set([...preview.selectedIds,id])]:preview.selectedIds.filter(x=>x!==id);notify(preview.selectedIds.length+' conversation(s) sélectionnée(s) sur '+preview.rows.length+'.')});
@@ -391,7 +394,7 @@ root.querySelectorAll('[data-as-import-choice]').forEach(el=>el.onchange=()=>{if
  function action(name){
   if(name==='go-agents')return showTab('agents');
   if(name==='show-archives')return showTab('imports');
-  if(name==='clear-thread-search'){threadQuery='';highlightedMessageIndex=-1;root.querySelectorAll('.as-found-message').forEach(el=>el.classList.remove('as-found-message'));const field=$('#as-thread-search-input');if(field){field.value='';field.focus()}updateThreadSearch();return}
+  if(name==='clear-thread-search'){threadQuery='';threadPage=0;highlightedMessageIndex=-1;root.querySelectorAll('.as-found-message').forEach(el=>el.classList.remove('as-found-message'));const field=$('#as-thread-search-input');if(field){field.value='';field.focus()}updateThreadSearch();return}
   if(name==='cancel-studio-restore'){++studioRestoreGeneration;restoreDraft=null;return refresh()}
   if(name==='confirm-studio-restore'){
    const draft=restoreDraft;if(!draft)return notify('Examine le fichier avant de le restaurer.',true);
@@ -399,7 +402,7 @@ root.querySelectorAll('[data-as-import-choice]').forEach(el=>el.onchange=()=>{if
    try{
     const next=core.write(storage,draft.state,draft.currentRaw);
     stop();raw=next;db=draft.state;contextChoices.clear();blocked=null;restoreDraft=null;clearStudioDrafts();
-    selectedAgent=null;selectedThread=null;highlightedMessageIndex=-1;threadQuery='';threadProject='';selectedImport=null;editingMemoryId=null;preview=null;query='';archiveProvider='';archivePage=0;archiveFocus=null;
+    selectedAgent=null;selectedThread=null;highlightedMessageIndex=-1;threadQuery='';threadProject='';threadPage=0;selectedImport=null;editingMemoryId=null;preview=null;query='';archiveProvider='';archivePage=0;archiveFocus=null;
     refresh();notify('Sauvegarde du Studio IA restaurée. Les conversations et mémoires restent locales.');
    }catch(error){restoreDraft=null;refresh();notify('Restauration refusée : '+String(error.message||error),true)}
    return;

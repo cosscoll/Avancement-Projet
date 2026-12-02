@@ -243,3 +243,5 @@
 
 /* Local search preserves in-progress forms and fits narrow screens. */
 .as-search-scope{display:grid;gap:5px;min-width:0;font-size:.85rem}.as-search-scope select{width:100%;max-width:100%;min-width:0;min-height:44px}#as-thread-results:empty{display:none}
+
+.as-search-pages{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;min-width:0}.as-search-pages button{min-height:44px}.as-search-pages span{font-size:.85rem}

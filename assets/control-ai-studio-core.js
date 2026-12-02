@@ -161,12 +161,13 @@ function editAgent(state,id,fields){
 /* Search only agent discussion titles and locally stored messages, never remote
    provider accounts, imported conversation archives, or unapproved memories.
    One result per thread; totals include matches past the display limit. */
-function searchThreads(state,query,limit=20,projectId=null){
+function searchThreads(state,query,limit=20,projectId=null,offset=0){
  const normalize=v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('fr');
  const term=normalize(String(query??'').trim().slice(0,100));
  if(term.length<2)return {total:0,results:[],needsMore:true};
  if(projectId!==null&&!safeId(projectId))return {total:0,results:[],needsMore:false};
  const max=Number.isInteger(limit)?Math.max(1,Math.min(50,limit)):20;
+ const first=Number.isSafeInteger(offset)&&offset>=0?offset:0;
  const results=[];let total=0;
  for(const agent of list(state?.agents)){
   if(!isObj(agent)||(projectId!==null&&agent.projectId!==projectId))continue;
@@ -176,7 +177,7 @@ function searchThreads(state,query,limit=20,projectId=null){
    const messageIndex=messages.findIndex(m=>isObj(m)&&normalize(m.content).includes(term));
    if(messageIndex<0&&!normalize(thread.name).includes(term))continue;
    total++;
-   if(results.length>=max)continue;
+   if(total<=first||results.length>=max)continue;
    const value=messageIndex>=0?String(messages[messageIndex].content||''):String(thread.name||'');
    const location=normalize(value).indexOf(term);
    const start=Math.max(0,location-35);
