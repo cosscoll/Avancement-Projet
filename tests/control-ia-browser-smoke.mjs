@@ -884,6 +884,17 @@ try{
  assert.ok(missionRows.every(m=>m.status==='todo'&&!m.result));
  assert.equal(await js("document.querySelectorAll('.mission-share [data-mission-share-consent]:checked').length"),0);
  log('delegation preview, consent, change invalidation and four local missions');
+ const filterBefore=await js("localStorage.getItem('control-command-v1')");
+ await js("(()=>{const form=document.querySelector('#new-mission');form.elements.title.value='Brouillon non enregistré';window.__missionFilterForm=form;const q=document.querySelector('#mission-filter-query');q.value='recette-delegation';q.dispatchEvent(new Event('input'))})()");
+ assert.equal(await js("document.querySelectorAll('[data-mission-card]:not([hidden])').length"),4);
+ await js("(()=>{const q=document.querySelector('#mission-filter-status');q.value='review';q.dispatchEvent(new Event('change'))})()");
+ assert.equal(await js("document.querySelectorAll('[data-mission-card]:not([hidden])').length"),0);
+ assert.equal(await js("document.querySelector('#mission-filter-empty').hidden"),false);
+ assert.equal(await js("document.querySelector('#new-mission')===window.__missionFilterForm&&window.__missionFilterForm.elements.title.value==='Brouillon non enregistré'"),true);
+ assert.equal(await js("localStorage.getItem('control-command-v1')"),filterBefore);
+ await js("document.querySelector('#mission-filter-reset').click()");
+ assert.equal(await js("document.querySelectorAll('[data-mission-card][hidden]').length"),0);
+ log('CONTROL 72: mission filters preserve unsaved form and local state');
  // CONTROL 49: a stale project route must not select another project. Filters stay local.
  await js("location.hash='#/control/command?project=control-smoke-absent'");
  await ready(()=>js("!!document.querySelector('#cmd-project')"),8000)();

@@ -1,5 +1,9 @@
 # CONTROL — Cahier des charges TPE : priorités entrepreneur
-_Mise à jour : 2 décembre 2026 · version de travail 1.54 · ciblage indépendants et équipes de 2 à 10 personnes_
+_Mise à jour : 2 décembre 2026 · version de travail 1.55 · ciblage indépendants et équipes de 2 à 10 personnes_
+
+## CONTROL 72 — Pilotage des missions : filtres combinés (2 décembre 2026)
+
+Le suivi des missions permet de combiner projet exact, état et recherche dans l'intitulé, le fournisseur et la consigne. Les missions en échec disposent d'un compteur global et d'un filtre dédié. Les résultats restent locaux ; la saisie des formulaires en cours est conservée et masquer une mission annule son consentement de partage. Les plans restent affichés séparément ; aucune mission n'est exécutée ou modifiée par le filtrage. PWA v166 ; tests ajoutés, résultats à confirmer.
 
 ## CONTROL 71 — Aperçu du contexte à la demande (2 décembre 2026)
 
