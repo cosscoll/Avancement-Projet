@@ -1829,8 +1829,13 @@ try{
  const handoffBefore=await js("localStorage.getItem('control-ai-studio-v1')");
  await js("document.querySelector('[data-as-handoff-message]').click()");
  assert.equal(await js("document.querySelector('#as-handoff-confirm').disabled"),true);
+ const fullHandoff=await js("document.querySelector('#as-handoff-text').value");
+ assert.match(fullHandoff,/Réponse fictive de recette/);assert.doesNotMatch(fullHandoff,/Nouvelle directive UX|Seconde source/);
+ await js("document.querySelector('#as-handoff-approve').click();document.querySelector('#as-handoff-source').setSelectionRange(8,15);document.querySelector('#as-handoff-select').click()");
+ assert.equal(await js("document.querySelector('#as-handoff-confirm').disabled"),true);
+ assert.equal(await js("document.querySelector('#as-handoff-approve').checked"),false);
  const handoffText=await js("document.querySelector('#as-handoff-text').value");
- assert.match(handoffText,/Réponse fictive de recette/);assert.doesNotMatch(handoffText,/Nouvelle directive UX|Seconde source/);
+ assert.match(handoffText,/fictive/);assert.doesNotMatch(handoffText,/Réponse fictive|de recette|Nouvelle directive UX|Seconde source/);
  await js("document.querySelector('#as-handoff-approve').click();document.querySelector('#as-handoff-confirm').click()");
  await ready(()=>js("document.querySelector('.as-agent-toolbar h2')?.textContent==='Relais de recette'"),6000)();
  assert.equal(await js("document.querySelector('#as-chat-message').value"),handoffText);

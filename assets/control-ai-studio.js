@@ -148,7 +148,7 @@ function lastContextPanel(agent,thread){
  return '<details class="as-context-preview" id="as-last-context"><summary>Sources incluses dans le dernier prompt local</summary><div class="as-context-preview-inner">'+(rows.length?'<ul>'+rows.map(row=>'<li>'+esc(row.title)+(row.documentSource?' · '+esc(row.documentSource):row.provider?' · '+esc(row.provider):'')+'</li>').join('')+'</ul>':'<p>Aucune mémoire ni archive incluse.</p>')+'<p>Trace temporaire de cette session, pas une citation ni une preuve de consultation du document. Le modèle peut ignorer ces données.</p></div></details>';
 }
 function handoffPanel(){
- return '<section id="as-handoff-panel" class="as-context-preview as-handoff" hidden aria-label="Préparer un relais entre assistants"><h3>Transmettre une réponse à un autre assistant</h3><p class="as-small">Même projet uniquement. Seul l’extrait ci-dessous sera placé dans un brouillon modifiable, sans sources privées ajoutées automatiquement, sans envoi et sans génération.</p><label for="as-handoff-agent">Assistant destinataire</label><select id="as-handoff-agent"></select><label for="as-handoff-thread">Discussion destinataire</label><select id="as-handoff-thread"></select><p id="as-handoff-info" role="status"></p><textarea id="as-handoff-text" rows="7" readonly aria-label="Brouillon proposé"></textarea><label class="as-consent"><input type="checkbox" id="as-handoff-approve"> J’ai vérifié le résultat et le destinataire.</label><div class="as-inline-actions"><button type="button" class="as-primary" id="as-handoff-confirm" disabled>Ouvrir le brouillon chez l’autre assistant</button><button type="button" id="as-handoff-cancel">Annuler</button></div></section>';
+ return '<section id="as-handoff-panel" class="as-context-preview as-handoff" hidden aria-label="Préparer un relais entre assistants"><h3>Transmettre une réponse à un autre assistant</h3><p class="as-small">Même projet uniquement. Seul l’extrait ci-dessous sera placé dans un brouillon modifiable, sans sources privées ajoutées automatiquement, sans envoi et sans génération.</p><label for="as-handoff-agent">Assistant destinataire</label><select id="as-handoff-agent"></select><label for="as-handoff-thread">Discussion destinataire</label><select id="as-handoff-thread"></select><label for="as-handoff-source">Réponse source (sélection facultative)</label><textarea id="as-handoff-source" rows="5" readonly aria-label="Réponse source à sélectionner"></textarea><div class="as-inline-actions"><button type="button" id="as-handoff-select">Utiliser le passage sélectionné</button><button type="button" id="as-handoff-full">Utiliser toute la réponse</button></div><p id="as-handoff-info" role="status"></p><label for="as-handoff-text">Brouillon exact à transmettre</label><textarea id="as-handoff-text" rows="7" readonly aria-label="Brouillon proposé"></textarea><label class="as-consent"><input type="checkbox" id="as-handoff-approve"> J’ai vérifié le résultat et le destinataire.</label><div class="as-inline-actions"><button type="button" class="as-primary" id="as-handoff-confirm" disabled>Ouvrir le brouillon chez l’autre assistant</button><button type="button" id="as-handoff-cancel">Annuler</button></div></section>';
 }
 function agentPanel(){
   const current=db.agents.find(a=>a.id===selectedAgent)||db.agents[0];
@@ -336,17 +336,18 @@ root.querySelectorAll('[data-as-import-choice]').forEach(el=>el.onchange=()=>{if
    const panel=$('#as-handoff-panel'),agentSelect=$('#as-handoff-agent'),threadSelect=$('#as-handoff-thread'),text=$('#as-handoff-text'),consent=$('#as-handoff-approve'),confirmButton=$('#as-handoff-confirm'),info=$('#as-handoff-info');
    if(!panel||!candidates.length)return notify('Crée un autre assistant dans ce projet avant de transmettre une réponse.',true);
    try{if(storage.getItem(core.KEY)!==raw)return notify('Données modifiées ailleurs. Recharge avant le relais.',true)}catch{return notify('Stockage indisponible.',true)}
-   const original=raw;let prepared=null;
-   const close=()=>{prepared=null;panel.hidden=true;consent.checked=false;confirmButton.disabled=true;text.value='';info.textContent=''};
+   const original=raw,sourceText=$('#as-handoff-source');let prepared=null,range=null;
+   sourceText.value=String(thread.messages[index]?.content||'');
+   const close=()=>{prepared=null;panel.hidden=true;consent.checked=false;confirmButton.disabled=true;text.value='';sourceText.value='';info.textContent=''};
    const targetDraft=(a,t)=>{const key=draftKey(a,t);return readDraft(a,t)||draftStorage?.getItem(key)||''};
    const prepare=()=>{
     prepared=null;consent.checked=false;confirmButton.disabled=true;text.value='';
     try{
      if(storage.getItem(core.KEY)!==original||raw!==original)throw Error('Les données ont changé. Recommence après actualisation.');
-     const next=core.prepareAgentHandoff(db,{sourceId:source.id,sourceThreadId:thread.id,messageIndex:index,targetId:agentSelect.value,targetThreadId:threadSelect.value});
+     const next=core.prepareAgentHandoff(db,{sourceId:source.id,sourceThreadId:thread.id,messageIndex:index,targetId:agentSelect.value,targetThreadId:threadSelect.value,range});
      text.value=next.text;
      if(targetDraft(next.targetId,next.targetThreadId))throw Error('Cette discussion contient déjà un brouillon. Choisis une autre discussion pour ne pas l’écraser.');
-     prepared=next;info.textContent=(next.truncated?'La réponse dépasse la limite : un extrait raccourci est proposé. ':'')+'Aucun message ne sera envoyé. Le destinataire recevra uniquement un brouillon.';
+     prepared=next;info.textContent=(next.partial?'Seul le passage sélectionné sera transmis. ':'Toute la réponse est sélectionnée. ')+(next.truncated?'La réponse dépasse la limite : un extrait raccourci est proposé. ':'')+'Aucun message ne sera envoyé. Le destinataire recevra uniquement un brouillon.';
     }catch(error){info.textContent=String(error.message||error)}
    };
    const updateThreads=()=>{const target=candidates.find(a=>a.id===agentSelect.value);threadSelect.innerHTML=(target?.threads||[]).map(t=>option(t.id,t.name,false)).join('');prepare()};
@@ -354,12 +355,14 @@ root.querySelectorAll('[data-as-import-choice]').forEach(el=>el.onchange=()=>{if
    panel.hidden=false;agentSelect.onchange=updateThreads;threadSelect.onchange=prepare;
    consent.onchange=()=>confirmButton.disabled=!consent.checked||!prepared;
    $('#as-handoff-cancel').onclick=close;
+   $('#as-handoff-select').onclick=()=>{range={start:sourceText.selectionStart,end:sourceText.selectionEnd};prepare()};
+   $('#as-handoff-full').onclick=()=>{range=null;prepare()};
    confirmButton.onclick=()=>{
     if(!prepared||!consent.checked)return;
     try{
      if(generating||disposed||raw!==original||storage.getItem(core.KEY)!==original||selectedAgent!==source.id||selectedThread!==thread.id)throw Error('Le périmètre ou les données ont changé. Prépare un nouveau relais.');
-     const next=core.prepareAgentHandoff(db,{sourceId:source.id,sourceThreadId:thread.id,messageIndex:index,targetId:agentSelect.value,targetThreadId:threadSelect.value});
-     if(next.text!==prepared.text||text.value!==prepared.text||next.targetId!==prepared.targetId||next.targetThreadId!==prepared.targetThreadId)throw Error('Le brouillon ou le destinataire a changé.');
+     const next=core.prepareAgentHandoff(db,{sourceId:source.id,sourceThreadId:thread.id,messageIndex:index,targetId:agentSelect.value,targetThreadId:threadSelect.value,range});
+     if(next.range.start!==prepared.range.start||next.range.end!==prepared.range.end||next.text!==prepared.text||text.value!==prepared.text||next.targetId!==prepared.targetId||next.targetThreadId!==prepared.targetThreadId)throw Error('Le brouillon ou le destinataire a changé.');
      if(targetDraft(next.targetId,next.targetThreadId))throw Error('Un brouillon existe déjà. Aucun texte remplacé.');
      saveDraft(next.targetId,next.targetThreadId,next.text);close();
      selectedAgent=next.targetId;selectedThread=next.targetThreadId;highlightedMessageIndex=-1;refresh();

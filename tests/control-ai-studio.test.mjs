@@ -383,3 +383,14 @@ test('assistant handoff is a bounded read-only draft and cannot widen the projec
  assert.throws(()=>x.prepareAgentHandoff(s,{...request,targetThreadId:'missing'}),/discussion/);
  a.threads[0].messages[1].content='"\n\\'.repeat(1000);const short=x.prepareAgentHandoff(s,request);assert.ok(short.text.length<=1400);assert.equal(short.truncated,true);assert.match(short.text,/…/);
 });
+
+
+test('partial assistant handoff transfers only an explicit valid passage and preserves state',()=>{
+ const s=fresh(),a=x.agent(s,{name:'Source',instructions:'Conseil',projectId:'ucp'}),b=x.agent(s,{name:'Cible',instructions:'Vérification',projectId:'ucp'});s.agents.push(a,b);
+ const content='SECRET avant | Partie publique 😀 | SECRET après';a.threads[0].messages.push({role:'assistant',content});
+ const request={sourceId:a.id,sourceThreadId:a.threads[0].id,messageIndex:0,targetId:b.id,targetThreadId:b.threads[0].id};
+ const start=content.indexOf('Partie'),end=content.indexOf(' | SECRET'),before=JSON.stringify(s);
+ const r=x.prepareAgentHandoff(s,{...request,range:{start,end}});assert.equal(r.partial,true);assert.match(r.text,/Partie publique 😀/);assert.doesNotMatch(r.text,/SECRET/);assert.equal(JSON.stringify(s),before);
+ for(const range of [{start:1,end:1},{start:-1,end:2},{start:0,end:999},{start:1.5,end:5},{start:content.indexOf('😀')+1,end},{start:0,end:content.indexOf('😀')+1},{start:6,end:7}])assert.throws(()=>x.prepareAgentHandoff(s,{...request,range}));
+ assert.equal(x.prepareAgentHandoff(s,request).partial,false);
+});
