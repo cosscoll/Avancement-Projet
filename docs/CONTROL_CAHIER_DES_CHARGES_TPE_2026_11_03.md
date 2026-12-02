@@ -3,7 +3,7 @@ _Mise à jour : 2 décembre 2026 · version de travail 1.49 · ciblage indépend
 
 ## CONTROL 66 — Relais sélectif entre assistants (2 décembre 2026)
 
-Le panneau de relais permet de choisir un passage exact de la réponse enregistrée ou la réponse complète. Le brouillon final est affiché avant confirmation ; tout changement de passage ou de destinataire annule le consentement. Une sélection vide, incohérente ou coupant une paire Unicode est refusée ; le périmètre projet, la protection des brouillons existants et l'absence d'envoi automatique restent inchangés. PWA v159. Tests unitaires et Chromium ajoutés ; recette de publication à confirmer. Aucun service externe activé.
+Le panneau de relais permet de choisir un passage exact de la réponse enregistrée ou la réponse complète. Le brouillon final est affiché avant confirmation ; tout changement de passage ou de destinataire annule le consentement. Une sélection vide, incohérente ou coupant une paire Unicode est refusée ; le périmètre projet, la protection des brouillons existants et l'absence d'envoi automatique restent inchangés. PWA v159–160. La v160 aligne également les positions de sélection sur les fins de ligne normalisées par le navigateur (CRLF/CR), pour exclure les caractères voisins non sélectionnés. Tests unitaires et Chromium ajoutés ; recette de publication à confirmer. Aucun service externe activé.
 
 ## CONTROL 65 — Relais manuel entre assistants d'un même projet (1 décembre 2026)
 

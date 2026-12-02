@@ -394,3 +394,12 @@ test('partial assistant handoff transfers only an explicit valid passage and pre
  for(const range of [{start:1,end:1},{start:-1,end:2},{start:0,end:999},{start:1.5,end:5},{start:content.indexOf('😀')+1,end},{start:0,end:content.indexOf('😀')+1},{start:6,end:7}])assert.throws(()=>x.prepareAgentHandoff(s,{...request,range}));
  assert.equal(x.prepareAgentHandoff(s,request).partial,false);
 });
+
+
+test('partial handoff uses the same LF offsets as the browser textarea',()=>{
+ const s=fresh(),a=x.agent(s,{name:'Source',instructions:'Conseil',projectId:'ucp'}),b=x.agent(s,{name:'Cible',instructions:'Vérification',projectId:'ucp'});s.agents.push(a,b);
+ const raw='SECRET\r\nPassage choisi\rSECRET';a.threads[0].messages.push({role:'assistant',content:raw});
+ const displayed=raw.replace(/\r\n?/g,'\n'),start=displayed.indexOf('Passage'),end=start+'Passage choisi'.length;
+ const r=x.prepareAgentHandoff(s,{sourceId:a.id,sourceThreadId:a.threads[0].id,messageIndex:0,targetId:b.id,targetThreadId:b.threads[0].id,range:{start,end}});
+ assert.match(r.text,/"Passage choisi"/);assert.doesNotMatch(r.text,/SECRET/);assert.equal(r.partial,true);
+});

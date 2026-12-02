@@ -337,7 +337,7 @@ root.querySelectorAll('[data-as-import-choice]').forEach(el=>el.onchange=()=>{if
    if(!panel||!candidates.length)return notify('Crée un autre assistant dans ce projet avant de transmettre une réponse.',true);
    try{if(storage.getItem(core.KEY)!==raw)return notify('Données modifiées ailleurs. Recharge avant le relais.',true)}catch{return notify('Stockage indisponible.',true)}
    const original=raw,sourceText=$('#as-handoff-source');let prepared=null,range=null;
-   sourceText.value=String(thread.messages[index]?.content||'');
+   sourceText.value=String(thread.messages[index]?.content||'').replace(/\r\n?/g,'\n');
    const close=()=>{prepared=null;panel.hidden=true;consent.checked=false;confirmButton.disabled=true;text.value='';sourceText.value='';info.textContent=''};
    const targetDraft=(a,t)=>{const key=draftKey(a,t);return readDraft(a,t)||draftStorage?.getItem(key)||''};
    const prepare=()=>{
