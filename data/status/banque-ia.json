@@ -2,7 +2,7 @@
   "id": "banque-ia",
   "name": "Banque Outils IA",
   "short": "Business 02",
-  "description": "Studio IA (fusion 3 en 1, cosscoll/testIA) : 11 offres, bêta multi-offres et six ateliers durcis sur Vercel. Six candidats privés distincts ; recette humaine, navigateur réel et commercialisation restent à valider.",
+  "description": "Studio IA (fusion 3 en 1, cosscoll/testIA) : 11 offres, six ateliers durcis, bêta multi-offres et quatre évaluations IAgile (16 situations inédites). Vercel READY ; recette humaine et navigateur réel à faire.",
   "status": "Développement",
   "objectives": [
     {
@@ -150,6 +150,10 @@
         {
           "name": "Dossier pilote : 18 missions, protocole, entretien et procédure d'incidents",
           "done": true
+        },
+        {
+          "name": "Quatre évaluations de transfert IAgile : 16 cas, rapport local, 148 contrôles simulés, Vercel READY",
+          "done": true
         }
       ]
     },
@@ -201,7 +205,7 @@
     },
     {
       "title": "Périmètre unifié à respecter",
-      "description": "Travail exclusivement sur cosscoll/testIA. Six ateliers corrigés sur ce dépôt ; vérifier le rendu navigateur, poursuivre les quatre formations et le pack Conciergerie. Ne pas assimiler les candidats privés aux produits commerciaux.",
+      "description": "Travail exclusivement sur cosscoll/testIA. Six ateliers et quatre évaluations IAgile intégrés. Poursuivre le pack Conciergerie, les projets pratiques des formations et la recette réelle du site. Les candidats privés et les formations complètes ne sont pas certifiés.",
       "level": "warning"
     }
   ],
@@ -212,6 +216,6 @@
       "state": "pending"
     }
   ],
-  "baseline_source": "02/12/2026 — testIA main 6d8100f27f9bcd404a7f04eb9ae29bccd280d513, Vercel production READY même SHA. 737 contrôles simulés sur six ateliers, accès HTTP public inaccessible depuis l'environnement de recette, aucun test navigateur réel. Dépôt source distinct ; G4/G5 non atteints.",
+  "baseline_source": "02/12/2026 — testIA main 7f044fd24a7489b65cc9c5010056918e8abd02b6, Vercel production READY même SHA. 148 contrôles de l'évaluation IAgile sur moteur et DOM simulé ; pas de recette navigateur réelle. Formations complètes privées et G4/G5 non validés.",
   "baseline_date": "2026-12-02"
 }
