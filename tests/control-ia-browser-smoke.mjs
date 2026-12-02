@@ -1374,13 +1374,20 @@ try{
   log('AI Studio can rename and safely delete discussion, retain valid selection and fit 320px');
   // Synthetic conversations and searches remain inside this isolated browser.
   await js("window.__studioSearchSnapshot=localStorage.getItem('control-ai-studio-v1')");
-  await js("(()=>{const s=JSON.parse(localStorage.getItem('control-ai-studio-v1'));s.agents[0].threads[0].messages=[{role:'user',content:'La décision stratégique mobile est validée'},{role:'assistant',content:'Le plan responsive est confirmé'}];s.agents.push({id:'agt-second-test',name:'Assistant Référencement',projectId:'general',instructions:'Auditer',conversationIds:[],memoryIds:[],configVersion:1,threads:[{id:'thr-search-test',name:'Projet SEO',messages:[{role:'user',content:'Mieux référencer le site sur les moteurs'}]}]});localStorage.setItem('control-ai-studio-v1',JSON.stringify(s));location.hash='#/'})()");
+  await js("(()=>{const s=JSON.parse(localStorage.getItem('control-ai-studio-v1'));s.agents[0].threads[0].messages=[{role:'user',content:'La décision stratégique mobile est validée'},{role:'assistant',content:'Le plan responsive est confirmé'}];s.agents.push({id:'agt-second-test',name:'Assistant Référencement',projectId:'studio-search-project',instructions:'Auditer',conversationIds:[],memoryIds:[],configVersion:1,threads:[{id:'thr-search-test',name:'Projet SEO',messages:[{role:'user',content:'Mieux référencer le site sur les moteurs'}]}]});localStorage.setItem('control-ai-studio-v1',JSON.stringify(s));location.hash='#/'})()");
   await ready(()=>js("!!document.querySelector('.control-home-v6')"),7000)();
   await js("location.hash='#/control/aistudio'");
   await ready(()=>js("!!document.querySelector('[data-as-tab=agents]')"),7000)();
   await js("document.querySelector('[data-as-tab=agents]').click()");
   await ready(()=>js("!!document.querySelector('#as-thread-search-input')"),7000)();
-  await js("(()=>{const i=document.querySelector('#as-thread-search-input');i.value='decision';i.dispatchEvent(new Event('input',{bubbles:true}))})()");
+  await js("(()=>{const f=document.querySelector('#as-agent-name');f.value='Formulaire en cours';window.__searchForm=f;const p=document.querySelector('#as-thread-project');p.value='studio-search-project';p.dispatchEvent(new Event('change'));const i=document.querySelector('#as-thread-search-input');i.value='decision';i.dispatchEvent(new Event('input',{bubbles:true}))})()");
+  assert.match(await js("document.querySelector('.as-thread-results-count').textContent"),/0 discussion/);
+  assert.equal(await js("document.querySelector('.as-thread-hit')===null"),true);
+  assert.equal(await js("document.querySelector('#as-agent-name')===window.__searchForm&&window.__searchForm.value==='Formulaire en cours'"),true);
+  await js("(()=>{const p=document.querySelector('#as-thread-project');p.value='';p.dispatchEvent(new Event('change'))})()");
+  assert.match(await js("document.querySelector('.as-thread-results-count').textContent"),/1 discussion/);
+  assert.equal(await js("document.querySelector('#as-agent-name')===window.__searchForm"),true);
+  log('CONTROL 68: scoped thread search preserves in-progress forms and excludes unrelated project excerpts');
   await ready(()=>js("!!document.querySelector('.as-thread-hit')"),6000)();
   assert.match(await js("document.querySelector('.as-thread-results-count').textContent"),/1 discussion/);
   assert.match(await js("document.querySelector('.as-thread-hit').textContent"),/mobile/);

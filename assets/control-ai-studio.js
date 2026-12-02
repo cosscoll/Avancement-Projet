@@ -6,7 +6,7 @@ function mount(root,adapter={}){
  if(!root||!core)return;
  window.CONTROL_AI_STUDIO?.unmount?.(root);
  const storage=adapter.storage||localStorage,loaded=core.read(storage);
- let db=loaded.state,raw=loaded.raw,blocked=loaded.error,tab='accounts',preview=null,query='',selectedImport=null,selectedAgent=null,selectedThread=null,editingMemoryId=null,memoryDraft=null,restoreDraft=null,threadQuery='',highlightedMessageIndex=-1;
+ let db=loaded.state,raw=loaded.raw,blocked=loaded.error,tab='accounts',preview=null,query='',selectedImport=null,selectedAgent=null,selectedThread=null,editingMemoryId=null,memoryDraft=null,restoreDraft=null,threadQuery='',threadProject='',highlightedMessageIndex=-1;
  let archiveProvider='',archivePage=0,archiveFocus=null;
  let worker=null,ready=false,loading=false,generating=false,disposed=false,requestId=0,pending=null,lastContext=null,importGeneration=0,studioRestoreGeneration=0;
  const projects=[{id:'general',name:'Tous mes projets'},...(adapter.projects||[]).filter(x=>x&&typeof x.id==='string'&&typeof x.name==='string')];
@@ -107,23 +107,30 @@ function memoryPanel(){
  (db.memories.length?db.memories.map(m=>'<article class="as-memory"><span class="as-source">'+esc(projects.find(x=>x.id===m.projectId)?.name||m.projectId)+'</span><strong>'+esc(m.title)+'</strong><small>Version '+(Math.max(1,Number(m.version)||1))+' · '+(m.conversationId?(()=>{const source=db.imports.find(c=>c.id===m.conversationId);return source?esc(source.provider+' · '+source.title+(Number.isInteger(m.sourceMessageIndex)?' · message '+(m.sourceMessageIndex+1)+' ('+(m.sourceRole==='user'?'utilisateur':'assistant')+')':' · discussion entière')):'Source supprimée'})():m.documentSource?'Extrait documentaire déclaré · '+esc(m.documentSource):'Sans archive source')+'</small><p>'+esc(m.content)+'</p><div class="as-inline-actions"><button data-as-edit-memory="'+esc(m.id)+'">Modifier</button><button data-as-delete-memory="'+esc(m.id)+'" class="as-danger">Révoquer et supprimer</button></div></article>').join(''):'<div class="as-empty">Aucune mémoire approuvée.</div>')+'</section></div>';
 }
 
- function threadSearchPanel(){
-  const search=core.searchThreads(db,threadQuery);
-  const projectsById=Object.fromEntries(projects.map(p=>[p.id,p.name]));
-  return '<section class="as-thread-search" aria-label="Rechercher dans les discussions locales">'+
-   '<div class="as-thread-search-title"><div><strong>Retrouver une discussion</strong><small>Recherche dans les messages des agents, sans connexion externe.</small></div></div>'+
-   '<div class="as-thread-search-controls"><label for="as-thread-search-input" class="as-sr-only">Chercher un message ou un titre</label>'+
-   '<input id="as-thread-search-input" type="search" maxlength="100" autocomplete="off" placeholder="Rechercher un message, une décision…" value="'+esc(threadQuery)+'">'+
-   (threadQuery?'<button type="button" data-as-action="clear-thread-search">Effacer</button>':'')+'</div>'+
-   (!search.needsMore?'<div class="as-thread-results" id="as-thread-results" role="region" aria-label="Résultats de recherche">'+
-    '<p class="as-thread-results-count" role="status" aria-live="polite">'+search.total+' discussion(s) correspondante(s)'+(search.total>search.results.length?' · '+search.results.length+' affichée(s)':'')+'</p>'+
-    (search.results.length?search.results.map(hit=>
-     '<button type="button" class="as-thread-hit" data-as-jump-agent="'+esc(hit.agentId)+'" data-as-jump-thread="'+esc(hit.threadId)+'" data-as-jump-message="'+hit.messageIndex+'">'+
-     '<strong>'+esc(hit.threadName)+'</strong><small>'+esc(hit.agentName)+' · '+esc(projectsById[hit.projectId]||hit.projectId||'Projet')+'</small>'+
-     '<span>'+esc(hit.excerpt)+'</span></button>').join(''):
-     '<p class="as-thread-results-empty">Aucune discussion correspondante sur cet appareil.</p>')+
-    '</div>':'')+'</section>';
- }
+ function threadSearchResults(){
+ const search=core.searchThreads(db,threadQuery,20,threadProject||null);
+ const projectsById=new Map(projects.map(p=>[p.id,p.name]));
+ if(search.needsMore)return '';
+ return '<div class="as-thread-results" role="region" aria-label="Résultats de recherche">'+
+  '<p class="as-thread-results-count" role="status" aria-live="polite">'+search.total+' discussion(s) correspondante(s)'+(search.total>search.results.length?' · '+search.results.length+' affichée(s)':'')+'</p>'+
+  (search.results.length?search.results.map(hit=>
+   '<button type="button" class="as-thread-hit" data-as-jump-agent="'+esc(hit.agentId)+'" data-as-jump-thread="'+esc(hit.threadId)+'" data-as-jump-message="'+hit.messageIndex+'">'+
+   '<strong>'+esc(hit.threadName)+'</strong><small>'+esc(hit.agentName)+' · '+esc(projectsById.get(hit.projectId)||hit.projectId||'Projet')+'</small>'+
+   '<span>'+esc(hit.excerpt)+'</span></button>').join(''):
+   '<p class="as-thread-results-empty">Aucune discussion correspondante dans ce périmètre.</p>')+'</div>';
+}
+function threadSearchPanel(){
+ const scopes=new Map(projects.map(p=>[p.id,p.name]));
+ for(const a of db.agents)if(!scopes.has(a.projectId))scopes.set(a.projectId,'Projet local : '+a.projectId);
+ if(threadProject&&!scopes.has(threadProject))threadProject='';
+ return '<section class="as-thread-search" aria-label="Rechercher dans les discussions locales">'+
+  '<div class="as-thread-search-title"><div><strong>Retrouver une discussion</strong><small>Recherche locale, sans connexion externe. Choisis le projet à consulter.</small></div></div>'+
+  '<label class="as-search-scope" for="as-thread-project">Périmètre de recherche <select id="as-thread-project">'+option('','Tous les projets',!threadProject)+[...scopes].map(([id,name])=>option(id,id==='general'?'Général (sans projet spécifique)':name,id===threadProject)).join('')+'</select></label>'+
+  '<div class="as-thread-search-controls"><label for="as-thread-search-input" class="as-sr-only">Chercher un message ou un titre</label>'+
+  '<input id="as-thread-search-input" type="search" maxlength="100" autocomplete="off" placeholder="Rechercher un message, une décision…" value="'+esc(threadQuery)+'">'+
+  '<button type="button" data-as-action="clear-thread-search" '+(!threadQuery?'disabled':'')+'>Effacer</button></div>'+
+  '<div id="as-thread-results">'+threadSearchResults()+'</div></section>';
+}
 function contextPreview(agent,thread,question=readDraft(agent.id,thread.id)){
  const policy=policyFor(agent,thread),report=core.contextReport(db,agent,question,policy),history=core.contextHistory(thread,policy);
  return '<p><strong>'+report.memoriesIncluded+' / '+report.memoriesSelected+' mémoires</strong> et <strong>'+report.sourcesIncluded+' / '+report.sourcesSelected+' archives</strong> incluses.</p><p>'+(report.selectionMode==='question'?'Classement lexical selon la question en cours.':'Ordre des sources sélectionnées, faute de question suffisamment précise.')+'</p>'+
@@ -180,20 +187,11 @@ function agentPanel(){
  function refresh(){render()}
  function saveImport(){if(!preview)return notify('Analyse une archive avant de confirmer son import.',true);if(!preview.consent)return notify('Autorise d’abord le stockage local.',true);const selected=preview.rows.filter(row=>preview.selectedIds.includes(row.id));if(!selected.length)return notify('Sélectionne au moins une conversation.',true);const result=core.importRows(db,selected);if(commit(copy=>{copy.imports=result.state.imports})){preview=null;refresh();notify(result.added+' conversation(s) importée(s), '+result.duplicates+' doublon(s) ignoré(s).')}}
  function showTab(name){++importGeneration;++studioRestoreGeneration;tab=name;refresh()}
- function wire(){
-  const threadSearch=$('#as-thread-search-input');
-  if(threadSearch)threadSearch.oninput=e=>{
-   threadQuery=e.target.value.slice(0,100);
-   const cursor=e.target.selectionStart;
-   refresh();
-   const next=$('#as-thread-search-input');
-   next?.focus();
-   if(typeof cursor==='number')next?.setSelectionRange(cursor,cursor);
-  };
-  root.querySelectorAll('[data-as-jump-thread]').forEach(b=>b.onclick=()=>{
+ function wireThreadHits(){
+ root.querySelectorAll('[data-as-jump-thread]').forEach(b=>b.onclick=()=>{
    const agent=db.agents.find(a=>a.id===b.dataset.asJumpAgent);
    const thread=agent?.threads.find(t=>t.id===b.dataset.asJumpThread);
-   if(!thread)return notify('Discussion introuvable. Actualise les données.',true);
+   if(!thread||(threadProject&&agent.projectId!==threadProject))return notify('Discussion introuvable. Actualise les données.',true);
    if(generating)stop();
    selectedAgent=agent.id;selectedThread=thread.id;
    const index=Number(b.dataset.asJumpMessage);
@@ -203,7 +201,20 @@ function agentPanel(){
    target?.scrollIntoView({block:'nearest',behavior:'instant'});
    notify('Discussion retrouvée dans '+agent.name+'.');
   });
-  root.querySelectorAll('[data-as-tab]').forEach(b=>b.onclick=()=>showTab(b.dataset.asTab));
+  }
+function updateThreadSearch(){
+ const results=$('#as-thread-results');if(!results)return;
+ results.innerHTML=threadSearchResults();
+ const clear=$('[data-as-action="clear-thread-search"]');if(clear)clear.disabled=!threadQuery;
+ wireThreadHits();
+}
+function wire(){
+ const threadSearch=$('#as-thread-search-input');
+ if(threadSearch)threadSearch.oninput=e=>{threadQuery=e.target.value.slice(0,100);updateThreadSearch()};
+ const scope=$('#as-thread-project');
+ if(scope)scope.onchange=e=>{threadProject=e.target.value;updateThreadSearch()};
+ wireThreadHits();
+ root.querySelectorAll('[data-as-tab]').forEach(b=>b.onclick=()=>showTab(b.dataset.asTab));
 root.querySelectorAll('[data-as-import-choice]').forEach(el=>el.onchange=()=>{if(!preview)return;const id=el.dataset.asImportChoice;preview.selectedIds=el.checked?[...new Set([...preview.selectedIds,id])]:preview.selectedIds.filter(x=>x!==id);notify(preview.selectedIds.length+' conversation(s) sélectionnée(s) sur '+preview.rows.length+'.')});
    const consentEl=$('#as-import-consent');if(consentEl)consentEl.onchange=()=>{if(preview)preview.consent=consentEl.checked};
    
@@ -380,7 +391,7 @@ root.querySelectorAll('[data-as-import-choice]').forEach(el=>el.onchange=()=>{if
  function action(name){
   if(name==='go-agents')return showTab('agents');
   if(name==='show-archives')return showTab('imports');
-  if(name==='clear-thread-search'){threadQuery='';highlightedMessageIndex=-1;refresh();$('#as-thread-search-input')?.focus();return}
+  if(name==='clear-thread-search'){threadQuery='';highlightedMessageIndex=-1;root.querySelectorAll('.as-found-message').forEach(el=>el.classList.remove('as-found-message'));const field=$('#as-thread-search-input');if(field){field.value='';field.focus()}updateThreadSearch();return}
   if(name==='cancel-studio-restore'){++studioRestoreGeneration;restoreDraft=null;return refresh()}
   if(name==='confirm-studio-restore'){
    const draft=restoreDraft;if(!draft)return notify('Examine le fichier avant de le restaurer.',true);
@@ -388,7 +399,7 @@ root.querySelectorAll('[data-as-import-choice]').forEach(el=>el.onchange=()=>{if
    try{
     const next=core.write(storage,draft.state,draft.currentRaw);
     stop();raw=next;db=draft.state;contextChoices.clear();blocked=null;restoreDraft=null;clearStudioDrafts();
-    selectedAgent=null;selectedThread=null;highlightedMessageIndex=-1;threadQuery='';selectedImport=null;editingMemoryId=null;preview=null;query='';archiveProvider='';archivePage=0;archiveFocus=null;
+    selectedAgent=null;selectedThread=null;highlightedMessageIndex=-1;threadQuery='';threadProject='';selectedImport=null;editingMemoryId=null;preview=null;query='';archiveProvider='';archivePage=0;archiveFocus=null;
     refresh();notify('Sauvegarde du Studio IA restaurée. Les conversations et mémoires restent locales.');
    }catch(error){restoreDraft=null;refresh();notify('Restauration refusée : '+String(error.message||error),true)}
    return;

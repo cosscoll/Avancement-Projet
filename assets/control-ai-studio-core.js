@@ -161,14 +161,15 @@ function editAgent(state,id,fields){
 /* Search only agent discussion titles and locally stored messages, never remote
    provider accounts, imported conversation archives, or unapproved memories.
    One result per thread; totals include matches past the display limit. */
-function searchThreads(state,query,limit=20){
+function searchThreads(state,query,limit=20,projectId=null){
  const normalize=v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('fr');
  const term=normalize(String(query??'').trim().slice(0,100));
  if(term.length<2)return {total:0,results:[],needsMore:true};
+ if(projectId!==null&&!safeId(projectId))return {total:0,results:[],needsMore:false};
  const max=Number.isInteger(limit)?Math.max(1,Math.min(50,limit)):20;
  const results=[];let total=0;
  for(const agent of list(state?.agents)){
-  if(!isObj(agent))continue;
+  if(!isObj(agent)||(projectId!==null&&agent.projectId!==projectId))continue;
   for(const thread of list(agent.threads)){
    if(!isObj(thread))continue;
    const messages=list(thread.messages);

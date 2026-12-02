@@ -267,7 +267,7 @@ test('agent local search UI displays counts, escapes content and jumps to the ma
  const ui=fs.readFileSync(new URL('../assets/control-ai-studio.js',import.meta.url),'utf8');
  const css=fs.readFileSync(new URL('../assets/control-ai-studio.css',import.meta.url),'utf8');
  assert.match(ui,/id="as-thread-search-input"/);
- assert.match(ui,/core\.searchThreads\(db,threadQuery\)/);
+ assert.match(ui,/core\.searchThreads\(db,threadQuery,20,threadProject\|\|null\)/);
  assert.match(ui,/esc\(hit\.excerpt\)/);
  assert.match(ui,/data-as-jump-message/);
  assert.match(ui,/selectedAgent=agent\.id;selectedThread=thread\.id/);
@@ -415,4 +415,25 @@ test('history preview exposes the exact bounded worker history as escaped text, 
  const history=x.contextHistory(thread),html=preview(history);
  assert.equal(history.length,8);assert.equal(history[7].content.length,1100);assert.match(html,/&lt;script&gt;PRIVATE&lt;\/script&gt;/);assert.doesNotMatch(html,/<script>|message-0|message-1/);assert.match(html,/message-2/);assert.match(html,/Non inclus dans la copie/);assert.match(preview(x.contextHistory(thread,{history:false})),/Aucun message d.historique/);
  assert.match(ui,/history=core\.contextHistory\(thread,policy\)/);assert.match(ui,/historyPreview\(history\)/);
+});
+
+test('local thread search scopes counts and excerpts to the exact selected project, including general',()=>{
+ const s=fresh();
+ for(const [name,projectId,content] of [['Assistant A','ucp','devis public A'],['Assistant B','iagile','devis SECRET B'],['Assistant G','general','devis général']]){
+  const a=x.agent(s,{name,instructions:'Aider',projectId});a.threads[0].messages=[{role:'user',content}];s.agents.push(a);
+ }
+ const scoped=x.searchThreads(s,'devis',20,'ucp');
+ assert.equal(scoped.total,1);assert.equal(scoped.results[0].projectId,'ucp');
+ assert.doesNotMatch(JSON.stringify(scoped),/SECRET B|général/);
+ assert.equal(x.searchThreads(s,'devis',20,'general').total,1);
+ assert.equal(x.searchThreads(s,'devis',20,null).total,3);
+ assert.equal(x.searchThreads(s,'devis',20,'unknown').total,0);
+ assert.equal(x.searchThreads(s,'devis',20,{}).total,0);
+});
+test('search input and scope refresh only search results, not the agent form',()=>{
+ const ui=fs.readFileSync(new URL('../assets/control-ai-studio.js',import.meta.url),'utf8');
+ assert.match(ui,/id="as-thread-project"/);
+ assert.match(ui,/threadQuery=e\.target\.value\.slice\(0,100\);updateThreadSearch\(\)/);
+ assert.match(ui,/threadProject=e\.target\.value;updateThreadSearch\(\)/);
+ assert.match(ui,/results\.innerHTML=threadSearchResults\(\)/);
 });

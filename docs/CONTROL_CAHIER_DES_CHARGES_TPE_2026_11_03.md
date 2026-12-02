@@ -1,5 +1,9 @@
 # CONTROL — Cahier des charges TPE : priorités entrepreneur
-_Mise à jour : 2 décembre 2026 · version de travail 1.50 · ciblage indépendants et équipes de 2 à 10 personnes_
+_Mise à jour : 2 décembre 2026 · version de travail 1.51 · ciblage indépendants et équipes de 2 à 10 personnes_
+
+## CONTROL 68 — Recherche de discussions par projet (2 décembre 2026)
+
+Le Studio permet de limiter la recherche locale à un projet précis ou de consulter tous les projets. Les compteurs et extraits respectent ce périmètre, y compris les discussions générales. La saisie et le changement de filtre actualisent uniquement les résultats, sans réinitialiser les formulaires en cours. Aucun envoi, chargement de modèle ni écriture de données. PWA v162 ; tests natifs et scénario Chromium ajoutés, résultats de CI et publication à vérifier.
 
 ## CONTROL 67 — Aperçu exact de l'historique avant génération (2 décembre 2026)
 

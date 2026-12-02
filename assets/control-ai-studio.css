@@ -240,3 +240,6 @@
 
 /* Exact per-turn history preview uses the same bounded payload as send(). */
 .as-history-preview{border-top:1px solid var(--as-line);margin-top:12px;padding-top:12px;min-width:0}.as-history-preview h4{margin:0 0 6px}.as-history-preview ol{list-style:none;padding:0;margin:8px 0;display:grid;gap:8px}.as-history-preview li{min-width:0}.as-history-preview pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:160px;overflow:auto;margin:4px 0}
+
+/* Local search preserves in-progress forms and fits narrow screens. */
+.as-search-scope{display:grid;gap:5px;min-width:0;font-size:.85rem}.as-search-scope select{width:100%;max-width:100%;min-width:0;min-height:44px}#as-thread-results:empty{display:none}
