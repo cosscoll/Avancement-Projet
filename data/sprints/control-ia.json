@@ -5726,5 +5726,104 @@
       "La recette de charte doit attendre le chargement complet sans accepter une couleur erronée."
     ],
     "next": "Aperçu exact de l'historique et recette robuste de la charte."
+  },
+  {
+    "schema_version": 2,
+    "id": "control-ia-20261202-0752-scoped-thread-search-v162",
+    "started_at": "2026-12-02T07:52:53Z",
+    "ended_at": "2026-12-02T07:55:16Z",
+    "summary": "CONTROL 68 : recherche locale par projet, actualisation ciblée des résultats et conservation des formulaires. V162 enregistrée sur main.",
+    "objectives": [
+      {
+        "before": "Recherche globale et reconstruction du Studio à chaque saisie.",
+        "after": "Filtre exact par projet, résultats isolés et formulaires conservés.",
+        "acceptance": "Contrôles de périmètre et scénario Chromium sur formulaire non réinitialisé."
+      }
+    ],
+    "done": [
+      "Filtre de recherche explicite et compteurs par projet.",
+      "Actualisation limitée aux résultats et validation du périmètre à l'ouverture.",
+      "Syntaxe JavaScript des deux fichiers vérifiée ; sept contrôles exécutés sur le moteur de recherche et réussis.",
+      "Tests natifs et scénario Chromium ajoutés ; cahier TPE V1.51 et cache V162."
+    ],
+    "blockers": [
+      "Les preuves de CI et de publication non terminées doivent être relues.",
+      "Modèle réel, Cloud, appareils physiques et pilote humain non validés."
+    ],
+    "quality": {
+      "ci": "verified",
+      "real_browser_verified": false,
+      "checks_run": [
+        "Contrôle syntaxique des deux fichiers JavaScript et sept assertions sur le moteur",
+        "CONTROL IA — Recette navigateur Chromium 46836717919 : skipped",
+        "CONTROL IA — Recette navigateur Chromium 46836710613 : skipped",
+        "CONTROL IA — Recette navigateur Chromium 46836710798 : skipped",
+        "CONTROL IA — Recette navigateur Chromium 46836711858 : skipped",
+        "CONTROL IA — Recette navigateur Chromium 46836670559 : in_progress",
+        "Public sites — post-deploy proof 46836670642 : in_progress",
+        "CONTROL — Qualité et régressions 46836670545 : success",
+        "pages build and deployment 46836667942 : success"
+      ],
+      "checks_passed": [
+        "7/7 assertions ciblées et syntaxe JavaScript",
+        "CONTROL — Qualité et régressions",
+        "pages build and deployment"
+      ],
+      "checks_failed": [],
+      "limitations": [
+        "Tests ciblés exécutés via moteur JavaScript ; pas de navigateur local ni suite native complète exécutée dans cette session.",
+        "Aucune connexion externe activée, aucune dépense ni automatisation ajoutée."
+      ]
+    },
+    "deliverables": [
+      {
+        "name": "Recherche locale par projet V162",
+        "kind": "code",
+        "stage": "merged",
+        "repository": "cosscoll/Avancement-Projet",
+        "ref": "d8e8a370971f4eb2038f7c1c90311f56af22165d",
+        "url": "https://github.com/cosscoll/Avancement-Projet/commit/d8e8a370971f4eb2038f7c1c90311f56af22165d",
+        "online_url": null,
+        "online_verified_at": null
+      }
+    ],
+    "links": [
+      {
+        "label": "CONTROL IA — Recette navigateur Chromium",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46836717919"
+      },
+      {
+        "label": "CONTROL IA — Recette navigateur Chromium",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46836710613"
+      },
+      {
+        "label": "CONTROL IA — Recette navigateur Chromium",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46836710798"
+      },
+      {
+        "label": "CONTROL IA — Recette navigateur Chromium",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46836711858"
+      },
+      {
+        "label": "CONTROL IA — Recette navigateur Chromium",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46836670559"
+      },
+      {
+        "label": "Public sites — post-deploy proof",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46836670642"
+      },
+      {
+        "label": "CONTROL — Qualité et régressions",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46836670545"
+      },
+      {
+        "label": "pages build and deployment",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46836667942"
+      }
+    ],
+    "critique": [
+      "Le filtre local ne remplace pas l'isolation serveur entre comptes. La recherche reste limitée à vingt discussions affichées."
+    ],
+    "next": "Confirmer la CI et la recette publique ; poursuivre la préparation V1."
   }
 ]
