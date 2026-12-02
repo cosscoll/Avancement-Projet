@@ -5732,7 +5732,7 @@
     "id": "control-ia-20261202-0752-scoped-thread-search-v162",
     "started_at": "2026-12-02T07:52:53Z",
     "ended_at": "2026-12-02T07:55:16Z",
-    "summary": "CONTROL 68 : recherche locale par projet, actualisation ciblée des résultats et conservation des formulaires. V162 enregistrée sur main.",
+    "summary": "CONTROL 68 : recherche locale par projet, actualisation ciblée des résultats et conservation des formulaires. V162, 877/877 tests natifs, Chromium isolé et déploiement Pages réussis, recette Chromium publique à confirmer.",
     "objectives": [
       {
         "before": "Recherche globale et reconstruction du Studio à chaque saisie.",
@@ -5747,31 +5747,29 @@
       "Tests natifs et scénario Chromium ajoutés ; cahier TPE V1.51 et cache V162."
     ],
     "blockers": [
-      "Les preuves de CI et de publication non terminées doivent être relues.",
+      "Recette Chromium publique complète à confirmer.",
       "Modèle réel, Cloud, appareils physiques et pilote humain non validés."
     ],
     "quality": {
       "ci": "verified",
-      "real_browser_verified": false,
+      "real_browser_verified": true,
       "checks_run": [
         "Contrôle syntaxique des deux fichiers JavaScript et sept assertions sur le moteur",
-        "CONTROL IA — Recette navigateur Chromium 46836717919 : skipped",
-        "CONTROL IA — Recette navigateur Chromium 46836710613 : skipped",
-        "CONTROL IA — Recette navigateur Chromium 46836710798 : skipped",
-        "CONTROL IA — Recette navigateur Chromium 46836711858 : skipped",
-        "CONTROL IA — Recette navigateur Chromium 46836670559 : in_progress",
-        "Public sites — post-deploy proof 46836670642 : in_progress",
+        "CONTROL IA — Recette navigateur Chromium 46836745085 : in_progress",
+        "CONTROL IA — Recette navigateur Chromium 46836670559 : success",
         "CONTROL — Qualité et régressions 46836670545 : success",
+        "Public sites — post-deploy proof 46836670642 : success",
         "pages build and deployment 46836667942 : success"
       ],
       "checks_passed": [
         "7/7 assertions ciblées et syntaxe JavaScript",
-        "CONTROL — Qualité et régressions",
-        "pages build and deployment"
+        "877/877 tests natifs, zéro échec et zéro test ignoré",
+        "Chromium isolé : CONTROL 68 et autres parcours réussis",
+        "Pages et contrôle public réussis"
       ],
       "checks_failed": [],
       "limitations": [
-        "Tests ciblés exécutés via moteur JavaScript ; pas de navigateur local ni suite native complète exécutée dans cette session.",
+        "Pas de modèle réel chargé, pas d'appareil physique.",
         "Aucune connexion externe activée, aucune dépense ni automatisation ajoutée."
       ]
     },
@@ -5779,42 +5777,30 @@
       {
         "name": "Recherche locale par projet V162",
         "kind": "code",
-        "stage": "merged",
+        "stage": "deployed",
         "repository": "cosscoll/Avancement-Projet",
         "ref": "d8e8a370971f4eb2038f7c1c90311f56af22165d",
         "url": "https://github.com/cosscoll/Avancement-Projet/commit/d8e8a370971f4eb2038f7c1c90311f56af22165d",
-        "online_url": null,
+        "online_url": "https://cosscoll.github.io/Avancement-Projet/",
         "online_verified_at": null
       }
     ],
     "links": [
       {
         "label": "CONTROL IA — Recette navigateur Chromium",
-        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46836717919"
-      },
-      {
-        "label": "CONTROL IA — Recette navigateur Chromium",
-        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46836710613"
-      },
-      {
-        "label": "CONTROL IA — Recette navigateur Chromium",
-        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46836710798"
-      },
-      {
-        "label": "CONTROL IA — Recette navigateur Chromium",
-        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46836711858"
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46836745085"
       },
       {
         "label": "CONTROL IA — Recette navigateur Chromium",
         "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46836670559"
       },
       {
-        "label": "Public sites — post-deploy proof",
-        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46836670642"
-      },
-      {
         "label": "CONTROL — Qualité et régressions",
         "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46836670545"
+      },
+      {
+        "label": "Public sites — post-deploy proof",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46836670642"
       },
       {
         "label": "pages build and deployment",
@@ -5824,6 +5810,6 @@
     "critique": [
       "Le filtre local ne remplace pas l'isolation serveur entre comptes. La recherche reste limitée à vingt discussions affichées."
     ],
-    "next": "Confirmer la CI et la recette publique ; poursuivre la préparation V1."
+    "next": "Confirmer la recette Chromium publique ; poursuivre la préparation V1."
   }
 ]

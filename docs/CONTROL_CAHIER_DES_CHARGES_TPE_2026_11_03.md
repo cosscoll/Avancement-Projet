@@ -3,7 +3,7 @@ _Mise à jour : 2 décembre 2026 · version de travail 1.51 · ciblage indépend
 
 ## CONTROL 68 — Recherche de discussions par projet (2 décembre 2026)
 
-Le Studio permet de limiter la recherche locale à un projet précis ou de consulter tous les projets. Les compteurs et extraits respectent ce périmètre, y compris les discussions générales. La saisie et le changement de filtre actualisent uniquement les résultats, sans réinitialiser les formulaires en cours. Aucun envoi, chargement de modèle ni écriture de données. PWA v162 ; tests natifs et scénario Chromium ajoutés, résultats de CI et publication à vérifier.
+Le Studio permet de limiter la recherche locale à un projet précis ou de consulter tous les projets. Les compteurs et extraits respectent ce périmètre, y compris les discussions générales. La saisie et le changement de filtre actualisent uniquement les résultats, sans réinitialiser les formulaires en cours. Aucun envoi, chargement de modèle ni écriture de données. PWA v162 : [877/877 tests natifs](https://github.com/cosscoll/Avancement-Projet/actions/runs/46836670545), [Chromium isolé](https://github.com/cosscoll/Avancement-Projet/actions/runs/46836670559), [Pages](https://github.com/cosscoll/Avancement-Projet/actions/runs/46836667942) et [contrôle public](https://github.com/cosscoll/Avancement-Projet/actions/runs/46836670642) réussis. [Recette Chromium publique](https://github.com/cosscoll/Avancement-Projet/actions/runs/46836745085) à confirmer. Aucun modèle réel ni appareil physique testé.
 
 ## CONTROL 67 — Aperçu exact de l'historique avant génération (2 décembre 2026)
 
