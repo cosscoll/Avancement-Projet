@@ -2,7 +2,7 @@
   "id": "banque-ia",
   "name": "Banque Outils IA",
   "short": "Business 02",
-  "description": "Banque Outils IA : six candidats privés fabriqués et six démonstrateurs du dépôt source vérifiés. Studio IA (fusion 3 en 1) : dépôt cosscoll/testIA, 11 offres, bêta multi-offres publiée sur Vercel ; recette navigateur et portage des améliorations restent à vérifier.",
+  "description": "Studio IA (fusion 3 en 1, cosscoll/testIA) : 11 offres, bêta multi-offres et six ateliers durcis sur Vercel. Six candidats privés distincts ; recette humaine, navigateur réel et commercialisation restent à valider.",
   "status": "Développement",
   "objectives": [
     {
@@ -47,6 +47,10 @@
         },
         {
           "name": "Centre d'aide local : 36 combinaisons testées sans formulaire ni requête externe",
+          "done": true
+        },
+        {
+          "name": "Six ateliers du site unifié corrigés : 737 contrôles ciblés simulés et SHA Vercel READY confirmé",
           "done": true
         }
       ]
@@ -197,7 +201,7 @@
     },
     {
       "title": "Périmètre unifié à respecter",
-      "description": "Travailler sur cosscoll/testIA (testia-unifie.vercel.app), pas sur les trois dépôts sources. Les travaux précédents sur Banque-Outils-IA ne sont pas automatiquement intégrés.",
+      "description": "Travail exclusivement sur cosscoll/testIA. Six ateliers corrigés sur ce dépôt ; vérifier le rendu navigateur, poursuivre les quatre formations et le pack Conciergerie. Ne pas assimiler les candidats privés aux produits commerciaux.",
       "level": "warning"
     }
   ],
@@ -208,6 +212,6 @@
       "state": "pending"
     }
   ],
-  "baseline_source": "02/12/2026 — Périmètres distingués : Banque-Outils-IA #31 production vérifiée (46841300167) ; #32 fermée sans fusion. Studio IA testIA : main 269a5d61a7c3b1e39c4a899b3230b9d44082414d, Vercel production READY même SHA. Contrôles ciblés DOM simulé, pas recette navigateur complète. Ne pas assimiler les six candidats au projet fusionné.",
+  "baseline_source": "02/12/2026 — testIA main 6d8100f27f9bcd404a7f04eb9ae29bccd280d513, Vercel production READY même SHA. 737 contrôles simulés sur six ateliers, accès HTTP public inaccessible depuis l'environnement de recette, aucun test navigateur réel. Dépôt source distinct ; G4/G5 non atteints.",
   "baseline_date": "2026-12-02"
 }
