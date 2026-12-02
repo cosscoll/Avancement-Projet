@@ -761,5 +761,47 @@
         "url": "https://github.com/cosscoll/Banque-Outils-IA/commit/b6e9548a4f4686420a7e1e651488002f32730782"
       }
     ]
+  },
+  {
+    "id": "banque-ia-20261202T073028Z-matrice-sources-v01",
+    "started_at": "2026-12-02T07:30:28Z",
+    "ended_at": "2026-12-02T07:41:20.969Z",
+    "summary": "Sprint Q-01/Q-02 : Matrice de sources développée, PR #27 fusionnée et GitHub Pages déployé. Six candidats privés regroupés et intégrité contrôlée. Storyboard #26 finalisé et vérifié en production.",
+    "done": [
+      "PR #26 fusionnée sur d98ab65ab5944bccb00181187cb9b71dbd6e631c ; CI et recette publique 46833264658 réussies, Public deployment: VERIFIED [].",
+      "Matrice de sources : 3 cas fictifs, 2–3 options, 3 critères pondérés, 3 sources, inconnues distinctes de zéro, notes justifiées, alertes et exports CSV/Markdown. Tests Node et Chromium 4 largeurs réussis.",
+      "PR #27 fusionnée sur f19c4da8d2d6b65785c7aae1dc51201b36c869b5 ; 13 fichiers modifiés, Pages success, recette publique des 6 outils en cours au dernier contrôle.",
+      "Candidat Recherche V0.1 : 35 fichiers, 10 matrices et 10 fiches méthodes, 3 dossiers fictifs, atelier autonome et guides. 57 contrôles Chromium réussis, 13 CSV validés, 34 empreintes vérifiées. SHA-256 ZIP f3e0b6e9bc971952fb0d926d8729b06a3c8a1287bc783a966ac918788f1b9b1e.",
+      "Regroupement local des six ZIP candidats privés : 169 fichiers, 163 empreintes revérifiées, archive de recette avec registre et guide. SHA-256 9017d0b75cece9b7d72317a11037f2c7888f732fef875f8e0a6a9e3c7286100b. Aucun ZIP privé publié dans le dépôt public.",
+      "Annexe O, cahier des charges, catalogue, suivi CONTROL actualisés."
+    ],
+    "blockers": [
+      "Recette publique finale #46834391301 en cours au dernier contrôle.",
+      "Kit Recherche testé par injection HTML dans Chromium, ouverture file:// bloquée par la politique de l'environnement ; téléchargement répété en session isolée. Aucun test physique ni logiciels tiers.",
+      "Six candidats privés, aucun G4/G5 : utilisateurs externes, droits, licence, support, identité vendeur, prix, paiement et délivrance privée à valider. Aucun accès web automatique ni certification des preuves."
+    ],
+    "next": "Confirmer la recette publique #46834391301, puis préparer la recette transversale des six kits, corriger les blocages UX et organiser les essais humains avec accord, avant toute commercialisation.",
+    "links": [
+      {
+        "label": "PR #26",
+        "url": "https://github.com/cosscoll/Banque-Outils-IA/pull/26"
+      },
+      {
+        "label": "PR #27",
+        "url": "https://github.com/cosscoll/Banque-Outils-IA/pull/27"
+      },
+      {
+        "label": "Recette publique Storyboard",
+        "url": "https://github.com/cosscoll/Banque-Outils-IA/actions/runs/46833264658"
+      },
+      {
+        "label": "Recette publique Matrice",
+        "url": "https://github.com/cosscoll/Banque-Outils-IA/actions/runs/46834391301"
+      },
+      {
+        "label": "Matrice de sources",
+        "url": "https://cosscoll.github.io/Banque-Outils-IA/outils/matrice-sources.html"
+      }
+    ]
   }
 ]
