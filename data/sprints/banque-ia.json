@@ -874,5 +874,43 @@
         "url": "https://github.com/cosscoll/Banque-Outils-IA/actions/runs/46836089862"
       }
     ]
+  },
+  {
+    "id": "banque-ia-20261202T080444Z-offres-economie",
+    "started_at": "2026-12-02T08:04:44Z",
+    "ended_at": "2026-12-02T08:09:58Z",
+    "summary": "BIZ-01/R-11 préparatoires : six fiches alignées sur les candidats réels, neuf hypothèses d'offres et simulateur économique privé ; PR #29 et #30 fusionnées, déployées et vérifiées.",
+    "done": [
+      "PR #29 fusionnée SHA 8f2fbef9ed8d1c3242ba8c2c219f95fefa236949, recette publique 46838066579 : Public deployment: VERIFIED [].",
+      "Inventaire revu des six ZIP privés : 169 fichiers, 62 modèles principaux, 18 cas. Fiches enrichies de versions, formats, prérequis, exclusions et limites de validation ; aucun lien premium, prix affiché ou checkout.",
+      "PR #30 (15 fichiers), CI Node et Chromium 46838305807 / 46838305870 réussies ; fusion SHA 3ad87b3f407b198c51aebf867e92a3b63517395c, Pages et recette publique 46838593397 success, Public deployment: VERIFIED [].",
+      "Dossier privé V0.1 : 15 fichiers, 14 empreintes validées, SHA256 086b3f274a0b40365087a7be8746d38a2413b95423a91714ac6cc137a0994bec. Neuf offres hypothétiques, trois scénarios, simulateur local avec coûts/TVA hypothétiques, remboursements et seuil, exports CSV, stratégie et méthode de test marché.",
+      "Sept suites Node réussies et retestées après extraction, 40 contrôles Chromium sur quatre largeurs et un contrôle de balisage sans script ; zéro erreur JS et zéro requête HTTP(S). Recompilation HTML identique après extraction.",
+      "Annexe R, cahier des charges, backlog et CONTROL actualisés."
+    ],
+    "blockers": [
+      "Aucun prix validé, aucune vente observée, aucun benchmark tarifaire réalisé. Taux de taxe et frais purement hypothétiques, coûts communs aux offres et volumes fictifs ; résultat contributif non bénéfice net.",
+      "Navigation directe et file:// bloquées dans l'environnement : interface vérifiée par injection HTML, contrôle sans script réalisé en retirant le script. Appareils physiques, logiciels tiers et tests humains non réalisés.",
+      "0/18 observations réelles ; droits commerciaux, identité vendeur, licence, fiscalité, support, fournisseur et autorisation restent à valider. PAY-01/DEL-01 réels et G4/G5 non atteints."
+    ],
+    "next": "Préparer le pilote de validation (instructions de test et support, questions de valeur/prix, dossier de décisions et de conformité), corriger les défauts autonomes identifiables, sans sollicitation ni commercialisation non autorisée.",
+    "links": [
+      {
+        "label": "PR #29",
+        "url": "https://github.com/cosscoll/Banque-Outils-IA/pull/29"
+      },
+      {
+        "label": "PR #30",
+        "url": "https://github.com/cosscoll/Banque-Outils-IA/pull/30"
+      },
+      {
+        "label": "Recette publique #30",
+        "url": "https://github.com/cosscoll/Banque-Outils-IA/actions/runs/46838593397"
+      },
+      {
+        "label": "Produit",
+        "url": "https://cosscoll.github.io/Banque-Outils-IA/produit.html"
+      }
+    ]
   }
 ]
