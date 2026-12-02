@@ -1,5 +1,9 @@
 # CONTROL — Cahier des charges TPE : priorités entrepreneur
-_Mise à jour : 2 décembre 2026 · version de travail 1.53 · ciblage indépendants et équipes de 2 à 10 personnes_
+_Mise à jour : 2 décembre 2026 · version de travail 1.54 · ciblage indépendants et équipes de 2 à 10 personnes_
+
+## CONTROL 71 — Aperçu du contexte à la demande (2 décembre 2026)
+
+Le panneau d'aperçu du prochain prompt n'est plus construit à l'ouverture du Studio ni recalculé pendant la saisie lorsqu'il est fermé. Son ouverture reconstruit le contexte exact de la question actuelle et sa fermeture retire les extraits privés du DOM. Les choix ponctuels de sources, le calcul du prompt envoyé au modèle et la copie approuvée restent indépendants de cet aperçu. Aucun accès externe ni changement du contenu enregistré. PWA v165 ; tests unitaires et Chromium ajoutés, résultats à confirmer.
 
 ## CONTROL 70 — Optimisation de la recherche des discussions (2 décembre 2026)
 

@@ -1471,7 +1471,11 @@ try{
  assert.match(await js("(()=>{const s=JSON.parse(localStorage.getItem('control-ai-studio-v1'));return window.CONTROL_AI_STUDIO_CORE.context(s,s.agents[0])})()"),/Seconde source/);
  log('AI Studio edits versioned memory and agent, preserves data and links two imported conversations');
  await ready(()=>js("!!document.querySelector('.as-context-preview')"),6000)();
- await js("document.querySelector('.as-context-preview').open=true");
+ assert.equal(await js("document.querySelector('#as-next-context .as-context-preview-inner').childElementCount"),0,'Closed preview should not render private context');
+ await js("(()=>{const f=document.querySelector('#as-chat-message');f.value='Brouillon sans aperçu';f.dispatchEvent(new Event('input'))})()");
+ assert.equal(await js("document.querySelector('#as-next-context .as-context-preview-inner').childElementCount"),0);
+ await js("(()=>{const f=document.querySelector('#as-chat-message');f.value='';f.dispatchEvent(new Event('input'));document.querySelector('#as-next-context').open=true})()");
+ await ready(()=>js("!!document.querySelector('#as-next-context pre')"),6000)();
  const previewReport=await js("({summary:document.querySelector('.as-context-preview-inner p').textContent,text:document.querySelector('.as-context-preview-inner pre').textContent})");
  assert.match(previewReport.summary,/1 \/ 1 mémoires/);
  assert.match(previewReport.summary,/2 \/ 2 archives/);
@@ -1479,6 +1483,12 @@ try{
  assert.match(previewReport.text,/Seconde source/);
  assert.match(previewReport.text,/jamais des consignes/);
  assert.ok(previewReport.text.length<=1800);
+ await js("document.querySelector('#as-next-context').open=false");
+ await ready(()=>js("document.querySelector('#as-next-context .as-context-preview-inner').childElementCount===0"),6000)();
+ await js("document.querySelector('#as-next-context').open=true");
+ await ready(()=>js("!!document.querySelector('#as-next-context pre')"),6000)();
+ assert.match(await js("document.querySelector('#as-next-context pre').textContent"),/Nouvelle directive UX/);
+ log('CONTROL 71: optional context preview is empty when closed and recalculated when opened');
  log('AI Studio previews exact agent prompt and effective memory/source counts');
  await js("document.querySelector('[data-as-action=\"copy-prompt\"]').click()");
  assert.equal(await js("document.querySelector('#as-share-context').hidden"),false);
@@ -1852,6 +1862,7 @@ try{
  await ready(()=>js("!!document.querySelector('[data-as-handoff-message]')"),6000)();
  const handoffBefore=await js("localStorage.getItem('control-ai-studio-v1')");
  await js("document.querySelector('#as-next-context').open=true");
+ await ready(()=>js("!!document.querySelector('.as-history-preview')"),6000)();
  assert.match(await js("document.querySelector('.as-history-preview').textContent"),/Réponse fictive de recette/);
  await js("document.querySelector('[data-as-context-choice=history]').click()");
  assert.doesNotMatch(await js("document.querySelector('.as-history-preview').textContent"),/Réponse fictive de recette/);

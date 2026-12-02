@@ -489,3 +489,22 @@ test('Studio search cache is local to mount and cleared on writes, restoration a
  assert.match(ui,/db=draft\.state;threadSearchSession\.clear\(\)/);
  assert.match(ui,/__controlStudioStop=\(\)=>\{disposed=true;threadSearchSession\.clear\(\)/);
 });
+
+test('closed next-context preview skips prompt computation and clears private DOM text',()=>{
+ const ui=fs.readFileSync(new URL('../assets/control-ai-studio.js',import.meta.url),'utf8');
+ const start=ui.indexOf('function updateNextContextPreview(){'),end=ui.indexOf('function contextControls(',start);
+ assert.ok(start>=0&&end>start);
+ let computations=0,clears=0;
+ const agent={id:'a',threads:[{id:'t'}]},db={agents:[agent]};
+ const pane={innerHTML:'private old preview',replaceChildren(){this.innerHTML='';clears++}};
+ const panel={open:false,querySelector:()=>pane};
+ const field={value:'Question actuelle'};
+ const run=new Function('$','db','selectedAgent','selectedThread','contextPreview','readDraft',ui.slice(start,end)+';return updateNextContextPreview;')(
+  key=>key==='#as-next-context'?panel:field,db,'a','t',(a,t,q)=>{computations++;return q},()=> 'ancien brouillon');
+ run();run();assert.equal(computations,0);assert.equal(pane.innerHTML,'');
+ panel.open=true;run();assert.equal(computations,1);assert.equal(pane.innerHTML,'Question actuelle');
+ field.value='Nouvelle question';run();assert.equal(pane.innerHTML,'Nouvelle question');
+ panel.open=false;run();assert.equal(computations,2);assert.equal(pane.innerHTML,'');assert.equal(clears,3);
+ assert.match(ui,/nextContext\.ontoggle=/);
+ assert.match(ui,/class="as-context-preview-inner"><\/div><\/details>/);
+});
