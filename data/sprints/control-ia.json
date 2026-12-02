@@ -5811,5 +5811,82 @@
       "Le filtre local ne remplace pas l'isolation serveur entre comptes. La recherche reste limitée à vingt discussions affichées."
     ],
     "next": "Confirmer la recette Chromium publique ; poursuivre la préparation V1."
+  },
+  {
+    "schema_version": 2,
+    "id": "control-ia-20261202-0806-thread-pagination-v163",
+    "started_at": "2026-12-02T08:06:30Z",
+    "ended_at": "2026-12-02T08:07:26Z",
+    "summary": "CONTROL 69 : pagination des discussions locales, vingt résultats par page et accès aux résultats suivants. V163 sur main.",
+    "objectives": [
+      {
+        "before": "Seules les vingt premières discussions correspondantes étaient accessibles.",
+        "after": "Navigation bornée, résultats suivants accessibles, ouverture exacte du fil et retour à la première page au changement de recherche.",
+        "acceptance": "Contrôles du moteur, scénario Chromium sur 21 discussions et compatibilité mobile."
+      }
+    ],
+    "done": [
+      "Pagination et compteurs dans le périmètre choisi.",
+      "Navigation précédente/suivante, bornes et remise à zéro.",
+      "Syntaxe JavaScript et cinq contrôles ciblés réussis.",
+      "Tests natifs et scénario navigateur ajoutés ; cahier TPE V1.52 et cache V163."
+    ],
+    "blockers": [
+      "CI et publication V163 à confirmer.",
+      "Le moteur parcourt encore toutes les discussions locales pour établir le total ; appareils physiques et modèle réel non testés."
+    ],
+    "quality": {
+      "ci": "pending",
+      "real_browser_verified": false,
+      "checks_run": [
+        "Contrôle syntaxique des deux fichiers JavaScript et cinq assertions ciblées",
+        "Public sites — post-deploy proof 46838440066 : in_progress",
+        "CONTROL — Qualité et régressions 46838439858 : in_progress",
+        "CONTROL IA — Recette navigateur Chromium 46838439760 : in_progress",
+        "pages build and deployment 46838437595 : in_progress"
+      ],
+      "checks_passed": [
+        "5/5 assertions ciblées et syntaxe JavaScript"
+      ],
+      "checks_failed": [],
+      "limitations": [
+        "Aucune dépense, nouvelle automatisation ni connexion externe.",
+        "La pagination borne le rendu, pas la complexité de recherche."
+      ]
+    },
+    "deliverables": [
+      {
+        "name": "Pagination des discussions V163",
+        "kind": "code",
+        "stage": "merged",
+        "repository": "cosscoll/Avancement-Projet",
+        "ref": "bf0267cf5ee5ce9951582b895336dc4d0f650b9f",
+        "url": "https://github.com/cosscoll/Avancement-Projet/commit/bf0267cf5ee5ce9951582b895336dc4d0f650b9f",
+        "online_url": null,
+        "online_verified_at": null
+      }
+    ],
+    "links": [
+      {
+        "label": "Public sites — post-deploy proof",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46838440066"
+      },
+      {
+        "label": "CONTROL — Qualité et régressions",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46838439858"
+      },
+      {
+        "label": "CONTROL IA — Recette navigateur Chromium",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46838439760"
+      },
+      {
+        "label": "pages build and deployment",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46838437595"
+      }
+    ],
+    "critique": [
+      "La performance doit encore être mesurée avec un volume local important ; la fluidité de ChatGPT est un problème distinct."
+    ],
+    "next": "Confirmer la recette V163 et poursuivre le cahier des charges."
   }
 ]
