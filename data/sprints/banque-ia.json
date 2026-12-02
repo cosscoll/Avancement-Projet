@@ -802,5 +802,43 @@
         "url": "https://cosscoll.github.io/Banque-Outils-IA/outils/matrice-sources.html"
       }
     ]
+  },
+  {
+    "id": "banque-ia-20261202T074428Z-recette-transversale",
+    "started_at": "2026-12-02T07:44:28Z",
+    "ended_at": "2026-12-02T07:51:56Z",
+    "summary": "Recette transversale six banques : accès gratuits directs, guides, navigation clavier et grille privée de 18 observations. PR #28 fusionnée et GitHub Pages déployé ; recette publique finale en cours.",
+    "done": [
+      "18 fichiers modifiés : six cartes Produit avec accès direct à un exemple, guides communs, rappel des limites et perte de saisie, accès au résultat disponible et retour aux paramètres avec focus clavier.",
+      "CI Node et Chromium succès après correction du script de test (fragment de cas encodé dans le chemin file://). Contrôle des 18 cas, absence d'erreur JS et de fetch/XHR pendant génération initiale, navigation clavier à 390/1440.",
+      "PR #28 fusionnée sur a0d4724b646b363cb76cf7bf6046d226dacda97d ; Pages success ; recette publique étendue, statut à confirmer.",
+      "Grille privée HTML autonome : six scénarios, 18 observations vierges, 90 critères, consentement, incidents bloquants, export JSON/CSV et reprise validée. Tests synthétiques des 18 sessions, sans résultats humains ni enregistrement des données ; retrait, import et reset contrôlés.",
+      "Dossier privé de recette : 11 entrées, 10 empreintes vérifiées, six kits préexistants intacts. SHA-256 aeea3c73e9e8b53873b6181c3ca55b04456a3b13f23e57f3e99c67ca959389ca. Aucun kit privé publié.",
+      "Annexe P, cahier des charges, backlog, avancement et CONTROL actualisés."
+    ],
+    "blockers": [
+      "Recette de production #46836089862 en cours au dernier contrôle.",
+      "0/18 observations réelles ; aucun test humain, aucune validation G4/G5. Les tests de grille utilisent le HTML injecté dans Chromium, pas un appareil physique. Audit complet d'accessibilité, logiciels tiers et licences à valider.",
+      "Identité vendeur, tarifs, support, livraison privée et autorisation commerciale restent à valider."
+    ],
+    "next": "Confirmer la recette publique #46836089862 puis traiter la préparation de la livraison sécurisée (architecture et tests hors paiement réel), inventaire de droits et préparation des offres sans commercialisation.",
+    "links": [
+      {
+        "label": "PR #28",
+        "url": "https://github.com/cosscoll/Banque-Outils-IA/pull/28"
+      },
+      {
+        "label": "QA navigateur corrigée",
+        "url": "https://github.com/cosscoll/Banque-Outils-IA/actions/runs/46835868160"
+      },
+      {
+        "label": "Recette publique",
+        "url": "https://github.com/cosscoll/Banque-Outils-IA/actions/runs/46836089862"
+      },
+      {
+        "label": "Produit",
+        "url": "https://cosscoll.github.io/Banque-Outils-IA/produit.html"
+      }
+    ]
   }
 ]
