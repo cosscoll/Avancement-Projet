@@ -5973,5 +5973,91 @@
       "Le benchmark synthétique ne démontre pas la fluidité réelle de CONTROL ni de ChatGPT. Le cache consomme un volume RAM borné mais non nul."
     ],
     "next": "Confirmer la recette publique et poursuivre le cahier des charges."
+  },
+  {
+    "schema_version": 2,
+    "id": "control-ia-20261202-0914-lazy-context-v165",
+    "started_at": "2026-12-02T09:14:54Z",
+    "ended_at": "2026-12-02T09:15:56Z",
+    "summary": "CONTROL 71 : aperçu du contexte IA calculé uniquement quand ouvert, retrait des extraits du DOM à la fermeture. V165 sur main, 882/882 tests natifs.",
+    "objectives": [
+      {
+        "before": "Calcul et rendu systématiques du contexte, même aperçu fermé.",
+        "after": "Calcul à la demande, actualisation du brouillon si aperçu ouvert, nettoyage du DOM fermé.",
+        "acceptance": "Aucun calcul en état fermé, recalcul exact à l'ouverture, politique d'envoi et de copie inchangée."
+      }
+    ],
+    "done": [
+      "Aperçu vide par défaut et recalcul à l'ouverture.",
+      "Mise à jour des sources et de la question actuelle en état ouvert.",
+      "Retrait des extraits privés du DOM à la fermeture, sans suppression des données enregistrées.",
+      "4 contrôles ciblés et syntaxe JavaScript réussis ; 882/882 tests natifs.",
+      "Tests Chromium adaptés ; cahier TPE V1.54 et cache PWA V165.",
+      "Livraison V164 : contrôle public et Chromium après déploiement réussis."
+    ],
+    "blockers": [
+      "Recette Chromium V165 à confirmer.",
+      "Gain de fluidité sur appareil réel non mesuré."
+    ],
+    "quality": {
+      "ci": "verified",
+      "real_browser_verified": false,
+      "checks_run": [
+        "4 contrôles ciblés et syntaxe JavaScript",
+        "CONTROL IA — Recette navigateur Chromium 46849349127 : in_progress",
+        "Public sites — post-deploy proof 46849263306 : in_progress",
+        "CONTROL IA — Recette navigateur Chromium 46849263106 : in_progress",
+        "CONTROL — Qualité et régressions 46849263168 : success",
+        "pages build and deployment 46849261456 : success"
+      ],
+      "checks_passed": [
+        "882/882 tests natifs",
+        "CONTROL — Qualité et régressions",
+        "pages build and deployment"
+      ],
+      "checks_failed": [],
+      "limitations": [
+        "Pas de mesure navigateur de vitesse ni de modèle réel ; l'aperçu ouvert reste recalculé pendant la saisie.",
+        "Aucune dépense, nouvelle automatisation ni connexion externe."
+      ]
+    },
+    "deliverables": [
+      {
+        "name": "Aperçu du contexte à la demande V165",
+        "kind": "code",
+        "stage": "deployed",
+        "repository": "cosscoll/Avancement-Projet",
+        "ref": "2c37a5667daf1320dbb0817ab41e8a6a545a7db2",
+        "url": "https://github.com/cosscoll/Avancement-Projet/commit/2c37a5667daf1320dbb0817ab41e8a6a545a7db2",
+        "online_url": "https://cosscoll.github.io/Avancement-Projet/",
+        "online_verified_at": null
+      }
+    ],
+    "links": [
+      {
+        "label": "CONTROL IA — Recette navigateur Chromium",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46849349127"
+      },
+      {
+        "label": "Public sites — post-deploy proof",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46849263306"
+      },
+      {
+        "label": "CONTROL IA — Recette navigateur Chromium",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46849263106"
+      },
+      {
+        "label": "CONTROL — Qualité et régressions",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46849263168"
+      },
+      {
+        "label": "pages build and deployment",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46849261456"
+      }
+    ],
+    "critique": [
+      "L'optimisation ne règle pas les ralentissements de ChatGPT. Le contexte est encore recalculé au besoin lors d'un envoi ou d'une copie."
+    ],
+    "next": "Confirmer la recette publique V165 et poursuivre le cahier des charges."
   }
 ]
