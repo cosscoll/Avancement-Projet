@@ -988,5 +988,41 @@
         "url": "https://github.com/cosscoll/testIA/blob/main/docs/AUDIT_REPRISE_UNIFICATION_2026-12-02.md"
       }
     ]
+  },
+  {
+    "id": "studio-ia-20261202T092844Z-six-ateliers-durcis",
+    "started_at": "2026-12-02T09:28:44Z",
+    "ended_at": "2026-12-02T09:37:03.307Z",
+    "summary": "Durcissement des six ateliers existants sur testIA, en conservant la charte et les parcours. Trois commits, 737 contrôles ciblés simulés ; production Vercel READY au SHA exact.",
+    "done": [
+      "Recherche : dates réelles, rattachement obligatoire à une option, source consultée remise à zéro après modification, lien synchronisé, Markdown encodé, imports concurrents. 76 contrôles simulés.",
+      "Vidéo : imports tardifs ignorés, texte SRT neutralisé, repère indicatif de 17 caractères/s. 89 contrôles simulés. Commit f9e0347e521dba51e44416d084b174f5a4a81b64.",
+      "Visuels : blocage export de texte tronqué, conservation du brief, annulation de PNG obsolètes et conversions concurrentes. 117 contrôles simulés.",
+      "Web : aperçu about:srcdoc, lien mailto neutralisé dans l'aperçu et conservé dans le HTML exporté, exports soumis aux contrôles de contenu, mots longs. 289 contrôles simulés. Commit 8a05eeead983bbd52ce7a03541dd366a0effd16f.",
+      "Rédaction : brouillon préservé mais export/copie/prompt bloqués après changement de brief, formulaire sans noms de champs et form-action none. 73 contrôles simulés.",
+      "Automatisation : panne bloquante, refus humain et rejet d'identifiants hérités ; JSON non exécutable. 93 contrôles simulés. Commit final 6d8100f27f9bcd404a7f04eb9ae29bccd280d513.",
+      "Les six suites de recette existantes enrichies sont exécutées avec DOM simulé et adaptateur V8 read-only fs/vm, URL limitée pour Recherche. Total 737. Aucun appel réseau dans les moteurs testés, aucune API IA réelle.",
+      "Vercel production READY exact SHA 6d8100f27f9bcd404a7f04eb9ae29bccd280d513. README et docs/RECETTE_ATELIERS_DURCIS_2026-12-02.md enregistrés."
+    ],
+    "blockers": [
+      "Les pages publiques n'ont pas pu être ouvertes par l'outil HTTP ; pas de recette interactive Chromium/Firefox/Safari réelle. Tests V8 adaptés, pas une exécution native Node sur le clone ; conversion PNG simulée.",
+      "Les 737 contrôles ne prouvent pas la qualité humaine, l'absence de toute régression, ni l'acceptation des six kits. Appareils physiques, 18 observations, droits et conformité à valider.",
+      "Les autres contenus du projet fusionné (quatre formations, pack Conciergerie, clé/coffre, Yahya) restent à approfondir ; aucune vente ni fournisseur activés."
+    ],
+    "next": "LIV-05/06 : comparer et renforcer les leçons représentatives des quatre formations sur testIA, notamment l'évaluation pratique et la correction. Préserver les travaux récents et les contenus privés.",
+    "links": [
+      {
+        "label": "Site unifié",
+        "url": "https://testia-unifie.vercel.app/"
+      },
+      {
+        "label": "Commit final",
+        "url": "https://github.com/cosscoll/testIA/commit/6d8100f27f9bcd404a7f04eb9ae29bccd280d513"
+      },
+      {
+        "label": "Recette",
+        "url": "https://github.com/cosscoll/testIA/blob/main/docs/RECETTE_ATELIERS_DURCIS_2026-12-02.md"
+      }
+    ]
   }
 ]
