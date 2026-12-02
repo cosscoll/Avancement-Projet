@@ -26,7 +26,7 @@ test('tool search handles accents, avoids network calls and keeps existing desti
  assert.doesNotMatch(part,/\bfetch\s*\(|localStorage|XMLHttpRequest/);
 });
 test('mission creation form is on-demand but remains operable for both single and four-IA plans',()=>{
- const missions=center.slice(center.indexOf('function missions(){'),center.indexOf('function tools(){'));
+ const missions=center.slice(center.indexOf('function missions('),center.indexOf('function tools(){'));
  assert.match(missions,/id="mission-create"/);
  assert.match(missions,/class="panel shell-progressive-form"/);
  assert.match(missions,/id="new-mission"/);

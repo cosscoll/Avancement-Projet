@@ -126,7 +126,7 @@ test('Report exports only the intentional feedback fields and progress is reacti
 
 test('CONTROL 27 : plan local relu, sans Codex et aperçu exact avant partage',()=>{
  const source=read('assets/command-center.js');
- const start=source.indexOf('function missionShareText('),end=source.indexOf('function missions(){',start);
+ const start=source.indexOf('function missionShareText('),end=source.indexOf('function missions(',start);
  assert.ok(start>=0&&end>start);
  const {delegationDraft,missionShareText}=new Function(source.slice(start,end)+';return {delegationDraft,missionShareText}')();
  const rows=delegationDraft('Audit','Vérifier le projet','projet-a','src','Aucun coût');
@@ -237,7 +237,7 @@ test('CONTROL 34 : contexte lexical limité, pertinent et cloisonné',()=>{
 });
 
 test('CONTROL 35 : plan ordonné avec preuves et validation humaine',()=>{
- const source=read('assets/command-center.js'),start=source.indexOf('function missionPlanState('),end=source.indexOf('function missions(){',start);
+ const source=read('assets/command-center.js'),start=source.indexOf('function missionPlanState('),end=source.indexOf('function missions(',start);
  const {missionPlanState,missionStepAllowed,missionUpdateError}=new Function(source.slice(start,end)+';return {missionPlanState,missionStepAllowed,missionUpdateError}')();
  const rows=[1,2,3,4].map(i=>({id:'m'+i,project:'p',planId:'plan',planStep:i,status:'todo',result:'',evidence:'',evidenceApproved:false}));
  assert.equal(missionStepAllowed(rows[0],rows),true);
@@ -254,7 +254,7 @@ test('CONTROL 35 : plan ordonné avec preuves et validation humaine',()=>{
 });
 
 test('CONTROL 36 : transmission des seuls résultats sélectionnés et objectifs liés',()=>{
- const source=read('assets/command-center.js'),start=source.indexOf('function missionShareText('),end=source.indexOf('function missions(){',start);
+ const source=read('assets/command-center.js'),start=source.indexOf('function missionShareText('),end=source.indexOf('function missions(',start);
  const {missionHandoffCandidates,missionHandoffText,objectiveMissionInput}=new Function(source.slice(start,end)+';return {missionHandoffCandidates,missionHandoffText,objectiveMissionInput}')();
  const rows=[1,2,3,4].map(i=>({id:'m'+i,project:'p',planId:'plan',planStep:i,status:i<3?'done':'todo',result:i<3?'result-'+i:'',evidence:i<3?'proof-'+i:'',evidenceApproved:i<3,provider:'ChatGPT',title:'Mission '+i,instruction:'Task'}));
  assert.equal(missionHandoffCandidates(rows[2],rows).length,2);
@@ -268,7 +268,7 @@ test('CONTROL 36 : transmission des seuls résultats sélectionnés et objectifs
 });
 
 test('CONTROL 37 : bilan objectif indépendant des reçus et missions',()=>{
- const source=read('assets/command-center.js'),a=source.indexOf('function missionPlanState('),b=source.indexOf('function missions(){',a),d=source.indexOf('function goalTaskState('),e=source.indexOf('function goals(){',d);
+ const source=read('assets/command-center.js'),a=source.indexOf('function missionPlanState('),b=source.indexOf('function missions(',a),d=source.indexOf('function goalTaskState('),e=source.indexOf('function goals(){',d);
  const {goalProgress,goalCriterionReview,goalReportText}=new Function(source.slice(a,b)+source.slice(d,e)+';return {goalProgress,goalCriterionReview,goalReportText}')();
  const plan={id:'goal12345',project:'p',goal:'Tester',steps:[{title:'A',criterion:'A ok'},{title:'B',criterion:'B ok'}]};
  const rows=[1,2,3,4].map(i=>({id:'m'+i,project:'p',planId:'plan',goalPlanId:plan.id,planStep:i,status:'done',result:'r'+i,evidence:'e'+i,evidenceApproved:true,provider:'ChatGPT',title:'M'+i}));
@@ -283,7 +283,7 @@ test('CONTROL 37 : bilan objectif indépendant des reçus et missions',()=>{
 });
 
 test('CONTROL 38 : état des tâches liées par identifiant durable',()=>{
- const source=read('assets/command-center.js'),a=source.indexOf('function missionPlanState('),b=source.indexOf('function missions(){',a),d=source.indexOf('function goalTaskState('),e=source.indexOf('function goals(){',d);
+ const source=read('assets/command-center.js'),a=source.indexOf('function missionPlanState('),b=source.indexOf('function missions(',a),d=source.indexOf('function goalTaskState('),e=source.indexOf('function goals(){',d);
  const {goalProgress}=new Function(source.slice(a,b)+source.slice(d,e)+';return {goalProgress}')();
  const plan={id:'goal12345',project:'p',goal:'Tester',steps:[{title:'A',criterion:'A ok'}],taskLinks:[{index:0,taskId:'t1',approvalId:'local-goal12345-step-0'}]};
  const task={id:'t1',project:'p',status:'todo',goalApprovalId:'local-goal12345-step-0'};
@@ -298,7 +298,7 @@ test('CONTROL 38 : état des tâches liées par identifiant durable',()=>{
 });
 
 test('CONTROL 39 : rapports locaux datés et périmètre projet',()=>{
- const source=read('assets/command-center.js'),a=source.indexOf('function reportDay('),b=source.indexOf('function reports(){',a),d=source.indexOf('function missionPlanState('),e=source.indexOf('function missions(){',d),g=source.indexOf('function goalTaskState('),j=source.indexOf('function goals(){',g);
+ const source=read('assets/command-center.js'),a=source.indexOf('function reportDay('),b=source.indexOf('function reports(){',a),d=source.indexOf('function missionPlanState('),e=source.indexOf('function missions(',d),g=source.indexOf('function goalTaskState('),j=source.indexOf('function goals(){',g);
  const {buildPeriodReport,reportDateValid}=new Function(source.slice(a,b)+source.slice(d,e)+source.slice(g,j)+';return {buildPeriodReport,reportDateValid}')();
  const now=new Date(2026,10,30,12),today=new Date(2026,10,30,9).toISOString(),yesterday=new Date(2026,10,29,9).toISOString(),future=new Date(2026,10,30,14).toISOString();
  const state={actions:[{project:'a',title:'Retard',status:'todo',at:yesterday,due:'2026-11-29'},{project:'a',title:'Clôture',status:'done',closedAt:today},{project:'a',title:'Future',status:'todo',at:future},{project:'b',title:'Privé B',status:'todo',at:today}]};
