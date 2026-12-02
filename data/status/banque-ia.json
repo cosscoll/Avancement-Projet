@@ -2,7 +2,7 @@
   "id": "banque-ia",
   "name": "Banque Outils IA",
   "short": "Business 02",
-  "description": "Six collections, six démonstrateurs développés et six candidats privés fabriqués. Storyboard vérifié en production ; Matrice de sources fusionnée et publiée, recette finale en cours.",
+  "description": "Six collections, six démonstrateurs publics vérifiés et six candidats privés fabriqués. Recette utilisateurs, droits et autorisation commerciale à obtenir.",
   "status": "Développement",
   "objectives": [
     {
@@ -101,7 +101,7 @@
         },
         {
           "name": "Matrice de sources : recette publique finale vérifiée",
-          "done": false
+          "done": true
         },
         {
           "name": "Candidat Recherche & analyse V0.1 : 10 matrices et 3 dossiers testés",
@@ -155,6 +155,6 @@
       "state": "pending"
     }
   ],
-  "baseline_source": "État revu le 02/12/2026 : PR #26 vérifiée en production, #27 fusionnée et Pages déployé ; six candidats privés, 169 fichiers et 163 empreintes contrôlées. Recettes humaines, droits et autorisation commerciale non acquis.",
+  "baseline_source": "État revu le 02/12/2026 : PR #26 et #27 vérifiées en production ; six candidats privés, 169 fichiers et 163 empreintes contrôlées. Recettes humaines, droits et autorisation commerciale non acquis.",
   "baseline_date": "2026-12-02"
 }
