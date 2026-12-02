@@ -1024,5 +1024,38 @@
         "url": "https://github.com/cosscoll/testIA/blob/main/docs/RECETTE_ATELIERS_DURCIS_2026-12-02.md"
       }
     ]
+  },
+  {
+    "id": "studio-ia-20261202T102249Z-evaluations-iagile",
+    "started_at": "2026-12-02T10:22:49Z",
+    "ended_at": "2026-12-02T10:28:21.044Z",
+    "summary": "LIV-05/06 : enrichissement des quatre formations publiques IAgile par 16 situations inédites, évaluations et rapports de progression. Deux commits sur testIA, Vercel READY exact.",
+    "done": [
+      "Audit des quatre leçons existantes : CSS 3D, décisions d'agent, reprise après incident, classification des notes. Contenus préservés.",
+      "Nouvelle page locale d'évaluation : 4 parcours × 4 situations × 3 choix, corrections argumentées, contrôles pratiques, premier score immuable pendant la session, dernier score modifiable, export après quatre réponses, confirmation avant effacement. Aucun compte, formulaire ou réseau du module ; CSP connect-src none et form-action none.",
+      "Accès depuis les quatre formations, leurs ressources, l'index et le diagnostic Quotidien. Charte orange/crème reprise ; ni accueil ni scène clé/coffre modifiés.",
+      "Première recette 128 contrôles moteur et intégration + 14 DOM simulé. Itération : positions des réponses diversifiées, retour vers la vraie leçon Quotidien diagnostic-ia.html, tests DOM intégrés au fichier versionné. 148 contrôles cumulés réussis via V8 et adaptateurs read-only fs/vm, sans navigateur réel.",
+      "17 fichiers distincts modifiés ou créés (16 au premier commit et diagnostic-ia.html ajouté au second). Commit initial e847f33ba0d6db6e10c7e1a5f2fe1a75622eb1af, final 7f044fd24a7489b65cc9c5010056918e8abd02b6. Vercel production READY au SHA final confirmé.",
+      "README, docs/RECETTE_IAGILE_TRANSFERT_2026-12-02.md, suite manuelle de recette et CONTROL actualisés."
+    ],
+    "blockers": [
+      "La recette ciblée utilise un DOM simulé, pas Node natif sur un clone complet ni navigateur réel. Rendu, téléchargements réels, compatibilité physique et suite globale restent à vérifier.",
+      "Les évaluations formatives ne certifient pas les compétences ni les formations complètes ; aucun apprenant réel testé. Modules privés, droits, prix, support et commercialisation non validés."
+    ],
+    "next": "LIV-07 : approfondir et tester le pack Conciergerie et ses procédures opérationnelles sur testIA. Poursuivre ensuite les projets pratiques des quatre formations, la recette du site et la validation humaine. Aucun paiement, API payante ou automation.",
+    "links": [
+      {
+        "label": "Évaluations",
+        "url": "https://testia-unifie.vercel.app/univers/formations/ressources/evaluation-transfert.html"
+      },
+      {
+        "label": "Commit final",
+        "url": "https://github.com/cosscoll/testIA/commit/7f044fd24a7489b65cc9c5010056918e8abd02b6"
+      },
+      {
+        "label": "Rapport",
+        "url": "https://github.com/cosscoll/testIA/blob/main/docs/RECETTE_IAGILE_TRANSFERT_2026-12-02.md"
+      }
+    ]
   }
 ]
