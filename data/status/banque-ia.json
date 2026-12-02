@@ -2,7 +2,7 @@
   "id": "banque-ia",
   "name": "Banque Outils IA",
   "short": "Business 02",
-  "description": "Six démonstrateurs publics vérifiés, six candidats privés, fiches d'inventaire exactes et laboratoire de livraison. Neuf offres hypothétiques et simulateur économique privé testés. Vente non ouverte.",
+  "description": "Six démonstrateurs publics, six candidats privés, fiches d'inventaire, laboratoire de livraison et dossier économique. Centre d'aide local et dossier de préparation pilote réalisés ; recette publique de la PR #31 en cours. Vente non ouverte.",
   "status": "Développement",
   "objectives": [
     {
@@ -43,6 +43,10 @@
         },
         {
           "name": "Information sur la livraison et six inventaires candidats vérifiés en production",
+          "done": true
+        },
+        {
+          "name": "Centre d'aide local : 36 combinaisons testées sans formulaire ni requête externe",
           "done": true
         }
       ]
@@ -138,6 +142,10 @@
         {
           "name": "Fiches des six candidats alignées sur les 169 fichiers, 62 modèles et 18 cas",
           "done": true
+        },
+        {
+          "name": "Dossier pilote : 18 missions, protocole, entretien et procédure d'incidents",
+          "done": true
         }
       ]
     },
@@ -168,6 +176,10 @@
         {
           "name": "Neuf hypothèses d'offres et simulateur économique interne testés",
           "done": true
+        },
+        {
+          "name": "Grille de décision G4/G5 : 24 contrôles produit, 10 conditions communes et gestion des incidents testées",
+          "done": true
         }
       ]
     }
@@ -175,12 +187,12 @@
   "alerts": [
     {
       "title": "Recette des six candidats à organiser",
-      "description": "Dossier privé de recette et grille prêts ; 0/18 observations réelles. Consentement, tests de débutants, appareils physiques et outils tiers à vérifier.",
+      "description": "Dossier pilote, grille de recette et missions prêts ; 0/18 observations réelles. Consentement, tests de débutants, appareils physiques et outils tiers à vérifier.",
       "level": "warning"
     },
     {
       "title": "Vente non autorisée",
-      "description": "Tarifs de test internes uniquement. Aucun prix approuvé, fournisseur marchand choisi ou paiement réel. Identité vendeur, licence, support et livraison commerciale restent à valider.",
+      "description": "Grille de décision et procédure de support préparées. Identité, canal privé, licence, fiscalité, prix, prestataire et autorisation explicite restent à valider.",
       "level": "warning"
     }
   ],
@@ -191,6 +203,6 @@
       "state": "pending"
     }
   ],
-  "baseline_source": "État revu le 02/12/2026 : PR #29 et #30 fusionnées et vérifiées en production ; six candidats privés, laboratoire de livraison, registre de droits et dossier économique préparés. Aucun G4/G5 validé.",
+  "baseline_source": "État revu le 02/12/2026 : PR #31 fusionnée après CI, recette publique en cours ; dossier pilote et décision testés techniquement. Aucun G4/G5 validé.",
   "baseline_date": "2026-12-02"
 }
