@@ -840,5 +840,39 @@
         "url": "https://cosscoll.github.io/Banque-Outils-IA/produit.html"
       }
     ]
+  },
+  {
+    "id": "banque-ia-20261202T075317Z-preparation-livraison",
+    "started_at": "2026-12-02T07:53:17Z",
+    "ended_at": "2026-12-02T07:58:36.999Z",
+    "summary": "DEL-01 préparatoire : laboratoire local HTTP de livraison fictive et registre des droits ; page informative livraison et PR #29 en recette. Recette publique #28 confirmée.",
+    "done": [
+      "Recette de production #28 confirmée : 46836089862, Public deployment: VERIFIED [].",
+      "Laboratoire Node 22 sur boucle locale, 15 scénarios réussis puis reproduits après extraction ZIP : signature HMAC éphémère, rejeu, isolation de six fichiers fictifs, expiration, réémission, concurrence, révocation, limite de corps et refus des accès non autorisés.",
+      "Archive privée 8 fichiers, 7 empreintes validées, SHA256 fa0738957b9cdce191ee3ca9795d1068f0a7f56c09467c334158797334e04163. Aucun fichier premium, clé réelle ou paiement.",
+      "Registre de provenance 169 fichiers / 6 notices, inspection statique des références HTML/SVG et polices PDF (Helvetica non incorporées). Une URL explicite vers le démonstrateur public Rédaction dans une fiche de recette. Titularité et licence non validées.",
+      "PR #29 (10 fichiers) : page livraison informative accessible depuis Produit, quatre étapes, six FAQ, aucun compte, paiement, formulaire ou lien premium ; test Node success, Chromium en cours. Cahier des charges et annexe Q actualisés dans la PR.",
+      "Suivi CONTROL mis à jour."
+    ],
+    "blockers": [
+      "Recette Chromium #46836800211 en cours au dernier contrôle, PR #29 non fusionnée et nouvelle page non confirmée en production.",
+      "Laboratoire non déployable tel quel : état mémoire, sessions fictives, aucune validation montant/devise ou intégration fournisseur, persistance, TLS de production, anti-abus, reprise après panne à développer après décision d'architecture.",
+      "0/18 observations réelles ; droits commerciaux, identité vendeur, licence, support, prix, choix fournisseur et autorisation commerciale manquent. PAY-01/DEL-01 réels restent interdits sans feu vert explicite."
+    ],
+    "next": "Confirmer la recette de #29 et publier la page informative si les contrôles passent ; poursuivre la préparation des offres et tarifs sur hypothèses explicites, sans ouvrir de compte ou vente.",
+    "links": [
+      {
+        "label": "PR #29",
+        "url": "https://github.com/cosscoll/Banque-Outils-IA/pull/29"
+      },
+      {
+        "label": "QA navigateur",
+        "url": "https://github.com/cosscoll/Banque-Outils-IA/actions/runs/46836800211"
+      },
+      {
+        "label": "Recette #28",
+        "url": "https://github.com/cosscoll/Banque-Outils-IA/actions/runs/46836089862"
+      }
+    ]
   }
 ]
