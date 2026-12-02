@@ -912,5 +912,43 @@
         "url": "https://cosscoll.github.io/Banque-Outils-IA/produit.html"
       }
     ]
+  },
+  {
+    "id": "banque-ia-20261202T081733Z-pilote-support",
+    "started_at": "2026-12-02T08:17:33Z",
+    "ended_at": "2026-12-02T08:27:03.358Z",
+    "summary": "SUP-01/MKT-01 préparatoires : remplacement du formulaire de contact à paramètres publics par une aide locale, dossier de pilote et grille de décision privés. PR #31 fusionnée, recette de production en cours.",
+    "done": [
+      "Audit : le formulaire Contact envoyait titre et corps dans une URL GitHub avant publication. Retrait du formulaire, lien public technique fixe et sans référent, aide locale de 36 combinaisons et liens de secours sans JS. Pas de contact privé activé.",
+      "Deux échecs Chromium diagnostiqués : formulaire injecté par Yahya et chargement de police externe. Suppression du chatbot et imports distants sur Contact seulement, base locale conservant la palette et navigation ; Yahya et charte des autres pages inchangés.",
+      "PR #31 : tests Node 46840953676 et Chromium 46840953700 success ; fusion SHA 7af9f1f9025924c0e1e898819eca7dac31951ec6. Recette publique 46841300167 en cours.",
+      "Dossier Pilote Support Décision V1 : 18 fichiers, 17 empreintes vérifiées, SHA256 c50dadc329281ce2e173e8ea0a0d94fc67d76f80a547dadd9bfc52068fa691c0. Six missions déclinées en 18 sessions vierges, protocole d'essais, entretien valeur/prix, procédures d'incidents, registre de décisions et références des dossiers privés précédents.",
+      "Grille HTML autonome : 24 contrôles spécifiques, 10 conditions communes, compteurs de sessions, références de preuve, incidents bloquants, import JSON et exports CSV/JSON. Six suites Node et 82 contrôles d'interface réussis (320/390/768/1440, données synthétiques temporaires) ; HTML inerte contrôlé en retirant le script, navigateur local/loopback bloqué. Aucune observation humaine.",
+      "Annexe S, backlog, cahier des charges, avancement et CONTROL actualisés."
+    ],
+    "blockers": [
+      "Recette de production #46841300167 en cours au dernier contrôle.",
+      "Aucune observation humaine (0/18), droit/licence, appareils physiques et logiciels tiers non validés. Grille indicative : aucune vérification automatique des preuves ni autorisation de vente.",
+      "Identité vendeur, canal privé, fiscalité, CGV/notice, prix, prestataire, paiements et livraison réelle à valider avec décisions explicites. Aucune transaction ou sollicitation effectuée."
+    ],
+    "next": "Confirmer la recette publique #31, puis audit final du périmètre et corrections techniques autonomes ; identifier les décisions réellement bloquantes, préparer l'étape de recette humaine sans sollicitation non autorisée.",
+    "links": [
+      {
+        "label": "PR #31",
+        "url": "https://github.com/cosscoll/Banque-Outils-IA/pull/31"
+      },
+      {
+        "label": "QA navigateur",
+        "url": "https://github.com/cosscoll/Banque-Outils-IA/actions/runs/46840953700"
+      },
+      {
+        "label": "Recette publique",
+        "url": "https://github.com/cosscoll/Banque-Outils-IA/actions/runs/46841300167"
+      },
+      {
+        "label": "Centre d'aide",
+        "url": "https://cosscoll.github.io/Banque-Outils-IA/contact.html"
+      }
+    ]
   }
 ]
