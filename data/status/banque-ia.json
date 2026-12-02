@@ -2,7 +2,7 @@
   "id": "banque-ia",
   "name": "Banque Outils IA",
   "short": "Business 02",
-  "description": "Six collections et six candidats privés. Navigation directe, prise en main harmonisée, recette CI transversale et dossier de tests humains préparés. Déploiement de la PR #28 en vérification.",
+  "description": "Six démonstrateurs publics et six candidats privés ; recette transversale confirmée, laboratoire local de livraison et inventaire de droits préparés. Vente non ouverte.",
   "status": "Développement",
   "objectives": [
     {
@@ -35,6 +35,10 @@
         },
         {
           "name": "Accès direct aux six démonstrateurs et navigation résultat/paramètres testés",
+          "done": true
+        },
+        {
+          "name": "Recette publique de la navigation transversale (#28) confirmée",
           "done": true
         }
       ]
@@ -122,6 +126,10 @@
         {
           "name": "Dossier de recette regroupant les six candidats et la grille contrôlé",
           "done": true
+        },
+        {
+          "name": "Inventaire de provenance et empreintes des 169 fichiers préparé",
+          "done": true
         }
       ]
     },
@@ -144,6 +152,10 @@
         {
           "name": "Première vente constatée",
           "done": false
+        },
+        {
+          "name": "Laboratoire de livraison fictive : 15 scénarios HTTP testés",
+          "done": true
         }
       ]
     }
@@ -156,7 +168,7 @@
     },
     {
       "title": "Vente non autorisée",
-      "description": "Licence, support, prix, identité vendeur, plateforme de paiement et livraison privée restent à valider.",
+      "description": "Laboratoire fictif prêt, aucun fournisseur marchand choisi ni paiement réel. Licence, identité vendeur, prix, support et livraison commerciale restent à valider.",
       "level": "warning"
     }
   ],
@@ -167,6 +179,6 @@
       "state": "pending"
     }
   ],
-  "baseline_source": "État revu le 02/12/2026 : PR #28 fusionnée après CI, recette de production en cours ; six candidats et grille de recette interne contrôlés. Aucun G4/G5 validé.",
+  "baseline_source": "État revu le 02/12/2026 : PR #28 recette publique réussie ; laboratoire local et registre de droits préparés, PR #29 en recette. Aucun G4/G5 validé.",
   "baseline_date": "2026-12-02"
 }
