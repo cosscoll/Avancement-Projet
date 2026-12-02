@@ -1,9 +1,13 @@
 # CONTROL — Cahier des charges TPE : priorités entrepreneur
-_Mise à jour : 2 décembre 2026 · version de travail 1.49 · ciblage indépendants et équipes de 2 à 10 personnes_
+_Mise à jour : 2 décembre 2026 · version de travail 1.50 · ciblage indépendants et équipes de 2 à 10 personnes_
+
+## CONTROL 67 — Aperçu exact de l'historique avant génération (2 décembre 2026)
+
+Le panneau de contexte présente les messages récents réellement préparés pour le modèle local (huit au maximum, 1 100 caractères par message), avec leur rôle et leur contenu échappé. Le choix de désactiver l'historique retire immédiatement les extraits. Cet historique reste hors du contexte copiable et ne constitue pas une preuve de raisonnement du modèle. La recette de la charte attend la fin du chargement des pages anciennes sans assouplir les assertions de couleur. PWA v161 ; tests ajoutés, résultats à confirmer.
 
 ## CONTROL 66 — Relais sélectif entre assistants (2 décembre 2026)
 
-Le panneau de relais permet de choisir un passage exact de la réponse enregistrée ou la réponse complète. Le brouillon final est affiché avant confirmation ; tout changement de passage ou de destinataire annule le consentement. Une sélection vide, incohérente ou coupant une paire Unicode est refusée ; le périmètre projet, la protection des brouillons existants et l'absence d'envoi automatique restent inchangés. PWA v159–160. La v160 aligne également les positions de sélection sur les fins de ligne normalisées par le navigateur (CRLF/CR), pour exclure les caractères voisins non sélectionnés. Tests unitaires et Chromium ajoutés ; recette de publication à confirmer. Aucun service externe activé.
+Le panneau de relais permet de choisir un passage exact de la réponse enregistrée ou la réponse complète. Le brouillon final est affiché avant confirmation ; tout changement de passage ou de destinataire annule le consentement. Une sélection vide, incohérente ou coupant une paire Unicode est refusée ; le périmètre projet, la protection des brouillons existants et l'absence d'envoi automatique restent inchangés. PWA v159–160. La v160 aligne également les positions de sélection sur les fins de ligne normalisées par le navigateur (CRLF/CR), pour exclure les caractères voisins non sélectionnés. V160 : [874/874 tests natifs](https://github.com/cosscoll/Avancement-Projet/actions/runs/46834114091), [Pages](https://github.com/cosscoll/Avancement-Projet/actions/runs/46834113237), [contrôle public](https://github.com/cosscoll/Avancement-Projet/actions/runs/46834113984) et [Chromium sur publication](https://github.com/cosscoll/Avancement-Projet/actions/runs/46834207081) réussis. Une première [recette Chromium](https://github.com/cosscoll/Avancement-Projet/actions/runs/46834114012) avait échoué au contrôle de couleur de la page ancienne après validation du relais. Aucun service externe activé.
 
 ## CONTROL 65 — Relais manuel entre assistants d'un même projet (1 décembre 2026)
 

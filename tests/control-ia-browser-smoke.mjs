@@ -1827,6 +1827,13 @@ try{
  await js("(()=>{const f=document.querySelector('#as-chat-message');f.value='';f.dispatchEvent(new Event('input'));document.querySelector('[data-as-open-agent]').click()})()");
  await ready(()=>js("!!document.querySelector('[data-as-handoff-message]')"),6000)();
  const handoffBefore=await js("localStorage.getItem('control-ai-studio-v1')");
+ await js("document.querySelector('#as-next-context').open=true");
+ assert.match(await js("document.querySelector('.as-history-preview').textContent"),/Réponse fictive de recette/);
+ await js("document.querySelector('[data-as-context-choice=history]').click()");
+ assert.doesNotMatch(await js("document.querySelector('.as-history-preview').textContent"),/Réponse fictive de recette/);
+ assert.match(await js("document.querySelector('.as-history-preview').textContent"),/Aucun message/);
+ await js("document.querySelector('[data-as-context-choice=history]').click()");
+ log('CONTROL 67: exact bounded history preview follows next-turn exclusion');
  await js("document.querySelector('[data-as-handoff-message]').click()");
  assert.equal(await js("document.querySelector('#as-handoff-confirm').disabled"),true);
  const fullHandoff=await js("document.querySelector('#as-handoff-text').value");
@@ -1908,7 +1915,7 @@ try{
 
  const targetLegacy=production?PUBLIC_ORIGIN+'legacy.html':'http://127.0.0.1:'+port+'/legacy.html';
  await command('Page.navigate',{url:targetLegacy});
- await ready(()=>js("document.body?.classList.contains('control-legacy')"),9000)();
+ await ready(()=>js("document.readyState==='complete'&&document.body?.classList.contains('control-legacy')"),15000)();
  const legacyTheme=await js("({background:getComputedStyle(document.body).backgroundColor,font:getComputedStyle(document.body).fontFamily,loaded:!!document.querySelector('link[href$=\"control-brand-global.css\"]')})");
  assert.equal(legacyTheme.background,'rgb(255, 248, 242)');
  assert.match(legacyTheme.font,/Poppins/i);
@@ -1920,7 +1927,7 @@ try{
  log('Simple & Humain: legacy dashboard uses the same visual language');
  const targetPrivate=production?PUBLIC_ORIGIN+'prive.html':'http://127.0.0.1:'+port+'/prive.html';
  await command('Page.navigate',{url:targetPrivate});
- await ready(()=>js("document.body?.classList.contains('control-private')"),9000)();
+ await ready(()=>js("document.readyState==='complete'&&document.body?.classList.contains('control-private')"),15000)();
  const privateSkin=await js("({body:getComputedStyle(document.body).backgroundColor,title:getComputedStyle(document.querySelector('.private-title')).fontFamily,panel:getComputedStyle(document.querySelector('.private-card')).backgroundColor})");
  assert.equal(privateSkin.body,'rgb(255, 248, 242)');
  assert.match(privateSkin.title,/Poppins/i);

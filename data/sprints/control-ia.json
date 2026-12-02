@@ -5642,5 +5642,89 @@
       "Les brouillons restent locaux à l'onglet, non envoyés et non inclus dans les sauvegardes."
     ],
     "next": "Poursuivre les parcours de coordination et la préparation V1, notamment la revue des critères de validation et les tests utilisateurs, sans activation externe non autorisée."
+  },
+  {
+    "schema_version": 2,
+    "id": "control-ia-20261202-0733-selective-handoff-v160",
+    "started_at": "2026-12-02T07:33:39Z",
+    "ended_at": "2026-12-02T07:38:01Z",
+    "summary": "CONTROL 66 : relais sélectif d'un passage entre assistants, normalisation des positions de sélection ; V160 publiée, 874 tests natifs réussis, première recette navigateur en échec sur charte ancienne puis recette publique réussie.",
+    "objectives": [
+      {
+        "before": "Transmission de toute la réponse ou d'un extrait tronqué automatiquement.",
+        "after": "Choix d'un passage, aperçu et consentement renouvelé, refus des plages incorrectes et alignement CRLF/CR.",
+        "acceptance": "874 tests natifs, Pages et preuve publique réussis ; recette Chromium publique réussie, premier Chromium en échec sur un contrôle de couleur."
+      }
+    ],
+    "done": [
+      "Sélection partielle, retour à la réponse complète et renouvellement du consentement.",
+      "Validation des plages et caractères Unicode ; pas d'écrasement de brouillon ni d'envoi automatique.",
+      "Cahier des charges V1.49 et cache V160."
+    ],
+    "blockers": [
+      "Modèle réel, Cloud et appareils physiques non validés.",
+      "Échec intermittent du contrôle couleur legacy dans la première recette Chromium."
+    ],
+    "quality": {
+      "ci": "verified",
+      "real_browser_verified": true,
+      "checks_run": [
+        "CI 46834114091",
+        "Chromium 46834114012 et 46834207081",
+        "Pages 46834113237",
+        "Public 46834113984"
+      ],
+      "checks_passed": [
+        "874/874 tests natifs",
+        "Pages et contrôle public",
+        "Chromium public"
+      ],
+      "checks_failed": [
+        "Chromium initial : couleur transparente au lieu du fond crème de legacy.html"
+      ],
+      "limitations": [
+        "Aucune génération réelle ni connexion externe.",
+        "La réussite du second run ne démontre pas la cause du premier échec."
+      ]
+    },
+    "deliverables": [
+      {
+        "name": "Relais sélectif V160",
+        "kind": "code",
+        "stage": "merged",
+        "repository": "cosscoll/Avancement-Projet",
+        "ref": "1421c71deb26251d57545a692cf4f8a7ee64a7ae",
+        "url": "https://github.com/cosscoll/Avancement-Projet/commit/1421c71deb26251d57545a692cf4f8a7ee64a7ae",
+        "online_url": null,
+        "online_verified_at": null
+      }
+    ],
+    "links": [
+      {
+        "label": "CI V160",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46834114091"
+      },
+      {
+        "label": "Chromium initial",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46834114012"
+      },
+      {
+        "label": "Chromium public",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46834207081"
+      },
+      {
+        "label": "Pages",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46834113237"
+      },
+      {
+        "label": "Contrôle public",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46834113984"
+      }
+    ],
+    "critique": [
+      "La sélection n'établit pas l'exactitude du résultat de l'assistant.",
+      "La recette de charte doit attendre le chargement complet sans accepter une couleur erronée."
+    ],
+    "next": "Aperçu exact de l'historique et recette robuste de la charte."
   }
 ]

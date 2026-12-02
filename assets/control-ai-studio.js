@@ -125,12 +125,15 @@ function memoryPanel(){
     '</div>':'')+'</section>';
  }
 function contextPreview(agent,thread,question=readDraft(agent.id,thread.id)){
- const policy=policyFor(agent,thread),report=core.contextReport(db,agent,question,policy);
+ const policy=policyFor(agent,thread),report=core.contextReport(db,agent,question,policy),history=core.contextHistory(thread,policy);
  return '<p><strong>'+report.memoriesIncluded+' / '+report.memoriesSelected+' mémoires</strong> et <strong>'+report.sourcesIncluded+' / '+report.sourcesSelected+' archives</strong> incluses.</p><p>'+(report.selectionMode==='question'?'Classement lexical selon la question en cours.':'Ordre des sources sélectionnées, faute de question suffisamment précise.')+'</p>'+
-  '<p>'+report.memoriesExcluded+' mémoire(s) et '+report.sourcesExcluded+' archive(s) écartées par tes choix ou le filtre de pertinence. '+core.contextHistory(thread,policy).length+' message(s) d’historique récent transmis au modèle local (hors texte copiable).</p>'+
+  '<p>'+report.memoriesExcluded+' mémoire(s) et '+report.sourcesExcluded+' archive(s) écartées par tes choix ou le filtre de pertinence. '+history.length+' message(s) d’historique récent transmis au modèle local (hors texte copiable).</p>'+
   (policy.relevantOnly&&!report.memoriesIncluded&&!report.sourcesIncluded?'<p role="note">Aucune source correspondante incluse. Le filtre lexical ne prouve pas l’absence d’information utile.</p>':'')+
   (report.memoriesOmitted||report.sourcesOmitted?'<p role="note">Certaines sources sélectionnées ne tiennent pas dans le contexte limité.</p>':'')+
-  (report.instructionsTruncated?'<p role="note">Les instructions dépassent la limite de 620 caractères réellement inclus : elles sont raccourcies.</p>':'')+'<pre tabindex="0">'+esc(report.text)+'</pre><p>Ce texte est le contexte prévu. Il ne prouve pas que le modèle utilise correctement une source. Aucun envoi à ChatGPT, Claude ou Gemini.</p>';
+  (report.instructionsTruncated?'<p role="note">Les instructions dépassent la limite de 620 caractères réellement inclus : elles sont raccourcies.</p>':'')+'<pre tabindex="0">'+esc(report.text)+'</pre>'+historyPreview(history)+'<p>Ce texte est le contexte prévu. Il ne prouve pas que le modèle utilise correctement une source. Aucun envoi à ChatGPT, Claude ou Gemini.</p>';
+}
+function historyPreview(history){
+ return '<section class="as-history-preview" aria-label="Historique exact préparé"><h4>Historique transmis au modèle local</h4><p class="as-small">Non inclus dans la copie du contexte. Au plus 8 messages récents, limités à 1 100 caractères chacun. Relis ces extraits avant d’envoyer.</p>'+ (history.length?'<ol>'+history.map(m=>'<li><strong>'+ (m.role==='user'?'Utilisateur':'Assistant')+'</strong><pre tabindex="0">'+esc(m.content)+'</pre></li>').join('')+'</ol>':'<p role="status">Aucun message d’historique transmis pour cette question.</p>')+'</section>';
 }
 function contextControls(agent,thread){
  const policy=policyFor(agent,thread);

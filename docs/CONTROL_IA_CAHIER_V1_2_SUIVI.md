@@ -1,3 +1,7 @@
+## 2 décembre 2026 — CONTROL 66 : relais sélectif
+
+V160 : extrait choisi avec consentement renouvelé, positions de sélection normalisées, 874/874 tests natifs, [Pages](https://github.com/cosscoll/Avancement-Projet/actions/runs/46834113237), [preuve publique](https://github.com/cosscoll/Avancement-Projet/actions/runs/46834113984) et [Chromium public](https://github.com/cosscoll/Avancement-Projet/actions/runs/46834207081) réussis. [Première recette Chromium en échec](https://github.com/cosscoll/Avancement-Projet/actions/runs/46834114012) au contrôle de couleur de la page ancienne ; la cause du caractère intermittent n'est pas établie. Modèle réel, appareils physiques et Cloud non validés.
+
 ## 1er décembre 2026 — CONTROL 53 : synthèse locale des retours utilisateurs
 
 PWA v146 : import local des rapports de recette, validation des résultats, synthèse par mission et version du guide, taux calculés sur les essais déclarés. Aucun commentaire privé affiché, aucun transfert ni stockage de rapports. **855/855 tests natifs**, [Chromium](https://github.com/cosscoll/Avancement-Projet/actions/runs/46611472454) et [Pages](https://github.com/cosscoll/Avancement-Projet/actions/runs/46611469894) réussis. [Contrôle public](https://github.com/cosscoll/Avancement-Projet/actions/runs/46611472230) réussi. [CI](https://github.com/cosscoll/Avancement-Projet/actions/runs/46611472461). Aucun retour humain réel collecté ; Cloud et appareils physiques non validés.

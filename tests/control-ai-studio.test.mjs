@@ -403,3 +403,16 @@ test('partial handoff uses the same LF offsets as the browser textarea',()=>{
  const r=x.prepareAgentHandoff(s,{sourceId:a.id,sourceThreadId:a.threads[0].id,messageIndex:0,targetId:b.id,targetThreadId:b.threads[0].id,range:{start,end}});
  assert.match(r.text,/"Passage choisi"/);assert.doesNotMatch(r.text,/SECRET/);assert.equal(r.partial,true);
 });
+
+
+test('history preview exposes the exact bounded worker history as escaped text, not additional shareable context',()=>{
+ const ui=fs.readFileSync(new URL('../assets/control-ai-studio.js',import.meta.url),'utf8');
+ const start=ui.indexOf('function historyPreview('),end=ui.indexOf('function contextControls(',start);
+ assert.ok(start>=0&&end>start);
+ const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+ const preview=new Function('esc',ui.slice(start,end)+';return historyPreview;')(esc);
+ const thread={messages:Array.from({length:10},(_,i)=>({role:i%2?'assistant':'user',content:i===9?'<script>PRIVATE</script>'+ 'x'.repeat(1200):'message-'+i}))};
+ const history=x.contextHistory(thread),html=preview(history);
+ assert.equal(history.length,8);assert.equal(history[7].content.length,1100);assert.match(html,/&lt;script&gt;PRIVATE&lt;\/script&gt;/);assert.doesNotMatch(html,/<script>|message-0|message-1/);assert.match(html,/message-2/);assert.match(html,/Non inclus dans la copie/);assert.match(preview(x.contextHistory(thread,{history:false})),/Aucun message d.historique/);
+ assert.match(ui,/history=core\.contextHistory\(thread,policy\)/);assert.match(ui,/historyPreview\(history\)/);
+});
