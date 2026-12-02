@@ -267,7 +267,7 @@ test('agent local search UI displays counts, escapes content and jumps to the ma
  const ui=fs.readFileSync(new URL('../assets/control-ai-studio.js',import.meta.url),'utf8');
  const css=fs.readFileSync(new URL('../assets/control-ai-studio.css',import.meta.url),'utf8');
  assert.match(ui,/id="as-thread-search-input"/);
- assert.match(ui,/core\.searchThreads\(db,threadQuery,20,threadProject\|\|null,threadPage\*20\)/);
+ assert.match(ui,/threadSearchSession\.search\(db,threadQuery,20,threadProject\|\|null,threadPage\*20\)/);
  assert.match(ui,/esc\(hit\.excerpt\)/);
  assert.match(ui,/data-as-jump-message/);
  assert.match(ui,/selectedAgent=agent\.id;selectedThread=thread\.id/);
@@ -454,4 +454,38 @@ test('thread search returns every matching discussion through bounded project-sc
  assert.equal(x.searchThreads(s,'audit',20,'ucp',-1).results[0].threadId,'ucp-thread-0');
  assert.equal(x.searchThreads(s,'audit',20,'ucp',1.5).results[0].threadId,'ucp-thread-0');
  assert.equal(x.searchThreads(s,'audit',20,null,40).total,50);
+});
+
+test('bounded local search session preserves exact results and invalidates after replacement, mutation and clear',()=>{
+ const s=fresh();
+ for(const projectId of ['ucp','iagile']){
+  const a=x.agent(s,{name:'Assistant '+projectId,instructions:'Aider',projectId});
+  a.threads=Array.from({length:25},(_,i)=>({id:projectId+'-thread-'+i,name:'Révision '+i,messages:[{role:'user',content:'Décision '+i}]}));s.agents.push(a);
+ }
+ const session=x.createThreadSearcher();
+ for(const projectId of [null,'ucp','iagile'])for(const q of ['decision','Révision','absent','2'])for(const offset of [0,20,40]){
+  assert.equal(JSON.stringify(session.search(s,q,20,projectId,offset)),JSON.stringify(x.searchThreads(s,q,20,projectId,offset)));
+ }
+ s.agents[0].threads[0].messages[0].content='nouvelle information';
+ assert.equal(session.search(s,'decision',20,'ucp').total,24);
+ assert.equal(session.search(s,'nouvelle',20,'ucp').total,1);
+ const replacement=fresh();
+ assert.equal(session.search(replacement,'decision').total,0);
+ session.clear();
+ assert.equal(session.search(s,'decision',20,'ucp').total,24);
+});
+test('search session stays correct when the bounded normalization cache is saturated',()=>{
+ const s=fresh(),a=x.agent(s,{name:'Assistant',instructions:'Aider',projectId:'ucp'});
+ a.threads=Array.from({length:30},(_,i)=>({id:'thread-'+i,name:'Fil '+i,messages:Array.from({length:40},(_,j)=>({role:'assistant',content:'Résultat unique '+i+' '+j+' '+('é'.repeat(550))}))}));
+ s.agents.push(a);
+ const session=x.createThreadSearcher();
+ assert.equal(JSON.stringify(session.search(s,'introuvable')),JSON.stringify(x.searchThreads(s,'introuvable')));
+ assert.equal(JSON.stringify(session.search(s,'unique 29 39')),JSON.stringify(x.searchThreads(s,'unique 29 39')));
+});
+test('Studio search cache is local to mount and cleared on writes, restoration and disposal',()=>{
+ const ui=fs.readFileSync(new URL('../assets/control-ai-studio.js',import.meta.url),'utf8');
+ assert.match(ui,/const threadSearchSession=core\.createThreadSearcher\(\)/);
+ assert.match(ui,/db=copy;threadSearchSession\.clear\(\)/);
+ assert.match(ui,/db=draft\.state;threadSearchSession\.clear\(\)/);
+ assert.match(ui,/__controlStudioStop=\(\)=>\{disposed=true;threadSearchSession\.clear\(\)/);
 });

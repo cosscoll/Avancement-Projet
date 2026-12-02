@@ -1,5 +1,9 @@
 # CONTROL — Cahier des charges TPE : priorités entrepreneur
-_Mise à jour : 2 décembre 2026 · version de travail 1.52 · ciblage indépendants et équipes de 2 à 10 personnes_
+_Mise à jour : 2 décembre 2026 · version de travail 1.53 · ciblage indépendants et équipes de 2 à 10 personnes_
+
+## CONTROL 70 — Optimisation de la recherche des discussions (2 décembre 2026)
+
+La normalisation des textes de discussions locales est mémorisée uniquement en RAM, à la demande, dans un cache borné à 3 000 entrées et un million de caractères cumulés. La recherche, le filtrage et la pagination réutilisent ces calculs. Le cache est vidé au remplacement ou à l'enregistrement de l'état, à la restauration et à la fermeture du Studio. Aucun stockage supplémentaire, aucune archive importée ajoutée au cache, aucun transfert externe. Les résultats restent identiques au moteur sans cache, y compris si le cache est saturé. Le coût du parcours complet reste présent. PWA v164 ; tests natifs ajoutés et recette globale à confirmer.
 
 ## CONTROL 69 — Pagination des discussions locales (2 décembre 2026)
 

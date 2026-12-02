@@ -161,9 +161,32 @@ function editAgent(state,id,fields){
 /* Search only agent discussion titles and locally stored messages, never remote
    provider accounts, imported conversation archives, or unapproved memories.
    One result per thread; totals include matches past the display limit. */
+const normalizeThreadText=v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('fr');
 function searchThreads(state,query,limit=20,projectId=null,offset=0){
- const normalize=v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('fr');
- const term=normalize(String(query??'').trim().slice(0,100));
+ return searchThreadsNormalized(state,query,limit,projectId,offset,normalizeThreadText);
+}
+// A local, bounded, per-mount cache. No persistence or imported archive contents.
+// Cache keys are the original strings, so even an in-place edit cannot reuse
+// the normalization of a different text. Replacing the state drops all entries.
+function createThreadSearcher(){
+ const maxChars=1000000,maxEntries=3000;
+ let snapshot=null,chars=0;
+ const cache=new Map();
+ function clear(){cache.clear();snapshot=null;chars=0}
+ function normalize(value){
+  const text=String(value??'');
+  if(cache.has(text))return cache.get(text);
+  const normalized=normalizeThreadText(text),cost=text.length+normalized.length;
+  if(cache.size<maxEntries&&chars+cost<=maxChars){cache.set(text,normalized);chars+=cost}
+  return normalized;
+ }
+ return Object.freeze({clear,search(state,query,limit=20,projectId=null,offset=0){
+  if(snapshot!==state){clear();snapshot=state}
+  return searchThreadsNormalized(state,query,limit,projectId,offset,normalize);
+ }});
+}
+function searchThreadsNormalized(state,query,limit,projectId,offset,normalize){
+ const term=normalizeThreadText(String(query??'').trim().slice(0,100));
  if(term.length<2)return {total:0,results:[],needsMore:true};
  if(projectId!==null&&!safeId(projectId))return {total:0,results:[],needsMore:false};
  const max=Number.isInteger(limit)?Math.max(1,Math.min(50,limit)):20;
@@ -406,5 +429,5 @@ function backupComparison(previous,next){
  const countThreads=s=>list(s.agents).reduce((sum,a)=>sum+list(a.threads).length,0);
  return {before:{imports:list(before.imports).length,memories:list(before.memories).length,agents:list(before.agents).length,threads:countThreads(before)},after:{imports:next.imports.length,memories:next.memories.length,agents:next.agents.length,threads:countThreads(next)}};
 }
-window.CONTROL_AI_STUDIO_CORE=Object.freeze({KEY,read,write,parse,importRows,memory,agent,editMemory,editAgent,renameThread,deleteThread,searchThreads,context,contextReport,contextPolicy,contextHistory,contextReceipt,receiptDetails,validContextReceipt,searchArchives,archiveWindow,handoffCandidates,prepareAgentHandoff,empty,parseBackup,backupComparison,validateBackupState});
+window.CONTROL_AI_STUDIO_CORE=Object.freeze({KEY,read,write,parse,importRows,memory,agent,editMemory,editAgent,renameThread,deleteThread,searchThreads,createThreadSearcher,context,contextReport,contextPolicy,contextHistory,contextReceipt,receiptDetails,validContextReceipt,searchArchives,archiveWindow,handoffCandidates,prepareAgentHandoff,empty,parseBackup,backupComparison,validateBackupState});
 })();

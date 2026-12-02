@@ -12,6 +12,7 @@ function mount(root,adapter={}){
  const projects=[{id:'general',name:'Tous mes projets'},...(adapter.projects||[]).filter(x=>x&&typeof x.id==='string'&&typeof x.name==='string')];
  const $=s=>root.querySelector(s);
  const contextChoices=new Map();
+ const threadSearchSession=core.createThreadSearcher();
  const choiceKey=(agent,thread)=>agent.id+':'+thread.id;
  const policyFor=(agent,thread)=>core.contextPolicy(contextChoices.get(choiceKey(agent,thread)));
  const clearShare=()=>{const share=$('#as-share-context');if(share){share.hidden=true;$('#as-share-text').value='';$('#as-share-approve').checked=false;$('#as-share-copy').disabled=true}};
@@ -19,7 +20,7 @@ function mount(root,adapter={}){
  function commit(change){
   if(blocked){notify(blocked,true);return false}
   const copy=structuredClone(db);
-  try{change(copy);const next=core.write(storage,copy,raw);db=copy;raw=next;lastContext=null;contextChoices.clear();return true}
+  try{change(copy);const next=core.write(storage,copy,raw);db=copy;threadSearchSession.clear();raw=next;lastContext=null;contextChoices.clear();return true}
   catch(e){notify(String(e?.message||'Enregistrement impossible.'),true);return false}
  }
 
@@ -108,9 +109,9 @@ function memoryPanel(){
 }
 
  function threadSearchResults(){
- let search=core.searchThreads(db,threadQuery,20,threadProject||null,threadPage*20);
+ let search=threadSearchSession.search(db,threadQuery,20,threadProject||null,threadPage*20);
  const pages=Math.max(1,Math.ceil(search.total/20));
- if(threadPage>=pages){threadPage=pages-1;search=core.searchThreads(db,threadQuery,20,threadProject||null,threadPage*20)}
+ if(threadPage>=pages){threadPage=pages-1;search=threadSearchSession.search(db,threadQuery,20,threadProject||null,threadPage*20)}
  const projectsById=new Map(projects.map(p=>[p.id,p.name]));
  if(search.needsMore)return '';
  return '<div class="as-thread-results" role="region" aria-label="Résultats de recherche">'+
@@ -401,7 +402,7 @@ root.querySelectorAll('[data-as-import-choice]').forEach(el=>el.onchange=()=>{if
    if(!confirm('Remplacer TOUS les agents, mémoires, discussions et archives locales du Studio IA ? Les données actuelles seront perdues.'))return;
    try{
     const next=core.write(storage,draft.state,draft.currentRaw);
-    stop();raw=next;db=draft.state;contextChoices.clear();blocked=null;restoreDraft=null;clearStudioDrafts();
+    stop();raw=next;db=draft.state;threadSearchSession.clear();contextChoices.clear();blocked=null;restoreDraft=null;clearStudioDrafts();
     selectedAgent=null;selectedThread=null;highlightedMessageIndex=-1;threadQuery='';threadProject='';threadPage=0;selectedImport=null;editingMemoryId=null;preview=null;query='';archiveProvider='';archivePage=0;archiveFocus=null;
     refresh();notify('Sauvegarde du Studio IA restaurée. Les conversations et mémoires restent locales.');
    }catch(error){restoreDraft=null;refresh();notify('Restauration refusée : '+String(error.message||error),true)}
@@ -482,7 +483,7 @@ root.querySelectorAll('[data-as-import-choice]').forEach(el=>el.onchange=()=>{if
   clearDraft(a.id,t.id);
   generating=true;pending={agentId:a.id,threadId:t.id,report,receipt:core.contextReceipt(report,a,history.length)};++requestId;refresh();notify('Question enregistrée. Génération locale en cours…');try{worker.postMessage({action:'generate',requestId,question,history,context})}catch{generating=false;pending=null;refresh();notify('Impossible de contacter le modèle local.',true)}
  }
- root.__controlStudioStop=()=>{disposed=true;++importGeneration;++studioRestoreGeneration;++requestId;worker?.terminate();worker=null};
+ root.__controlStudioStop=()=>{disposed=true;threadSearchSession.clear();++importGeneration;++studioRestoreGeneration;++requestId;worker?.terminate();worker=null};
  render();
 }
 function unmount(root){const stop=root?.__controlStudioStop;if(typeof stop==='function'){stop();delete root.__controlStudioStop}}
