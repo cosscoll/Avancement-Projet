@@ -6059,5 +6059,102 @@
       "L'optimisation ne règle pas les ralentissements de ChatGPT. Le contexte est encore recalculé au besoin lors d'un envoi ou d'une copie."
     ],
     "next": "Confirmer la recette publique V165 et poursuivre le cahier des charges."
+  },
+  {
+    "schema_version": 2,
+    "id": "control-ia-20261202-1024-mission-filters-v166",
+    "started_at": "2026-12-02T10:24:14Z",
+    "ended_at": "2026-12-02T10:26:02Z",
+    "summary": "CONTROL 72 : filtres combinés des missions par projet, état et texte, compteur des échecs. V166 sur main.",
+    "objectives": [
+      {
+        "before": "Liste globale sans filtres combinés et sans compteur des échecs.",
+        "after": "Filtres locaux exacts, recherche insensible aux accents et conservation des formulaires.",
+        "acceptance": "Aucune écriture par filtrage ; consentement de partage annulé pour mission masquée."
+      }
+    ],
+    "done": [
+      "Filtres combinés et compteur des résultats.",
+      "État en échec visible et compteur global.",
+      "Conservation du brouillon de création et des données locales.",
+      "5 contrôles ciblés réussis ; tests natifs et scénario Chromium ajoutés.",
+      "Cahier TPE V1.55 et cache PWA V166."
+    ],
+    "blockers": [
+      "Recette native V166 à confirmer.",
+      "Les plans sont affichés séparément et restent hors des filtres."
+    ],
+    "quality": {
+      "ci": "pending",
+      "real_browser_verified": true,
+      "checks_run": [
+        "5 contrôles ciblés et syntaxe JavaScript",
+        "CONTROL IA — Recette navigateur Chromium 46861202001 : in_progress",
+        "CONTROL IA — Recette navigateur Chromium 46861175680 : in_progress",
+        "CONTROL IA — Recette navigateur Chromium 46861175454 : cancelled",
+        "Public sites — post-deploy proof 46861125016 : in_progress",
+        "CONTROL — Qualité et régressions 46861125247 : failure",
+        "CONTROL IA — Recette navigateur Chromium 46861125270 : success",
+        "pages build and deployment 46861122520 : success"
+      ],
+      "checks_passed": [
+        "5 contrôles ciblés",
+        "CONTROL IA — Recette navigateur Chromium",
+        "pages build and deployment"
+      ],
+      "checks_failed": [
+        "CONTROL — Qualité et régressions: failure"
+      ],
+      "limitations": [
+        "Le filtrage masque les lignes sans virtualisation ; aucun lancement de mission ni connexion externe.",
+        "Aucune dépense ni nouvelle automatisation."
+      ]
+    },
+    "deliverables": [
+      {
+        "name": "Filtres des missions V166",
+        "kind": "code",
+        "stage": "deployed",
+        "repository": "cosscoll/Avancement-Projet",
+        "ref": "2330f62f2aea90705681640aa8d148f483542b90",
+        "url": "https://github.com/cosscoll/Avancement-Projet/commit/2330f62f2aea90705681640aa8d148f483542b90",
+        "online_url": "https://cosscoll.github.io/Avancement-Projet/",
+        "online_verified_at": null
+      }
+    ],
+    "links": [
+      {
+        "label": "CONTROL IA — Recette navigateur Chromium",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46861202001"
+      },
+      {
+        "label": "CONTROL IA — Recette navigateur Chromium",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46861175680"
+      },
+      {
+        "label": "CONTROL IA — Recette navigateur Chromium",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46861175454"
+      },
+      {
+        "label": "Public sites — post-deploy proof",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46861125016"
+      },
+      {
+        "label": "CONTROL — Qualité et régressions",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46861125247"
+      },
+      {
+        "label": "CONTROL IA — Recette navigateur Chromium",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46861125270"
+      },
+      {
+        "label": "pages build and deployment",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46861122520"
+      }
+    ],
+    "critique": [
+      "Les compteurs de tête restent globaux et les plans séparés ; le filtre ne réduit pas le nombre de lignes initialement créées dans le DOM."
+    ],
+    "next": "Confirmer la recette V166, puis améliorer le traitement des missions en échec et le suivi des preuves."
   }
 ]
