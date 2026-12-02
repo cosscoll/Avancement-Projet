@@ -5888,5 +5888,90 @@
       "La performance doit encore être mesurée avec un volume local important ; la fluidité de ChatGPT est un problème distinct."
     ],
     "next": "Confirmer la recette V163 et poursuivre le cahier des charges."
+  },
+  {
+    "schema_version": 2,
+    "id": "control-ia-20261202-0817-search-cache-v164",
+    "started_at": "2026-12-02T08:17:15Z",
+    "ended_at": "2026-12-02T08:18:33Z",
+    "summary": "CONTROL 70 : cache RAM borné de normalisation des discussions locales, invalidation sur changement d'état et fermeture. V164 sur main, 881/881 tests natifs.",
+    "objectives": [
+      {
+        "before": "Normalisation Unicode répétée lors de chaque recherche et pagination.",
+        "after": "Réutilisation temporaire des calculs, sans persistance, avec limites strictes.",
+        "acceptance": "Équivalence au moteur sans cache, invalidation, saturation et recette globale."
+      }
+    ],
+    "done": [
+      "Cache par instance du Studio, 3 000 entrées et 1 000 000 caractères cumulés maximum.",
+      "Nettoyage à l'enregistrement, restauration et fermeture.",
+      "20/20 assertions ciblées et syntaxe JavaScript.",
+      "Benchmark synthétique : 100 recherches sur 750 messages, 267 ms sans cache et 29 ms avec cache déjà chaud ; non représentatif du navigateur réel.",
+      "881/881 tests natifs, zéro échec et zéro test ignoré ; cahier TPE V1.53 et PWA V164."
+    ],
+    "blockers": [
+      "Mesure sur appareil réel et coût du parcours complet encore à vérifier."
+    ],
+    "quality": {
+      "ci": "verified",
+      "real_browser_verified": true,
+      "checks_run": [
+        "20 assertions ciblées, syntaxe JavaScript et microbenchmark synthétique",
+        "CONTROL IA — Recette navigateur Chromium 46840173918 : in_progress",
+        "CONTROL — Qualité et régressions 46840100743 : success",
+        "Public sites — post-deploy proof 46840100933 : in_progress",
+        "CONTROL IA — Recette navigateur Chromium 46840100713 : success",
+        "pages build and deployment 46840098264 : success"
+      ],
+      "checks_passed": [
+        "881/881 tests natifs",
+        "CONTROL — Qualité et régressions",
+        "CONTROL IA — Recette navigateur Chromium",
+        "pages build and deployment"
+      ],
+      "checks_failed": [],
+      "limitations": [
+        "Le cache chaud accélère la normalisation, pas le parcours des messages ; première recherche et saturation moins favorables.",
+        "Aucune dépense, nouvelle automatisation ni connexion externe."
+      ]
+    },
+    "deliverables": [
+      {
+        "name": "Optimisation de la recherche locale V164",
+        "kind": "code",
+        "stage": "deployed",
+        "repository": "cosscoll/Avancement-Projet",
+        "ref": "989c1111a6958b648d6820004bdd2beb720e104d",
+        "url": "https://github.com/cosscoll/Avancement-Projet/commit/989c1111a6958b648d6820004bdd2beb720e104d",
+        "online_url": "https://cosscoll.github.io/Avancement-Projet/",
+        "online_verified_at": null
+      }
+    ],
+    "links": [
+      {
+        "label": "CONTROL IA — Recette navigateur Chromium",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46840173918"
+      },
+      {
+        "label": "CONTROL — Qualité et régressions",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46840100743"
+      },
+      {
+        "label": "Public sites — post-deploy proof",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46840100933"
+      },
+      {
+        "label": "CONTROL IA — Recette navigateur Chromium",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46840100713"
+      },
+      {
+        "label": "pages build and deployment",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/46840098264"
+      }
+    ],
+    "critique": [
+      "Le benchmark synthétique ne démontre pas la fluidité réelle de CONTROL ni de ChatGPT. Le cache consomme un volume RAM borné mais non nul."
+    ],
+    "next": "Confirmer la recette publique et poursuivre le cahier des charges."
   }
 ]
