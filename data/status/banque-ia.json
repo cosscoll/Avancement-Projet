@@ -2,7 +2,7 @@
   "id": "banque-ia",
   "name": "Banque Outils IA",
   "short": "Business 02",
-  "description": "Six démonstrateurs publics et six candidats privés ; recette transversale confirmée, laboratoire local de livraison et inventaire de droits préparés. Vente non ouverte.",
+  "description": "Six démonstrateurs publics vérifiés, six candidats privés, fiches d'inventaire exactes et laboratoire de livraison. Neuf offres hypothétiques et simulateur économique privé testés. Vente non ouverte.",
   "status": "Développement",
   "objectives": [
     {
@@ -39,6 +39,10 @@
         },
         {
           "name": "Recette publique de la navigation transversale (#28) confirmée",
+          "done": true
+        },
+        {
+          "name": "Information sur la livraison et six inventaires candidats vérifiés en production",
           "done": true
         }
       ]
@@ -130,6 +134,10 @@
         {
           "name": "Inventaire de provenance et empreintes des 169 fichiers préparé",
           "done": true
+        },
+        {
+          "name": "Fiches des six candidats alignées sur les 169 fichiers, 62 modèles et 18 cas",
+          "done": true
         }
       ]
     },
@@ -156,6 +164,10 @@
         {
           "name": "Laboratoire de livraison fictive : 15 scénarios HTTP testés",
           "done": true
+        },
+        {
+          "name": "Neuf hypothèses d'offres et simulateur économique interne testés",
+          "done": true
         }
       ]
     }
@@ -168,7 +180,7 @@
     },
     {
       "title": "Vente non autorisée",
-      "description": "Laboratoire fictif prêt, aucun fournisseur marchand choisi ni paiement réel. Licence, identité vendeur, prix, support et livraison commerciale restent à valider.",
+      "description": "Tarifs de test internes uniquement. Aucun prix approuvé, fournisseur marchand choisi ou paiement réel. Identité vendeur, licence, support et livraison commerciale restent à valider.",
       "level": "warning"
     }
   ],
@@ -179,6 +191,6 @@
       "state": "pending"
     }
   ],
-  "baseline_source": "État revu le 02/12/2026 : PR #28 recette publique réussie ; laboratoire local et registre de droits préparés, PR #29 en recette. Aucun G4/G5 validé.",
+  "baseline_source": "État revu le 02/12/2026 : PR #29 et #30 fusionnées et vérifiées en production ; six candidats privés, laboratoire de livraison, registre de droits et dossier économique préparés. Aucun G4/G5 validé.",
   "baseline_date": "2026-12-02"
 }
