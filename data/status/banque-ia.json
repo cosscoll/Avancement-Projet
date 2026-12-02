@@ -2,7 +2,7 @@
   "id": "banque-ia",
   "name": "Banque Outils IA",
   "short": "Business 02",
-  "description": "Six collections, six démonstrateurs publics vérifiés et six candidats privés fabriqués. Recette utilisateurs, droits et autorisation commerciale à obtenir.",
+  "description": "Six collections et six candidats privés. Navigation directe, prise en main harmonisée, recette CI transversale et dossier de tests humains préparés. Déploiement de la PR #28 en vérification.",
   "status": "Développement",
   "objectives": [
     {
@@ -32,6 +32,10 @@
         {
           "name": "Checkout sandbox testé",
           "done": false
+        },
+        {
+          "name": "Accès direct aux six démonstrateurs et navigation résultat/paramètres testés",
+          "done": true
         }
       ]
     },
@@ -110,6 +114,14 @@
         {
           "name": "Six candidats regroupés : 163 empreintes vérifiées",
           "done": true
+        },
+        {
+          "name": "Grille de recette terrain : 18 sessions vierges, 90 critères, exports et reprise testés",
+          "done": true
+        },
+        {
+          "name": "Dossier de recette regroupant les six candidats et la grille contrôlé",
+          "done": true
         }
       ]
     },
@@ -139,7 +151,7 @@
   "alerts": [
     {
       "title": "Recette des six candidats à organiser",
-      "description": "Six candidats privés : aucun débutant extérieur testé. Protocole, accord des participants, notice et appareils physiques restent nécessaires.",
+      "description": "Dossier privé de recette et grille prêts ; 0/18 observations réelles. Consentement, tests de débutants, appareils physiques et outils tiers à vérifier.",
       "level": "warning"
     },
     {
@@ -155,6 +167,6 @@
       "state": "pending"
     }
   ],
-  "baseline_source": "État revu le 02/12/2026 : PR #26 et #27 vérifiées en production ; six candidats privés, 169 fichiers et 163 empreintes contrôlées. Recettes humaines, droits et autorisation commerciale non acquis.",
+  "baseline_source": "État revu le 02/12/2026 : PR #28 fusionnée après CI, recette de production en cours ; six candidats et grille de recette interne contrôlés. Aucun G4/G5 validé.",
   "baseline_date": "2026-12-02"
 }
