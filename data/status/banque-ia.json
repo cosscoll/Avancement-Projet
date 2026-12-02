@@ -2,7 +2,7 @@
   "id": "banque-ia",
   "name": "Banque Outils IA",
   "short": "Business 02",
-  "description": "Vitrine de pré-lancement, six collections, quatre démonstrateurs publics confirmés ; Storyboard en recette CI et cinq candidats privés à valider.",
+  "description": "Six collections, six démonstrateurs développés et six candidats privés fabriqués. Storyboard vérifié en production ; Matrice de sources fusionnée et publiée, recette finale en cours.",
   "status": "Développement",
   "objectives": [
     {
@@ -93,7 +93,23 @@
         },
         {
           "name": "Storyboard : recette technique et publication vérifiées",
+          "done": true
+        },
+        {
+          "name": "Matrice de sources : calcul, données manquantes et exports testés",
+          "done": true
+        },
+        {
+          "name": "Matrice de sources : recette publique finale vérifiée",
           "done": false
+        },
+        {
+          "name": "Candidat Recherche & analyse V0.1 : 10 matrices et 3 dossiers testés",
+          "done": true
+        },
+        {
+          "name": "Six candidats regroupés : 163 empreintes vérifiées",
+          "done": true
         }
       ]
     },
@@ -122,8 +138,8 @@
   ],
   "alerts": [
     {
-      "title": "3 tests utilisateurs à organiser",
-      "description": "Cinq candidats privés : aucun débutant extérieur testé. Notice, accord des participants et tests physiques restent nécessaires.",
+      "title": "Recette des six candidats à organiser",
+      "description": "Six candidats privés : aucun débutant extérieur testé. Protocole, accord des participants, notice et appareils physiques restent nécessaires.",
       "level": "warning"
     },
     {
@@ -139,6 +155,6 @@
       "state": "pending"
     }
   ],
-  "baseline_source": "État revu le 01/12/2026 : PR #20 à #25 publiées ; #26 en recette ; candidats privés Rédaction V0.4, Sites web, Automatisation, Design et Vidéo & audio V0.1. Recettes humaines et autorisation commerciale non acquises.",
-  "baseline_date": "2026-12-01"
+  "baseline_source": "État revu le 02/12/2026 : PR #26 vérifiée en production, #27 fusionnée et Pages déployé ; six candidats privés, 169 fichiers et 163 empreintes contrôlées. Recettes humaines, droits et autorisation commerciale non acquis.",
+  "baseline_date": "2026-12-02"
 }
