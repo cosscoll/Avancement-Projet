@@ -950,5 +950,43 @@
         "url": "https://cosscoll.github.io/Banque-Outils-IA/contact.html"
       }
     ]
+  },
+  {
+    "id": "studio-ia-20261202T091445Z-reprise-unifiee-beta",
+    "started_at": "2026-12-02T09:14:45Z",
+    "ended_at": "2026-12-02T09:25:00.065Z",
+    "summary": "Réconciliation du périmètre : Studio IA est cosscoll/testIA. Questionnaire bêta étendu aux onze offres et déploiement Vercel exact READY.",
+    "done": [
+      "Recette #31 du dépôt source Banque-Outils-IA confirmée (46841300167, Public deployment: VERIFIED []). Audit source préparé sur branche #32, PR fermée sans fusion après constat de périmètre ; aucune modification main source dans ce sprint.",
+      "Vérification des dépôts IAgile, Pack-Proc-dures-Pro, Banque-Outils-IA et testIA. testIA contient 11 offres, ateliers, charte orange/crème et clé/coffre. Main initial 1d91e2f833b3505cfc0c8b528ea0e35db2ec3846, Vercel READY même SHA.",
+      "testIA : 8 fichiers modifiés, questionnaire bêta sélection des onze offres, missions spécifiques, liens vers ateliers existants et fiches 3D, rapport identifiant l'offre, confirmation avant effacement des réponses, boutons d'export désactivés initialement, CSP conservée, aucun réseau requis.",
+      "86 contrôles ciblés exécutés sur code généré et DOM simulé, routes vérifiées dans l'arbre Git ; nouveau test manuel intégré au script de recette. Suite globale Node et navigateur réels non exécutés (clone réseau indisponible).",
+      "Commit testIA 269a5d61a7c3b1e39c4a899b3230b9d44082414d, Vercel production READY SHA identique. Accès HTTP par outil web bloqué, rendu interactif public non certifié.",
+      "Document docs/AUDIT_REPRISE_UNIFICATION_2026-12-02.md et README dans testIA ; journal CONTROL rectifié."
+    ],
+    "blockers": [
+      "Les modifications de la Banque Outils IA source des sprints précédents ne sont pas automatiquement présentes sur testIA. Comparer les fonctionnalités avant tout portage ; ne pas écraser les travaux plus récents.",
+      "Recette navigateur réelle et suite globale de testIA non exécutées ; Vercel READY ne les remplace pas.",
+      "Essais humains, droits, contenus privés IAgile et Conciergerie, prix, identité, plateforme, support et commercialisation restent à valider."
+    ],
+    "next": "Reprendre LIV-05/06 et comparer les six ateliers unifiés aux candidats privés. Travailler uniquement sur testIA. Aucun paiement, API payante, automation ni publication de ressources premium.",
+    "links": [
+      {
+        "label": "Site unifié",
+        "url": "https://testia-unifie.vercel.app/"
+      },
+      {
+        "label": "Bêta multi-offres",
+        "url": "https://testia-unifie.vercel.app/beta.html"
+      },
+      {
+        "label": "Commit testIA",
+        "url": "https://github.com/cosscoll/testIA/commit/269a5d61a7c3b1e39c4a899b3230b9d44082414d"
+      },
+      {
+        "label": "Audit unifié",
+        "url": "https://github.com/cosscoll/testIA/blob/main/docs/AUDIT_REPRISE_UNIFICATION_2026-12-02.md"
+      }
+    ]
   }
 ]
