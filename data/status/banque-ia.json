@@ -2,7 +2,7 @@
   "id": "banque-ia",
   "name": "Banque Outils IA",
   "short": "Business 02",
-  "description": "Studio IA (fusion 3 en 1, cosscoll/testIA) : 11 offres, six ateliers durcis, quatre évaluations IAgile, laboratoire de six incidents Conciergerie, 44 ressources publiques. Recette réelle et commercialisation restent à valider.",
+  "description": "Studio IA (testIA) : 11 offres, six ateliers durcis, quatre évaluations IAgile, quatre dossiers de réalisation, laboratoire Conciergerie et 45 ressources. Recette réelle et commercialisation à valider.",
   "status": "Développement",
   "objectives": [
     {
@@ -158,6 +158,10 @@
         {
           "name": "Conciergerie : six incidents et journal de reprise, neuf cas de recette, 398 contrôles simulés, Vercel READY",
           "done": true
+        },
+        {
+          "name": "Quatre dossiers de projet IAgile : seize livrables, reprise JSON, 151 contrôles simulés et Vercel READY",
+          "done": true
         }
       ]
     },
@@ -209,7 +213,7 @@
     },
     {
       "title": "Périmètre unifié à respecter",
-      "description": "testIA uniquement : six ateliers, quatre évaluations et laboratoire Conciergerie intégrés. Poursuivre les projets pratiques IAgile et la recette UX/UI, sécurité, clé/coffre. Les 15 procédures et 7 registres privés du pack nécessitent une revue métier.",
+      "description": "testIA exclusivement. Six ateliers, quatre évaluations et quatre dossiers IAgile, laboratoire Conciergerie intégrés. Priorité à la recette UX/UI, sécurité et clé/coffre ; validation humaine et produits privés restant à faire.",
       "level": "warning"
     }
   ],
@@ -220,6 +224,6 @@
       "state": "pending"
     }
   ],
-  "baseline_source": "03/12/2026 — testIA main 5c783907f7e4e75bc7ae78e8a9aaea580b607aab, Vercel production READY au même SHA. 398 contrôles ciblés moteur/DOM simulé, aucune validation métier ou navigateur réel.",
+  "baseline_source": "03/12/2026 — testIA main bd0680830a012916cca67d40cb8690c69883c5ee, Vercel production READY au même SHA. 151 contrôles ciblés moteur et DOM simulé, pas de recette navigateur réelle. Dossiers déclaratifs ; modules privés non certifiés.",
   "baseline_date": "2026-12-03"
 }
