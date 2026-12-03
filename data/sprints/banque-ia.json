@@ -1094,5 +1094,38 @@
         "url": "https://github.com/cosscoll/testIA/blob/main/docs/RECETTE_CONCIERGERIE_INCIDENTS_2026-12-03.md"
       }
     ]
+  },
+  {
+    "id": "studio-ia-20261203T132249Z-projets-iagile",
+    "started_at": "2026-12-03T13:22:49Z",
+    "ended_at": "2026-12-03T13:27:56.219Z",
+    "summary": "LIV-05/06 : quatre dossiers de réalisation guidés IAgile, seize livrables, reprise locale et rapport. Deux commits, Vercel READY exact SHA.",
+    "done": [
+      "Audit des quatre programmes et des pilotes privés annoncés. Préservation des contenus et de la distinction avec le cursus complet.",
+      "Atelier public projet-pratique.html : quatre projets (portfolio 3D, assistant de tri, registre sans doublon, mini-playbook), quatre étapes chacun avec livrable, critère, test et exemple. Travail et preuves déclaratives, états, blocages, export TXT/JSON et reprise bornée, confirmation avant remplacement.",
+      "Aucune exécution de site/agent/workflow ni transmission de données par le module. CSP connect-src none, form-action none. Aucun achat ni publication premium.",
+      "Liens depuis les quatre programmes, bibliothèque et évaluation de transfert. 45 ressources. Suite de recette manuelle enrichie et compteurs tests existants adaptés. Premier commit c66ad41ca77be09378ad34df195b1527def88d68, 16 fichiers.",
+      "Seconde passe : invalidation des relectures après renommage, messages d'import annulé/reset, vérifications de reprise exacte, limites et imports tardifs. 151 contrôles cumulés réussis sur V8 et DOM simulé, dont 135 moteur/intégration. Commit final bd0680830a012916cca67d40cb8690c69883c5ee.",
+      "Vercel production READY SHA final confirmé. README, rapport de recette LIV-05/06 et CONTROL actualisés."
+    ],
+    "blockers": [
+      "Tests ciblés via adaptateurs read-only fs/vm et DOM simulé ; ni navigateur physique, ni téléchargement réel, ni exécution de la suite globale Node sur clone complet attestés.",
+      "Les dossiers sont des exercices guidés déclaratifs ; ni résultat technique ni compétence certifiés. Revue métier/pédagogique, pilotes privés, droits, prix, support et commercialisation restent à valider."
+    ],
+    "next": "Audit transversal UX/UI et sécurité sur testIA : examiner le parcours clé/coffre, Yahya et les transitions, corriger les défauts concrets et renforcer la recette manuelle sans activer de fournisseur ou automation.",
+    "links": [
+      {
+        "label": "Atelier de projets",
+        "url": "https://testia-unifie.vercel.app/univers/formations/ressources/projet-pratique.html"
+      },
+      {
+        "label": "Commit final",
+        "url": "https://github.com/cosscoll/testIA/commit/bd0680830a012916cca67d40cb8690c69883c5ee"
+      },
+      {
+        "label": "Rapport",
+        "url": "https://github.com/cosscoll/testIA/blob/main/docs/RECETTE_IAGILE_PROJETS_PRATIQUES_2026-12-03.md"
+      }
+    ]
   }
 ]
