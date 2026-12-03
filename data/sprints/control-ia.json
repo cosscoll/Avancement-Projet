@@ -6327,5 +6327,92 @@
       "Les limites peuvent retirer des états anciens. Le stockage local et les sauvegardes contiennent des données potentiellement privées, à protéger. L'affichage est à la demande mais les données sont chargées depuis le stockage local."
     ],
     "next": "Confirmer la recette V168 puis remonter les blocages et les preuves déclarées dans le chef de projet central."
+  },
+  {
+    "schema_version": 2,
+    "id": "control-ia-20261203-1408-manager-priorities-v169",
+    "started_at": "2026-12-03T14:08:23Z",
+    "ended_at": "2026-12-03T14:10:33Z",
+    "summary": "CONTROL 75 : incidents et preuves manquantes dans les priorités du chef de projet, raccourcis et liens exacts. V169 sur main.",
+    "objectives": [
+      {
+        "before": "Les priorités excluaient les missions échouées et les preuves manquantes ; les incidents passés n'étaient pas repérés.",
+        "after": "Priorités et synthèses déclaratives des missions en échec, preuves manquantes et incidents conservés.",
+        "acceptance": "Périmètre exact, aucun détail privé reproduit, aucune action exécutée, accès direct à la fiche mission."
+      }
+    ],
+    "done": [
+      "Deux raccourcis Preuves manquantes et Incidents.",
+      "Priorité aux missions échouées et aux suivis incomplets.",
+      "Comptage des états en échec conservés et états retirés pour les historiques concernés.",
+      "Six contrôles ciblés réussis, tests natifs et scénario Chromium ajoutés.",
+      "Cahier TPE V1.58 et PWA V169 ; recette publique V168 réussie."
+    ],
+    "blockers": [
+      "Aucune preuve externe certifiée ; historique borné et synthèse locale déterministe."
+    ],
+    "quality": {
+      "ci": "verified",
+      "real_browser_verified": true,
+      "checks_run": [
+        "6 contrôles ciblés et syntaxe JavaScript",
+        "CONTROL IA — Recette navigateur Chromium 47123792797 : in_progress",
+        "CONTROL — Qualité et régressions 47123695890 : success",
+        "CONTROL IA — Recette navigateur Chromium 47123695577 : success",
+        "Public sites — post-deploy proof 47123695556 : success",
+        "pages build and deployment 47123693410 : success"
+      ],
+      "checks_passed": [
+        "6 contrôles ciblés",
+        "CONTROL — Qualité et régressions",
+        "CONTROL IA — Recette navigateur Chromium",
+        "Public sites — post-deploy proof",
+        "pages build and deployment",
+        "2026-12-03T14:10:57.9831538Z # tests 893\n2026-12-03T14:10:57.9832138Z # pass 893\n2026-12-03T14:10:57.9832425Z # fail 0\n2026-12-03T14:10:57.9833049Z # skipped 0"
+      ],
+      "checks_failed": [],
+      "limitations": [
+        "Les états en échec conservés ne constituent pas un décompte des incidents distincts. Seules les missions à vérifier ou terminées sont évaluées pour les preuves manquantes.",
+        "Aucune dépense ou nouvelle automatisation."
+      ]
+    },
+    "deliverables": [
+      {
+        "name": "Priorités et preuves dans le chef de projet V169",
+        "kind": "code",
+        "stage": "deployed",
+        "repository": "cosscoll/Avancement-Projet",
+        "ref": "ef15304ba0a605d8878bc0cac7a1b128b3c8ddf7",
+        "url": "https://github.com/cosscoll/Avancement-Projet/commit/ef15304ba0a605d8878bc0cac7a1b128b3c8ddf7",
+        "online_url": "https://cosscoll.github.io/Avancement-Projet/",
+        "online_verified_at": null
+      }
+    ],
+    "links": [
+      {
+        "label": "CONTROL IA — Recette navigateur Chromium",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/47123792797"
+      },
+      {
+        "label": "CONTROL — Qualité et régressions",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/47123695890"
+      },
+      {
+        "label": "CONTROL IA — Recette navigateur Chromium",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/47123695577"
+      },
+      {
+        "label": "Public sites — post-deploy proof",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/47123695556"
+      },
+      {
+        "label": "pages build and deployment",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/47123693410"
+      }
+    ],
+    "critique": [
+      "Les preuves sont évaluées par présence déclarée, pas par inspection de leur contenu. La synthèse ne voit pas les historiques supprimés ni les comptes externes."
+    ],
+    "next": "Confirmer la recette V169 puis intégrer les indicateurs aux rapports de pilotage et au parcours de recette V1."
   }
 ]
