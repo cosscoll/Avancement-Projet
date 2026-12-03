@@ -2,7 +2,7 @@
    Aucune API privée, dépense, autorisation ou modification d'automatisation. */
 (()=>{'use strict';
 const KEY='control-command-v1',HUB='control-hub-v2',AUTOS='control-automations-v1',OWNER='cosscoll';
-const CONTROL_RELEASE='167';
+const CONTROL_RELEASE='168';
 const DEVICE_NOTIFICATIONS='control-device-notifications-v1',NOTIFIED_DAY='control-notified-day';
 let localStoreCorrupt=false,localLastLoadedRaw=null;
 let db,ctx={projects:[],state:{}},live={},sprints={},sprintLoaded={},sprintLoading=null;
@@ -678,6 +678,44 @@ function missionUpdateError(m,missions,status,result,evidence,approved){
  if(changed&&plan.rows.some(x=>x.planStep>m.planStep&&x.status!=='todo'))return 'Une étape suivante a déjà commencé. Remets les étapes suivantes à préparer, dans l’ordre inverse, avant de modifier cette validation.';
  return '';
 }
+// Local history is bounded, not an immutable or certified audit log.
+// Record only actual changes to the follow-up fields. No export to an AI.
+function missionHistorySnapshot(m,source,at){
+ const result=String(m.result||''),proof=String((m.planId?m.evidence:m.proofUrl)||'');
+ return {status:['todo','doing','review','error','done'].includes(m.status)?m.status:'unknown',result:result.slice(0,14000),proof:proof.slice(0,2000),approved:!!m.planId&&m.status==='done'&&m.evidenceApproved===true,at:typeof at==='string'&&Number.isFinite(Date.parse(at))?new Date(at).toISOString():'',source,truncated:result.length>14000||proof.length>2000};
+}
+function missionHistoryRead(m){
+ const data=m.missionHistory;
+ if(data===undefined)return {entries:[],omitted:0};
+ if(!data||!Array.isArray(data.entries)||data.entries.length>12||!Number.isSafeInteger(data.omitted)||data.omitted<0||JSON.stringify(data).length>100000||!data.entries.every(e=>e&&['todo','doing','review','error','done','unknown'].includes(e.status)&&typeof e.result==='string'&&e.result.length<=14000&&typeof e.proof==='string'&&e.proof.length<=2000&&typeof e.approved==='boolean'&&typeof e.truncated==='boolean'&&typeof e.at==='string'&&e.at.length<=32&&(!e.at||Number.isFinite(Date.parse(e.at)))&&['baseline','missions','command'].includes(e.source)))throw Error('Historique local invalide : sauvegarde les données avant toute modification.');
+ return {entries:data.entries.slice(),omitted:data.omitted};
+}
+function missionHistoryUpdate(m,patch,source,at){
+ if(!['missions','command'].includes(source)||typeof at!=='string'||!Number.isFinite(Date.parse(at)))throw Error('Mise à jour de suivi invalide.');
+ const before=missionHistorySnapshot(m,'baseline',m.updated||m.at),after=missionHistorySnapshot({...m,...patch},source,at);
+ const same=(a,b)=>a.status===b.status&&a.result===b.result&&a.proof===b.proof&&a.approved===b.approved&&a.truncated===b.truncated;
+ const data=missionHistoryRead(m);
+ // Compare raw fields as well, so a change after the display limit is not ignored.
+ const changed=before.status!==after.status||String(m.result||'')!==String((patch.result??m.result)||'')||String((m.planId?m.evidence:m.proofUrl)||'')!==String((m.planId?(patch.evidence??m.evidence):(patch.proofUrl??m.proofUrl))||'')||before.approved!==after.approved;
+ if(changed){
+  if(!data.entries.length||!same(data.entries.at(-1),before))data.entries.push(before);
+  data.entries.push(after);
+  while(data.entries.length>12||JSON.stringify(data).length>100000){if(data.entries.length<=1)throw Error('Historique trop volumineux.');data.entries.shift();data.omitted=Math.min(Number.MAX_SAFE_INTEGER,data.omitted+1)}
+  m.missionHistory=data;
+ }
+ Object.assign(m,patch,{updated:at});
+}
+function missionHistoryPanel(m){
+ if(m.missionHistory===undefined)return '';
+ try{
+  const d=missionHistoryRead(m);
+  return '<details class="mission-history"><summary>Historique local · '+d.entries.length+' état(s)</summary><div data-mission-history-body></div></details>';
+ }catch{return '<p class="muted" role="alert">Historique local illisible. Les modifications sont bloquées pour cette mission.</p>'}
+}
+function missionHistoryContent(m){
+ const d=missionHistoryRead(m),labels={todo:'À lancer',doing:'En cours',review:'À vérifier',error:'En échec',done:'Terminée',unknown:'État antérieur inconnu'};
+ return '<p class="muted">Historique local déclaratif, non certifié. Au plus 12 états et 100 000 caractères JSON par mission ; les plus anciens sont retirés si nécessaire. Aucune transmission automatique.</p>'+(d.omitted?'<p role="status">'+d.omitted+' état(s) ancien(s) retiré(s) pour respecter les limites.</p>':'')+'<ol class="mission-history-list">'+d.entries.slice().reverse().map(e=>'<li><strong>'+h(labels[e.status])+'</strong> · '+h(e.at?new Date(e.at).toLocaleString('fr-FR'):'Date non disponible')+'<p class="muted">'+h(e.source==='baseline'?'État antérieur déjà enregistré':e.source==='command'?'Poste multi-IA':'Missions IA')+(e.truncated?' · extrait limité':'')+'</p>'+(e.result?'<pre class="auto-text">'+h(e.result)+'</pre>':'')+(e.proof?'<p><strong>Preuve déclarée :</strong> '+h(e.proof)+'</p>':'')+(e.approved?'<p>Approbation manuelle déclarée à cette date.</p>':'')+'</li>').join('')+'</ol>';
+}
 function missionHandoffCandidates(m,missions){
  if(!m?.planId||!missionStepAllowed(m,missions))return [];
  const p=missionPlanState(missions,m.planId);
@@ -718,14 +756,15 @@ function missions(filters={}){
  '<p><a class="button primary" href="#/control/command">Commander Claude + Gemini · Voir tous les résultats →</a></p>'+
  box('Plans multi-IA suivis',plans.length?plans.map(p=>'<div class="mission-row"><strong>'+h(p.rows[0]?.planTitle||'Plan multi-IA')+'</strong><p class="muted">'+h(pname(p.rows[0]?.project))+' · '+(p.valid?p.verified+' / 4 étapes validées manuellement':'Plan incomplet : progression bloquée')+'</p>'+(p.valid?'<ol>'+p.rows.map(m=>'<li>'+h(m.provider+' — '+m.title)+' · '+h(m.planStep<=p.verified?'Validée manuellement':m===p.next?(m.status==='error'?'Échec — reprise manuelle nécessaire':'Étape actuelle'):'En attente de la précédente')+'</li>').join('')+'</ol><p class="muted">'+(p.complete?'Plan validé par l’utilisateur ; aucune preuve externe vérifiée automatiquement.':'Prochaine étape : '+h(p.next?.title||''))+'</p>':'')+'</div>').join(''):tiny('Aucun plan suivi. Prépare un plan multi-IA ci-dessous.'))+
  '<details class="panel shell-progressive-form" id="mission-create" '+(linkedInput?'open':'')+'><summary><strong>+ Préparer une mission multi-IA</strong><small>Définissez les consignes uniquement lorsque vous en avez besoin</small></summary><div class="shell-progressive-body"><form id="new-mission">'+(linkedInput?'<p class="muted">Objectif enregistré : '+h(linkedGoal.goal)+' · les missions seront liées à cet objectif si le contenu reste inchangé.</p>':'')+field('Intitulé','title',linkedInput?.title||'','text','required maxlength="180"')+selectProject(linkedInput?.project||'')+'<div class="formgrid"><label>IA responsable<select class="field" name="provider">'+options(availableAgents(),'ChatGPT')+'</select></label>'+field('Fichiers ou périmètre technique (facultatif)','files','','text','placeholder="Ex. application/frontend"')+'</div>'+textarea('Instruction à transmettre','instruction',linkedInput?.instruction||'','required maxlength="8000" rows="4"')+'<button class="primary">Préparer la mission</button> '+btn('Prévisualiser un plan multi-IA','orchestrate')+'</form><section id="mission-plan-preview" hidden aria-live="polite"></section></div></details>'+
- box('Suivi des missions',filterPanel+(cards.length?cards.map((m,cardIndex)=>{const collision=db.missions.filter(x=>x.id!==m.id&&x.project===m.project&&x.status==='doing'&&m.status==='doing'&&x.files&&m.files&&(x.files===m.files||x.files.includes(m.files)||m.files.includes(x.files))).length;return '<div class="mission-row" data-mission-card="'+cardIndex+'" data-mission-focus="'+h(m.id||'')+'" tabindex="-1"><div class="row"><strong>'+h(m.title)+'</strong>' +tag(m.provider+' · '+(m.status==='error'?'En échec':m.status))+'</div><p class="muted">'+h(pname(m.project))+' · '+date(m.at)+(collision?' · ⚠️ Risque de modification concurrente':'')+'</p><p>'+h(cap(m.instruction,180))+'</p><div class="actions">'+(missionStepAllowed(m,db.missions)?href(providerURL(m.project,m.provider),'Ouvrir '+m.provider):'<span class="muted">Étape bloquée par une validation précédente</span>') +btn(m.status==='error'?'Examiner / reprendre':'Mettre à jour','edit:'+m.id)+'</div><details class="mission-share"><summary>Vérifier les données à partager</summary><p class="muted">Ce texte sera copié sur ton appareil. Aucune donnée n’est envoyée à une IA par CONTROL. Vérifie qu’il ne contient ni secret ni information privée non autorisée.</p>'+(missionHandoffCandidates(m,db.missions).length?'<fieldset><legend>Résultats précédents à transmettre (facultatifs)</legend>'+missionHandoffCandidates(m,db.missions).map(r=>'<label><input type="checkbox" data-handoff-id="'+h(r.id)+'"> Étape '+r.planStep+' · '+h(r.provider)+' — '+h(r.title)+'</label>').join('')+'<p class="muted">La sélection inclut le compte rendu et la preuve déclarée. Rien n’est inclus par défaut.</p></fieldset>':'')+'<pre data-mission-share-text class="auto-text" style="white-space:pre-wrap;overflow-wrap:anywhere">'+h(missionShareText(m,pname(m.project),db.globalRules))+'</pre><label><input type="checkbox" data-mission-share-consent> J’ai vérifié le contenu à partager.</label><div class="actions">'+btn('Copier la mission','copy:'+m.id)+'</div></details>'+(m.result?'<details><summary>'+ (m.status==='error'?'Motif de l’échec / blocage':'Résultat rapporté')+'</summary><p class="auto-text">'+h(m.result)+'</p>'+(m.evidence?'<p><strong>Preuve déclarée :</strong> '+h(m.evidence)+'</p><p class="muted">'+(m.evidenceApproved===true?'Vérification manuelle déclarée.':'Preuve non validée.')+'</p>':'')+'</details>':'')+'</div>'}).join(''):'<p class="empty">Aucune mission enregistrée.</p>'))+
+ box('Suivi des missions',filterPanel+(cards.length?cards.map((m,cardIndex)=>{const collision=db.missions.filter(x=>x.id!==m.id&&x.project===m.project&&x.status==='doing'&&m.status==='doing'&&x.files&&m.files&&(x.files===m.files||x.files.includes(m.files)||m.files.includes(x.files))).length;return '<div class="mission-row" data-mission-card="'+cardIndex+'" data-mission-focus="'+h(m.id||'')+'" tabindex="-1"><div class="row"><strong>'+h(m.title)+'</strong>' +tag(m.provider+' · '+(m.status==='error'?'En échec':m.status))+'</div><p class="muted">'+h(pname(m.project))+' · '+date(m.at)+(collision?' · ⚠️ Risque de modification concurrente':'')+'</p><p>'+h(cap(m.instruction,180))+'</p><div class="actions">'+(missionStepAllowed(m,db.missions)?href(providerURL(m.project,m.provider),'Ouvrir '+m.provider):'<span class="muted">Étape bloquée par une validation précédente</span>') +btn(m.status==='error'?'Examiner / reprendre':'Mettre à jour','edit:'+m.id)+'</div><details class="mission-share"><summary>Vérifier les données à partager</summary><p class="muted">Ce texte sera copié sur ton appareil. Aucune donnée n’est envoyée à une IA par CONTROL. Vérifie qu’il ne contient ni secret ni information privée non autorisée.</p>'+(missionHandoffCandidates(m,db.missions).length?'<fieldset><legend>Résultats précédents à transmettre (facultatifs)</legend>'+missionHandoffCandidates(m,db.missions).map(r=>'<label><input type="checkbox" data-handoff-id="'+h(r.id)+'"> Étape '+r.planStep+' · '+h(r.provider)+' — '+h(r.title)+'</label>').join('')+'<p class="muted">La sélection inclut le compte rendu et la preuve déclarée. Rien n’est inclus par défaut.</p></fieldset>':'')+'<pre data-mission-share-text class="auto-text" style="white-space:pre-wrap;overflow-wrap:anywhere">'+h(missionShareText(m,pname(m.project),db.globalRules))+'</pre><label><input type="checkbox" data-mission-share-consent> J’ai vérifié le contenu à partager.</label><div class="actions">'+btn('Copier la mission','copy:'+m.id)+'</div></details>'+(m.result?'<details><summary>'+ (m.status==='error'?'Motif de l’échec / blocage':'Résultat rapporté')+'</summary><p class="auto-text">'+h(m.result)+'</p>'+(m.evidence?'<p><strong>Preuve déclarée :</strong> '+h(m.evidence)+'</p><p class="muted">'+(m.evidenceApproved===true?'Vérification manuelle déclarée.':'Preuve non validée.')+'</p>':'')+'</details>':'')+missionHistoryPanel(m)+'</div>'}).join(''):'<p class="empty">Aucune mission enregistrée.</p>'))+
  '<section class="panel hidden" id="mission-editor"><h2>Mettre à jour une mission</h2><form id="edit-mission"><input name="id" type="hidden"><label>État<select class="field" name="status">'+[['todo','À lancer'],['doing','En cours'],['review','À vérifier'],['error','En échec'],['done','Terminée']].map(([s,n])=>'<option value="'+s+'">'+n+'</option>').join('')+'</select></label><p id="mission-recovery-note" class="muted" role="status"></p>'+textarea('Compte rendu, résultat ou motif de l’échec','result','','rows="4" maxlength="12000"')+'<div id="mission-evidence-fields" hidden>'+textarea('Preuve vérifiée (lien, référence de test ou livrable)','evidence','','rows="2" maxlength="2000"')+'<label><input type="checkbox" name="evidenceApproved"> J’ai vérifié la preuve et le résultat de cette étape.</label><p class="muted">Validation manuelle uniquement. CONTROL ne certifie pas la preuve externe.</p></div><button class="primary">Enregistrer le suivi</button></form></section>';
  $('#main').innerHTML=view('Missions IA','Préparer, répartir et suivre les travaux de plusieurs IA',(missionRef?'<p id="mission-focus-status" role="status" class="muted"></p>':'')+content);
+ $('#main').querySelectorAll('details.mission-history').forEach(details=>{details.ontoggle=()=>{const body=details.querySelector('[data-mission-history-body]');if(!details.open){body.replaceChildren();return}const m=cards[Number(details.closest('[data-mission-card]').dataset.missionCard)];try{body.innerHTML=missionHistoryContent(m)}catch{body.textContent='Historique indisponible.'}}});
  const projectFilter=$('#mission-filter-project'),statusFilter=$('#mission-filter-status'),queryFilter=$('#mission-filter-query');
  const readFilters=()=>({project:projectFilter.value?projectChoices[Number(projectFilter.value)-1]:null,status:statusFilter.value,query:queryFilter.value});
  const applyFilters=()=>{
   const selected=new Set(filterMissionRows(cards,readFilters()));
-  $('#main').querySelectorAll('[data-mission-card]').forEach(row=>{const show=selected.has(cards[Number(row.dataset.missionCard)]);row.hidden=!show;if(!show){row.querySelectorAll('[data-mission-share-consent]').forEach(c=>c.checked=false);row.querySelectorAll('details.mission-share').forEach(d=>d.open=false)}});
+  $('#main').querySelectorAll('[data-mission-card]').forEach(row=>{const show=selected.has(cards[Number(row.dataset.missionCard)]);row.hidden=!show;if(!show){row.querySelectorAll('[data-mission-share-consent]').forEach(c=>c.checked=false);row.querySelectorAll('details.mission-share,details.mission-history').forEach(d=>d.open=false)}});
   $('#mission-filter-count').textContent=selected.size+' / '+cards.length+' missions affichées';
   $('#mission-filter-empty').hidden=selected.size!==0||cards.length===0;
  };
@@ -762,7 +801,8 @@ function missions(filters={}){
  registerForm('#edit-mission',(f,form)=>{const m=db.missions.find(x=>x.id===String(f.get('id')));if(!m)return;const status=String(f.get('status')),result=String(f.get('result')||'').trim(),evidence=String(f.get('evidence')||'').trim(),approved=form.elements.evidenceApproved.checked;
   if(result.length>12000||evidence.length>2000)return toast('Compte rendu ou preuve trop longue.');
   const error=missionUpdateError(m,db.missions,status,result,evidence,approved);if(error)return toast(error);
-  if(commitLocal(()=>{m.status=status;m.result=result;if(m.planId){m.evidence=evidence;m.evidenceApproved=status==='done'&&approved;}m.updated=new Date().toISOString()}))missions(readFilters())
+  try{missionHistoryRead(m)}catch(e){return toast(e.message)}
+  if(commitLocal(()=>missionHistoryUpdate(m,{status,result,...(m.planId?{evidence,evidenceApproved:status==='done'&&approved}:{})},'missions',new Date().toISOString())))missions(readFilters())
  });
 }
 function calendar(){
@@ -1195,7 +1235,8 @@ function command(){
  updateMission:async(m,patch)=>{
   const orig=db.missions.find(x=>x.id===m.id&&x.project===m.projectId&&x.provider===m.provider);if(!orig||orig.planId)throw Error('Mission introuvable ou intégrée à un plan : utilise Missions IA.');
   const invalid=missionUpdateError(orig,db.missions,patch.status,String(patch.result||''),String(patch.proofUrl||''),false);if(invalid)throw Error(invalid);
-  if(!commitLocal(()=>Object.assign(orig,{status:patch.status,result:patch.result,proofUrl:patch.proofUrl,resultOrigin:'manual',updated:new Date().toISOString()})))throw Error('Échec du stockage local.');return true;
+  missionHistoryRead(orig);
+  if(!commitLocal(()=>missionHistoryUpdate(orig,{status:patch.status,result:patch.result,proofUrl:patch.proofUrl,resultOrigin:'manual'},'command',new Date().toISOString())))throw Error('Échec du stockage local.');return true;
  }
  });
 }

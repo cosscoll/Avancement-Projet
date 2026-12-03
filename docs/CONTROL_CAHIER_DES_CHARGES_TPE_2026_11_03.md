@@ -1,5 +1,9 @@
 # CONTROL — Cahier des charges TPE : priorités entrepreneur
-_Mise à jour : 2 décembre 2026 · version de travail 1.56 · ciblage indépendants et équipes de 2 à 10 personnes_
+_Mise à jour : 2 décembre 2026 · version de travail 1.57 · ciblage indépendants et équipes de 2 à 10 personnes_
+
+## CONTROL 74 — Historique local des incidents et preuves (3 décembre 2026)
+
+Les deux interfaces locales de mission enregistrent les changements effectifs de statut, compte rendu et preuve dans le même enregistrement atomique que la mission. Le premier état existant est conservé en tant qu'état antérieur, sans date inventée. L'historique est consultable à la demande depuis Missions IA et exclu du texte copié. Il conserve au plus douze états et 100 000 caractères JSON par mission ; les suppressions anciennes dues à cette limite sont comptabilisées. Les extraits historiques trop longs sont signalés. Les preuves restent déclaratives, l'historique local n'est ni immuable ni certifié et les données restent dans le stockage local et ses sauvegardes. PWA v168 ; tests natifs et navigateur ajoutés, résultats à confirmer.
 
 ## CONTROL 73 — Déclaration et reprise des missions en échec (3 décembre 2026)
 

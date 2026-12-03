@@ -916,6 +916,19 @@ try{
  await ready(()=>js("JSON.parse(localStorage.getItem('control-command-v1')).missions.find(m=>m.id==="+JSON.stringify(incidentId)+").status==='done'"),6000)();
  assert.equal(await js("JSON.parse(localStorage.getItem('control-command-v1')).missions.find(m=>m.id==="+JSON.stringify(incidentId)+").evidenceApproved"),true);
  log('CONTROL 73: failed mission requires reason, review and manual proof before completion');
+ const history=await js("JSON.parse(localStorage.getItem('control-command-v1')).missions.find(m=>m.id==="+JSON.stringify(incidentId)+").missionHistory");
+ assert.deepEqual(history.entries.map(e=>e.status),['todo','error','review','done']);
+ assert.match(history.entries[1].result,/accès indisponible/);
+ assert.equal(history.entries[3].approved,true);
+ assert.equal(history.entries[3].proof,'Test réussi');
+ await js("document.querySelector('[data-mission-focus='+JSON.stringify("+JSON.stringify(incidentId)+")+'] details.mission-history').open=true");
+ await ready(()=>js("!!document.querySelector('.mission-history-list')"),6000)();
+ assert.match(await js("document.querySelector('.mission-history-list').textContent"),/accès indisponible/);
+ assert.match(await js("document.querySelector('.mission-history-list').textContent"),/Test réussi/);
+ assert.doesNotMatch(await js("document.querySelector('[data-mission-focus='+JSON.stringify("+JSON.stringify(incidentId)+")+'] [data-mission-share-text]').textContent"),/accès indisponible/);
+ await js("document.querySelector('[data-mission-focus='+JSON.stringify("+JSON.stringify(incidentId)+")+'] details.mission-history').open=false");
+ await ready(()=>js("!document.querySelector('.mission-history-list')"),6000)();
+ log('CONTROL 74: local mission history retains incident and approved proof without including them in sharing');
  // CONTROL 49: a stale project route must not select another project. Filters stay local.
  await js("location.hash='#/control/command?project=control-smoke-absent'");
  await ready(()=>js("!!document.querySelector('#cmd-project')"),8000)();
