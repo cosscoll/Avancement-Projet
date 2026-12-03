@@ -2,7 +2,7 @@
   "id": "banque-ia",
   "name": "Banque Outils IA",
   "short": "Business 02",
-  "description": "Studio IA (testIA) : 11 offres, six ateliers durcis, quatre évaluations IAgile, quatre dossiers de réalisation, laboratoire Conciergerie et 45 ressources. Recette réelle et commercialisation à valider.",
+  "description": "Studio IA (testIA) : 11 offres, 45 ressources, six ateliers durcis, évaluations et dossiers IAgile, laboratoire Conciergerie. Audit transversal Yahya, Contact et coffre corrigé ; recette réelle et commercialisation à valider.",
   "status": "Développement",
   "objectives": [
     {
@@ -51,6 +51,10 @@
         },
         {
           "name": "Six ateliers du site unifié corrigés : 737 contrôles ciblés simulés et SHA Vercel READY confirmé",
+          "done": true
+        },
+        {
+          "name": "Audit ciblé Yahya, Contact et coffre : 267 contrôles simulés et déploiement exact vérifié",
           "done": true
         }
       ]
@@ -213,7 +217,7 @@
     },
     {
       "title": "Périmètre unifié à respecter",
-      "description": "testIA exclusivement. Six ateliers, quatre évaluations et quatre dossiers IAgile, laboratoire Conciergerie intégrés. Priorité à la recette UX/UI, sécurité et clé/coffre ; validation humaine et produits privés restant à faire.",
+      "description": "testIA exclusivement. Audit Yahya, Contact et coffre effectué sur code et tests simulés. Priorité à la recette réelle navigateur/physique, aux contenus privés et à la validation humaine. Aucun appel payant ni commercialisation autorisés.",
       "level": "warning"
     }
   ],
@@ -224,6 +228,6 @@
       "state": "pending"
     }
   ],
-  "baseline_source": "03/12/2026 — testIA main bd0680830a012916cca67d40cb8690c69883c5ee, Vercel production READY au même SHA. 151 contrôles ciblés moteur et DOM simulé, pas de recette navigateur réelle. Dossiers déclaratifs ; modules privés non certifiés.",
+  "baseline_source": "03/12/2026 — testIA main fc3f1ddc4ba21f865d6edfd8285029e9e8c6ccd2, Vercel production READY même SHA. 247 assertions API/coffre et 20 UI simulées, aucun fournisseur IA réel ni paiement. Recette navigateur et sécurité exhaustive non attestées.",
   "baseline_date": "2026-12-03"
 }
