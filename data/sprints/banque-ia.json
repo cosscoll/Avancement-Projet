@@ -1161,5 +1161,42 @@
         "url": "https://github.com/cosscoll/testIA/blob/main/docs/AUDIT_TRANSVERSAL_YAHYA_COFFRE_2026-12-03.md"
       }
     ]
+  },
+  {
+    "id": "studio-ia-20261203T140818Z-selection-commerce",
+    "started_at": "2026-12-03T14:08:18Z",
+    "ended_at": "2026-12-03T14:13:43.088Z",
+    "summary": "Sélection locale comparative, reprise JSON et renforcement des contrats compte, paiement, administration et livraison. Deux commits, 240 assertions ciblées simulées ; Vercel READY exact SHA.",
+    "done": [
+      "Sélection : format, audience, résultat par offre, comparatif TXT et JSON contenant seulement les IDs, import strict et borné, confirmations, import tardif ignoré, conservation mémoire si stockage indisponible, lecture avant mutation inter-onglets. Pas de commande ni réseau dans ce module.",
+      "Compte : vérification volontaire sans identifiants, double clic ignoré, états d'erreur explicites ; contrat serveur horloge entière positive et échéance entière. Service fermé.",
+      "Paiement hors production : seuls les 11 produits connus peuvent donner lieu à des droits ; administration refuse version maximale non incrémentable. Aucun adaptateur ni fournisseur ajouté. Premier commit fcc18c7abede86b4064daaefbf0b36d16b5f441b, 127 assertions ciblées.",
+      "Livraison hors production : nouvelle lecture du droit après signature, lien non retourné si accès révoqué, ressource modifiée, délai expiré ou horloge incohérente. 105 assertions de livraison et 8 contrôles UI compte supplémentaires ; 240 cumulées. Commit final e0c388c128eefa11cd956a0d831ff95d773385b5.",
+      "17 fichiers distincts créés ou modifiés, tests manuels intégrés, rapport et README actualisés. Vercel production READY au SHA final exact ; CONTROL actualisé."
+    ],
+    "blockers": [
+      "Tests ciblés via adaptateurs V8 et DOM simulé ; parseur URL limité aux fixtures (pas Node natif). Le curl public échoue à la résolution DNS ; aucun rendu réel, téléchargement physique ni suite globale attestés.",
+      "Lecture avant mutation ne garantit pas l'atomicité inter-onglets. Dernière relecture de droit réduit la fenêtre de course sans garantir révocation atomique ; liens précédemment émis peuvent rester valables jusqu'à expiration.",
+      "Aucun compte, paiement, fournisseur, droit commercial ou livraison réels activés. Validation humaine, droits, prix, fiscalité, support et configuration réelle restent à décider."
+    ],
+    "next": "Audit global des liens, cohérence du catalogue, des ateliers et des pages de progression, vérifications techniques sans dépense et préparation d'une recette navigateur réelle. Ne pas activer les ventes ni les automations.",
+    "links": [
+      {
+        "label": "Sélection",
+        "url": "https://testia-unifie.vercel.app/selection.html"
+      },
+      {
+        "label": "Compte",
+        "url": "https://testia-unifie.vercel.app/compte.html"
+      },
+      {
+        "label": "Commit final",
+        "url": "https://github.com/cosscoll/testIA/commit/e0c388c128eefa11cd956a0d831ff95d773385b5"
+      },
+      {
+        "label": "Rapport",
+        "url": "https://github.com/cosscoll/testIA/blob/main/docs/RECETTE_SELECTION_COMMERCE_2026-12-03.md"
+      }
+    ]
   }
 ]
