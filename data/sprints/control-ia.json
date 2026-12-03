@@ -6241,5 +6241,91 @@
       "La reprise ne lance pas un fournisseur. Le compte rendu d'échec peut être remplacé lors de la correction ; une traçabilité distincte serait utile."
     ],
     "next": "Confirmer la recette V167 puis améliorer la conservation des preuves et des incidents."
+  },
+  {
+    "schema_version": 2,
+    "id": "control-ia-20261203-1336-mission-history-v168",
+    "started_at": "2026-12-03T13:36:08Z",
+    "ended_at": "2026-12-03T13:38:29Z",
+    "summary": "CONTROL 74 : historique local borné des incidents, résultats, preuves et changements de statut. V168 sur main ; 891/891 tests natifs.",
+    "objectives": [
+      {
+        "before": "Le compte rendu d'un incident pouvait être remplacé sans conserver le motif précédent.",
+        "after": "Historique local consultable à la demande, borné et mis à jour dans la même transaction que la mission.",
+        "acceptance": "Conservation du motif et de la preuve validée après reprise, absence de duplication pour une modification sans changement, limites et exclusion du partage."
+      }
+    ],
+    "done": [
+      "Historique de statut, compte rendu et preuve dans les deux interfaces de suivi locales.",
+      "État antérieur repris sans inventer de date ; preuve et approbation restent déclaratives.",
+      "Limites : 12 états, 100 000 caractères JSON par mission, compteur des états retirés et indication des extraits limités.",
+      "9 contrôles ciblés et 891 tests natifs réussis ; scénario Chromium ajouté.",
+      "Cahier TPE V1.57, cache PWA V168 ; contrôle public final de V167 réussi."
+    ],
+    "blockers": [
+      "Historique non immuable ; stockage local limité, aucune preuve externe certifiée."
+    ],
+    "quality": {
+      "ci": "verified",
+      "real_browser_verified": true,
+      "checks_run": [
+        "9 contrôles ciblés et syntaxe JavaScript",
+        "CONTROL IA — Recette navigateur Chromium 47117918251 : in_progress",
+        "CONTROL — Qualité et régressions 47117839740 : success",
+        "CONTROL IA — Recette navigateur Chromium 47117839618 : success",
+        "Public sites — post-deploy proof 47117839378 : success",
+        "pages build and deployment 47117836724 : success"
+      ],
+      "checks_passed": [
+        "891/891 tests natifs",
+        "CONTROL — Qualité et régressions",
+        "CONTROL IA — Recette navigateur Chromium",
+        "Public sites — post-deploy proof",
+        "pages build and deployment"
+      ],
+      "checks_failed": [],
+      "limitations": [
+        "Historique borné, pas de reconstitution des changements antérieurs au premier enregistrement ; pas de certification ni d'identité distante.",
+        "Aucune dépense ou nouvelle automatisation."
+      ]
+    },
+    "deliverables": [
+      {
+        "name": "Historique des missions V168",
+        "kind": "code",
+        "stage": "deployed",
+        "repository": "cosscoll/Avancement-Projet",
+        "ref": "b8167b990cc0ff76a65131dc205e6754b57df915",
+        "url": "https://github.com/cosscoll/Avancement-Projet/commit/b8167b990cc0ff76a65131dc205e6754b57df915",
+        "online_url": "https://cosscoll.github.io/Avancement-Projet/",
+        "online_verified_at": null
+      }
+    ],
+    "links": [
+      {
+        "label": "CONTROL IA — Recette navigateur Chromium",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/47117918251"
+      },
+      {
+        "label": "CONTROL — Qualité et régressions",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/47117839740"
+      },
+      {
+        "label": "CONTROL IA — Recette navigateur Chromium",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/47117839618"
+      },
+      {
+        "label": "Public sites — post-deploy proof",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/47117839378"
+      },
+      {
+        "label": "pages build and deployment",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/47117836724"
+      }
+    ],
+    "critique": [
+      "Les limites peuvent retirer des états anciens. Le stockage local et les sauvegardes contiennent des données potentiellement privées, à protéger. L'affichage est à la demande mais les données sont chargées depuis le stockage local."
+    ],
+    "next": "Confirmer la recette V168 puis remonter les blocages et les preuves déclarées dans le chef de projet central."
   }
 ]
