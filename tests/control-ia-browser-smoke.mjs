@@ -895,6 +895,27 @@ try{
  await js("document.querySelector('#mission-filter-reset').click()");
  assert.equal(await js("document.querySelectorAll('[data-mission-card][hidden]').length"),0);
  log('CONTROL 72: mission filters preserve unsaved form and local state');
+ // CONTROL 73: report an incident, refuse a direct completion, review and
+ // approve evidence before the next step becomes available.
+ const incidentId=missionRows[0].id;
+ const openIncident=()=>js("document.querySelector('[data-act='+JSON.stringify("+JSON.stringify('edit:')+"+"+JSON.stringify(incidentId)+")+']').click()");
+ await openIncident();
+ await js("(()=>{const f=document.querySelector('#edit-mission');f.elements.status.value='error';f.elements.status.dispatchEvent(new Event('input'));f.elements.result.value='';f.requestSubmit()})()");
+ assert.equal(await js("JSON.parse(localStorage.getItem('control-command-v1')).missions.find(m=>m.id==="+JSON.stringify(incidentId)+").status"),'todo');
+ await js("(()=>{const f=document.querySelector('#edit-mission');f.elements.result.value='Test bloqué : accès indisponible';f.requestSubmit()})()");
+ await ready(()=>js("JSON.parse(localStorage.getItem('control-command-v1')).missions.find(m=>m.id==="+JSON.stringify(incidentId)+").status==='error'"),6000)();
+ await openIncident();
+ assert.equal(await js("document.querySelector('#edit-mission').elements.status.value"),'error');
+ assert.match(await js("document.querySelector('#edit-mission').elements.result.value"),/accès indisponible/);
+ await js("(()=>{const f=document.querySelector('#edit-mission');f.elements.status.value='done';f.elements.result.value='Corrigé';f.elements.evidence.value='Test réussi';f.elements.evidenceApproved.checked=true;f.requestSubmit()})()");
+ assert.equal(await js("JSON.parse(localStorage.getItem('control-command-v1')).missions.find(m=>m.id==="+JSON.stringify(incidentId)+").status"),'error');
+ await js("(()=>{const f=document.querySelector('#edit-mission');f.elements.status.value='review';f.elements.status.dispatchEvent(new Event('input'));f.requestSubmit()})()");
+ await ready(()=>js("JSON.parse(localStorage.getItem('control-command-v1')).missions.find(m=>m.id==="+JSON.stringify(incidentId)+").status==='review'"),6000)();
+ await openIncident();
+ await js("(()=>{const f=document.querySelector('#edit-mission');f.elements.status.value='done';f.elements.status.dispatchEvent(new Event('input'));f.elements.evidenceApproved.checked=true;f.requestSubmit()})()");
+ await ready(()=>js("JSON.parse(localStorage.getItem('control-command-v1')).missions.find(m=>m.id==="+JSON.stringify(incidentId)+").status==='done'"),6000)();
+ assert.equal(await js("JSON.parse(localStorage.getItem('control-command-v1')).missions.find(m=>m.id==="+JSON.stringify(incidentId)+").evidenceApproved"),true);
+ log('CONTROL 73: failed mission requires reason, review and manual proof before completion');
  // CONTROL 49: a stale project route must not select another project. Filters stay local.
  await js("location.hash='#/control/command?project=control-smoke-absent'");
  await ready(()=>js("!!document.querySelector('#cmd-project')"),8000)();

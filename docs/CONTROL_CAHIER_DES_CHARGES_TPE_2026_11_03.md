@@ -1,5 +1,9 @@
 # CONTROL — Cahier des charges TPE : priorités entrepreneur
-_Mise à jour : 2 décembre 2026 · version de travail 1.55 · ciblage indépendants et équipes de 2 à 10 personnes_
+_Mise à jour : 2 décembre 2026 · version de travail 1.56 · ciblage indépendants et équipes de 2 à 10 personnes_
+
+## CONTROL 73 — Déclaration et reprise des missions en échec (3 décembre 2026)
+
+Une mission peut désormais être déclarée en échec dans le suivi principal, avec motif obligatoire. Le plan signale l'étape bloquée et conserve l'ordre des validations. La reprise passe par un état intermédiaire, sans redéclenchement automatique ; la validation finale d'une étape exige toujours un résultat, une preuve et l'approbation manuelle. Les deux interfaces locales utilisent le même contrôle de transition. Le motif reste dans le compte rendu modifiable, sans historique immuable. PWA v167 ; tests ajoutés, résultats à confirmer.
 
 ## CONTROL 72 — Pilotage des missions : filtres combinés (2 décembre 2026)
 
