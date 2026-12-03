@@ -2,7 +2,7 @@
   "id": "banque-ia",
   "name": "Banque Outils IA",
   "short": "Business 02",
-  "description": "Studio IA (testIA) : 11 offres, 45 ressources, six ateliers durcis, évaluations et dossiers IAgile, laboratoire Conciergerie. Audit transversal Yahya, Contact et coffre corrigé ; recette réelle et commercialisation à valider.",
+  "description": "Studio IA (testIA) : 11 offres, 45 ressources, ateliers et projets pratiques. Sélection comparative et reprise JSON, contrats compte/paiement/livraison/administration renforcés. Recette réelle et commercialisation à valider.",
   "status": "Développement",
   "objectives": [
     {
@@ -55,6 +55,10 @@
         },
         {
           "name": "Audit ciblé Yahya, Contact et coffre : 267 contrôles simulés et déploiement exact vérifié",
+          "done": true
+        },
+        {
+          "name": "Sélection comparative et contrats commerciaux renforcés : 240 assertions simulées, Vercel READY",
           "done": true
         }
       ]
@@ -217,7 +221,7 @@
     },
     {
       "title": "Périmètre unifié à respecter",
-      "description": "testIA exclusivement. Audit Yahya, Contact et coffre effectué sur code et tests simulés. Priorité à la recette réelle navigateur/physique, aux contenus privés et à la validation humaine. Aucun appel payant ni commercialisation autorisés.",
+      "description": "testIA exclusivement. Sélection et contrats commerciaux renforcés ; priorité à la recette globale réelle, à la cohérence des parcours et aux validations humaines des produits privés. Aucune vente ni fournisseur activé.",
       "level": "warning"
     }
   ],
@@ -228,6 +232,6 @@
       "state": "pending"
     }
   ],
-  "baseline_source": "03/12/2026 — testIA main fc3f1ddc4ba21f865d6edfd8285029e9e8c6ccd2, Vercel production READY même SHA. 247 assertions API/coffre et 20 UI simulées, aucun fournisseur IA réel ni paiement. Recette navigateur et sécurité exhaustive non attestées.",
+  "baseline_source": "03/12/2026 — testIA main e0c388c128eefa11cd956a0d831ff95d773385b5, Vercel production READY même SHA. 240 assertions ciblées via V8/DOM simulé et adaptateur URL limité aux fixtures. DNS public inaccessible depuis le conteneur. Aucun compte, paiement ou livraison réelle.",
   "baseline_date": "2026-12-03"
 }
