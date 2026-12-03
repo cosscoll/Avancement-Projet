@@ -1057,5 +1057,42 @@
         "url": "https://github.com/cosscoll/testIA/blob/main/docs/RECETTE_IAGILE_TRANSFERT_2026-12-02.md"
       }
     ]
+  },
+  {
+    "id": "studio-ia-20261203T131316Z-conciergerie-incidents",
+    "started_at": "2026-12-03T13:13:16Z",
+    "ended_at": "2026-12-03T13:20:25.044Z",
+    "summary": "LIV-07 : laboratoire de six incidents Conciergerie, contrôle de reprise, registre de rotation et neuvième cas de recette métier. Bibliothèque enrichie ; Vercel READY exact SHA.",
+    "done": [
+      "Audit des pages et des documents publics. Les quinze procédures et sept registres privés préparés précédemment restent distincts, non vérifiés ni publiés dans ce sprint.",
+      "Laboratoire fictif de six incidents : coordination, ménage, accès, linge, anomalie technique (professionnel habilité), arrivée avancée. Six étapes obligatoires, refus de sauts, contrôle non conforme et réouverture invalidant les preuves, journal exportable et confirmation avant effacement.",
+      "Registre de rotation : états incohérents et types non booléens refusés, aucun CSV d'état invalide. Liens depuis fiche pack, P01 et atelier des décisions. Commit 638698f90865b178c2912a79d40caccafae937f1.",
+      "Itération : saturation à 200 lignes rebloque la disponibilité fictive et invalide les preuves. Commit fa9f215c7dfac4d5505d7651718071e71a87d45c.",
+      "Bibliothèque : 44 ressources (ajout incident et évaluation IAgile), neuvième cas dans grille métier, confirmation avant remise à zéro. Commit final 5c783907f7e4e75bc7ae78e8a9aaea580b607aab.",
+      "398 contrôles cumulés ciblés sur code exact, adaptateurs V8 read-only fs/vm et DOM simulé. Suite manuelle enrichie ; aucun appel de fournisseur IA. Vercel READY production exact SHA final. Rapport LIV-07, README et CONTROL actualisés."
+    ],
+    "blockers": [
+      "Échec de résolution DNS du domaine public depuis le conteneur : aucun rendu réel, téléchargement natif ou suite globale Node sur clone attestés. Tests simulés uniquement.",
+      "Aucun professionnel ou utilisateur réel sollicité. Les 15 procédures et 7 registres intégraux restent à relire, tester sur logiciels réels et valider métier. Aucune vente ni autorisation opérationnelle."
+    ],
+    "next": "Approfondir les projets pratiques des formations IAgile ; poursuivre recette UX/UI, sécurité et clé/coffre sur testIA, en préservant les acquis. Aucun paiement, automation ou API payante.",
+    "links": [
+      {
+        "label": "Atelier incidents",
+        "url": "https://testia-unifie.vercel.app/univers/procedures/atelier-incidents.html"
+      },
+      {
+        "label": "Pack",
+        "url": "https://testia-unifie.vercel.app/univers/procedures/pack-conciergerie.html"
+      },
+      {
+        "label": "Commit final",
+        "url": "https://github.com/cosscoll/testIA/commit/5c783907f7e4e75bc7ae78e8a9aaea580b607aab"
+      },
+      {
+        "label": "Rapport",
+        "url": "https://github.com/cosscoll/testIA/blob/main/docs/RECETTE_CONCIERGERIE_INCIDENTS_2026-12-03.md"
+      }
+    ]
   }
 ]
