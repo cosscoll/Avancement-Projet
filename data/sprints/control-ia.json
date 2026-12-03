@@ -6156,5 +6156,90 @@
       "Les compteurs de tête restent globaux et les plans séparés ; le filtre ne réduit pas le nombre de lignes initialement créées dans le DOM."
     ],
     "next": "Confirmer la recette V166, puis améliorer le traitement des missions en échec et le suivi des preuves."
+  },
+  {
+    "schema_version": 2,
+    "id": "control-ia-20261203-1313-mission-recovery-v167",
+    "started_at": "2026-12-03T13:13:22Z",
+    "ended_at": "2026-12-03T13:15:31Z",
+    "summary": "CONTROL 73 : déclaration d'échec, motif obligatoire, reprise manuelle et validation de preuve pour les plans. V167 sur main ; 887/887 tests natifs.",
+    "objectives": [
+      {
+        "before": "L'état échec n'était pas disponible dans l'éditeur principal.",
+        "after": "Échec explicite, interdiction de valider directement une mission échouée, reprise par état intermédiaire.",
+        "acceptance": "Motif obligatoire, étapes dépendantes bloquées, validation du résultat et de la preuve pour les plans."
+      }
+    ],
+    "done": [
+      "État échec accessible dans les missions et visible dans le plan.",
+      "Parcours de reprise et message d'explication ; règle commune aux interfaces locales.",
+      "5 contrôles ciblés et 887 tests natifs réussis.",
+      "Cahier TPE V1.56, cache PWA V167 et tests navigateur ajoutés.",
+      "V166 : correction des sept tests confirmée par la recette native et Chromium."
+    ],
+    "blockers": [
+      "Le motif reste modifiable, pas de journal immuable des incidents ; aucune preuve externe certifiée."
+    ],
+    "quality": {
+      "ci": "verified",
+      "real_browser_verified": true,
+      "checks_run": [
+        "5 contrôles ciblés et syntaxe JavaScript",
+        "CONTROL IA — Recette navigateur Chromium 47113946953 : in_progress",
+        "Public sites — post-deploy proof 47113834693 : in_progress",
+        "CONTROL IA — Recette navigateur Chromium 47113834638 : success",
+        "CONTROL — Qualité et régressions 47113834680 : success",
+        "pages build and deployment 47113831923 : success"
+      ],
+      "checks_passed": [
+        "887/887 tests natifs",
+        "CONTROL IA — Recette navigateur Chromium",
+        "CONTROL — Qualité et régressions",
+        "pages build and deployment"
+      ],
+      "checks_failed": [],
+      "limitations": [
+        "Validation manuelle des preuves de plan uniquement ; pas d'exécution réelle des fournisseurs ni de journal d'incidents immuable.",
+        "Aucune dépense ou nouvelle automatisation."
+      ]
+    },
+    "deliverables": [
+      {
+        "name": "Reprise des missions en échec V167",
+        "kind": "code",
+        "stage": "deployed",
+        "repository": "cosscoll/Avancement-Projet",
+        "ref": "fedd3c4c329c72a55fbec7578072d5a7105e9cbc",
+        "url": "https://github.com/cosscoll/Avancement-Projet/commit/fedd3c4c329c72a55fbec7578072d5a7105e9cbc",
+        "online_url": "https://cosscoll.github.io/Avancement-Projet/",
+        "online_verified_at": null
+      }
+    ],
+    "links": [
+      {
+        "label": "CONTROL IA — Recette navigateur Chromium",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/47113946953"
+      },
+      {
+        "label": "Public sites — post-deploy proof",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/47113834693"
+      },
+      {
+        "label": "CONTROL IA — Recette navigateur Chromium",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/47113834638"
+      },
+      {
+        "label": "CONTROL — Qualité et régressions",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/47113834680"
+      },
+      {
+        "label": "pages build and deployment",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/47113831923"
+      }
+    ],
+    "critique": [
+      "La reprise ne lance pas un fournisseur. Le compte rendu d'échec peut être remplacé lors de la correction ; une traçabilité distincte serait utile."
+    ],
+    "next": "Confirmer la recette V167 puis améliorer la conservation des preuves et des incidents."
   }
 ]
