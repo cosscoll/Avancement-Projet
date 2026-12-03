@@ -246,13 +246,20 @@ try{
  log('Simple & Humain: sixteen management routes render their actual content with the common palette');
  // Isolated fixture: the manager history and response must never widen the selected scope.
  const managerBefore=await js("localStorage.getItem('control-command-v1')");
- await js("(()=>{const d=JSON.parse(localStorage.getItem('control-command-v1')||'{}');d.actions=[{id:'manager-blocked',project:'ucp',title:'Blocage test CONTROL',status:'blocked',priority:'Normale'},{id:'manager-other',project:'iagile',title:'PRIVATE-OTHER-PROJECT',status:'blocked'}];d.messages=[{id:'manager-private',project:'iagile',role:'assistant',text:'PRIVATE-OTHER-HISTORY',at:new Date().toISOString()}];localStorage.setItem('control-command-v1',JSON.stringify(d));location.hash='#/control/manager?project=ucp'})()");
+ await js("(()=>{const d=JSON.parse(localStorage.getItem('control-command-v1')||'{}');d.actions=[{id:'manager-blocked',project:'ucp',title:'Blocage test CONTROL',status:'blocked',priority:'Normale'},{id:'manager-other',project:'iagile',title:'PRIVATE-OTHER-PROJECT',status:'blocked'}];d.missions=[{id:'manager-proof',project:'ucp',title:'Preuve de recette absente',status:'done',result:'PRIVATE-RESULT'},{id:'manager-incident',project:'ucp',title:'Incident de recette',status:'error',result:'PRIVATE-INCIDENT',missionHistory:{entries:[{status:'error',result:'PRIVATE-HISTORY',proof:''}],omitted:0}},{id:'manager-other-mission',project:'iagile',title:'PRIVATE-OTHER-MISSION',status:'review'}];d.messages=[{id:'manager-private',project:'iagile',role:'assistant',text:'PRIVATE-OTHER-HISTORY',at:new Date().toISOString()}];localStorage.setItem('control-command-v1',JSON.stringify(d));location.hash='#/control/manager?project=ucp'})()");
  await ready(()=>js("document.querySelector('#c-project')?.value==='ucp'"),10000)();
  assert.doesNotMatch(await js("document.querySelector('#c-messages').textContent"),/PRIVATE-OTHER-HISTORY/);
  await js("document.querySelector('[data-manager-question=\"Mes blocages\"]').click()");
  assert.match(await js("document.querySelector('#c-messages').textContent"),/Blocage test CONTROL/);
  assert.doesNotMatch(await js("document.querySelector('#c-messages').textContent"),/PRIVATE-OTHER/);
  assert.equal(await js("!!document.querySelector('#c-messages a[href=\"#/control/inbox?task=manager-blocked&project=ucp\"]')"),true);
+ await js("document.querySelector('[data-manager-question=\"Mes preuves manquantes\"]').click()");
+ assert.match(await js("document.querySelector('#c-messages').textContent"),/Preuve de recette absente/);
+ assert.equal(await js("!!document.querySelector('#c-messages a[href=\"#/control/missions?mission=manager-proof\"]')"),true);
+ await js("document.querySelector('[data-manager-question=\"Mes incidents de missions\"]').click()");
+ assert.match(await js("document.querySelector('#c-messages').textContent"),/Incident de recette/);
+ assert.doesNotMatch(await js("document.querySelector('#c-messages').textContent"),/PRIVATE-RESULT|PRIVATE-INCIDENT|PRIVATE-HISTORY|PRIVATE-OTHER/);
+ log('CONTROL 75: manager proof and incident shortcuts preserve project scope and private details');
  await js("document.querySelector('#c-ask input').value='Mes tâches IAgile';document.querySelector('#c-ask').requestSubmit()");
  assert.match(await js("document.querySelector('#c-answer-status').textContent"),/autre projet/);
  await js("document.querySelector('[data-act=\"brief\"]').click()");

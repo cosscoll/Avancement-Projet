@@ -1,5 +1,9 @@
 # CONTROL — Cahier des charges TPE : priorités entrepreneur
-_Mise à jour : 2 décembre 2026 · version de travail 1.57 · ciblage indépendants et équipes de 2 à 10 personnes_
+_Mise à jour : 2 décembre 2026 · version de travail 1.58 · ciblage indépendants et équipes de 2 à 10 personnes_
+
+## CONTROL 75 — Priorités, incidents et preuves dans le chef de projet (3 décembre 2026)
+
+Le chef de projet central signale les missions en échec, les suivis et preuves incomplets et les approbations de plan absentes. Deux raccourcis donnent accès aux preuves manquantes et aux incidents conservés, avec lien exact vers chaque mission. Les anciens états en échec sont comptés sans les assimiler à des incidents distincts. Aucun extrait de résultat, motif ou URL de preuve n'est repris dans la réponse. Le périmètre sélectionné et la lecture seule restent obligatoires. Les preuves ne sont pas certifiées ; l'historique borné ne reconstitue pas les états supprimés. PWA v169, tests ajoutés ; recette à confirmer.
 
 ## CONTROL 74 — Historique local des incidents et preuves (3 décembre 2026)
 

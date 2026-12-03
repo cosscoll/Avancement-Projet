@@ -66,3 +66,28 @@ test('manager differentiates failed, active and review missions, filters provide
  const active=core.managerRead('Qui travaille sur les missions ?',fixture,'a');assert.match(active.text,/Active Gemini/);assert.doesNotMatch(active.text,/Failed Claude|Review Claude|SECRET/);
  for(const q of ['Crée une tâche','Supprime une mission','Lance Claude','Synchronise les projets'])assert.equal(core.managerRead(q,fixture,'a').kind,'refused');
 });
+
+test('manager prioritizes failed missions and missing proof without revealing result or evidence text',()=>{
+ const core=frame.window.CONTROL_OPERATOR_CORE;
+ const fixture={...data,actions:[],missions:[
+ {id:'failed',project:'a',title:'Incident local',status:'error',provider:'Claude',result:'SECRET-INCIDENT',missionHistory:{entries:[{status:'error',result:'SECRET-PAST',proof:''}],omitted:0}},
+ {id:'review',project:'a',title:'Livrable à vérifier',status:'review',result:'SECRET-RESULT'},
+ {id:'done',project:'a',title:'Livrable sans preuve',status:'done',result:'OK'},
+ {id:'approved',project:'a',title:'Plan validé',status:'done',planId:'p',result:'OK',evidence:'SECRET-PROOF',evidenceApproved:true},
+ {id:'other',project:'b',title:'SECRET-OTHER',status:'error'}]};
+ const p=core.managerRead('Mes priorités',fixture,'a');assert.ok(p.text.indexOf('Incident local')<p.text.indexOf('Livrable à vérifier'));assert.match(p.text,/Livrable sans preuve/);assert.doesNotMatch(p.text,/SECRET|Plan validé/);
+ const proof=core.managerRead('Mes preuves manquantes',fixture,'a');assert.match(proof.text,/Livrable sans preuve/);assert.match(proof.text,/Livrable à vérifier/);assert.doesNotMatch(proof.text,/SECRET|Plan validé|Incident local/);assert.ok(proof.links.some(l=>l.href==='#/control/missions?mission=done'));
+ const incident=core.managerRead('Mes incidents de missions',fixture,'a');assert.match(incident.text,/Incident local/);assert.match(incident.text,/1 état\(s\) en échec/);assert.doesNotMatch(incident.text,/SECRET/);
+ assert.match(core.managerRead('Missions en échec',fixture,'a').text,/Incident local/);
+});
+test('manager distinguishes historical failed states, malformed history and missing plan approval',()=>{
+ const core=frame.window.CONTROL_OPERATOR_CORE;
+ const fixture={...data,actions:[],missions:[
+ {id:'resolved',project:'a',title:'Incident résolu',status:'done',result:'ok',proofUrl:'https://example.org/private',missionHistory:{entries:[{status:'error',result:'PRIVATE',proof:''},{status:'done',result:'ok',proof:'PRIVATE'}],omitted:3}},
+ {id:'malformed',project:'a',title:'Historique illisible',status:'todo',missionHistory:{entries:[null],omitted:0}},
+ {id:'plan',project:'a',title:'Approbation absente',status:'done',planId:'p',result:'ok',evidence:'PRIVATE',evidenceApproved:false}]};
+ const answer=core.managerRead('Mes incidents',fixture,'a');assert.match(answer.text,/Incident résolu/);assert.match(answer.text,/Historique illisible/);assert.match(answer.text,/3 état\(s\) ancien\(s\)/);assert.doesNotMatch(answer.text,/PRIVATE|example.org/);
+ const proofs=core.managerRead('Mes preuves manquantes',fixture,'a');assert.match(proofs.text,/Approbation absente/);assert.doesNotMatch(proofs.text,/Incident résolu|PRIVATE/);
+ assert.equal(core.managerRead('Mes preuves manquantes',fixture,'missing').ok,false);
+ assert.equal(core.managerRead('Supprime une preuve',fixture,'a').ok,false);
+});

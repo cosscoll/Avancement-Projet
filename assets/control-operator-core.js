@@ -197,6 +197,18 @@ function managerScope(input,projects,selected=''){
 function managerHistory(messages,scope){
  return arr(messages).filter(m=>m&&typeof m.text==='string'&&['user','assistant'].includes(m.role)&&(m.project||'')===scope).slice(-12);
 }
+// Read-only metadata: do not surface incident narratives, proof URLs or historical
+// result excerpts in the manager answer, even for a selected project.
+function managerMissionFacts(m){
+ const present=v=>typeof v==='string'&&!!v.trim();
+ const proof=present(m.planId?m.evidence:m.proofUrl);
+ const result=present(m.result),approved=!!m.planId&&m.status==='done'&&m.evidenceApproved===true&&proof&&result;
+ const history=m.missionHistory;
+ const usable=history&&Array.isArray(history.entries)&&history.entries.length<=12&&Number.isSafeInteger(history.omitted)&&history.omitted>=0&&history.entries.every(e=>e&&['todo','doing','review','error','done','unknown'].includes(e.status)&&typeof e.result==='string'&&typeof e.proof==='string');
+ return {proof,result,approved,needsProof:['review','done'].includes(m.status)&&(!proof||!result||!!m.planId&&!approved),
+  failedStates:usable?history.entries.filter(e=>e.status==='error').length:0,
+  omitted:usable?history.omitted:0,historyUnavailable:history!==undefined&&!usable};
+}
 function managerRead(input,data={},selected='',now=new Date()){
  const resolved=managerScope(input,data.projects,selected);
  if(!resolved.ok)return {...resolved,kind:'refused',links:[]};
@@ -207,20 +219,34 @@ function managerRead(input,data={},selected='',now=new Date()){
  const missions=arr(data.missions).filter(x=>scoped(x)&&title(x));
  const day=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
  const due=x=>typeof x.due==='string'&&validateDate(x.due+'T00:00')?x.due:'';
- const rank=x=>x.kind==='mission'?3:due(x)&&due(x)<day?0:due(x)===day?1:x.priority==='Critique'?2:x.priority==='Haute'?4:due(x)?5:6;
+ const rank=x=>x.kind==='mission'?(x.status==='error'?2.5:3):due(x)&&due(x)<day?0:due(x)===day?1:x.priority==='Critique'?2:x.priority==='Haute'?4:due(x)?5:6;
  const sort=rows=>rows.slice().sort((a,b)=>rank(a)-rank(b)||(due(a)||'9999').localeCompare(due(b)||'9999')||String(a.title).localeCompare(String(b.title),'fr'));
  const label=x=>projects.find(p=>p.id===x.project)?.name||'Sans projet associé';
  const target=(x,kind)=>{const list=kind==='mission'?arr(data.missions):arr(data.actions);if(typeof x.id!=='string'||!x.id||list.filter(v=>v?.id===x.id).length!==1)return null;return {label:trim(x.title,100),href:'#/control/'+(kind==='mission'?'missions?mission=':'inbox?task=')+encodeURIComponent(x.id)+(kind==='action'&&scope?'&project='+encodeURIComponent(scope):'')};};
- const line=x=>'• '+trim(x.title,110)+' — '+label(x)+(x.kind==='mission'?' · '+(x.status==='error'?'Échec signalé':x.status==='review'?'Résultat à vérifier':statuses[x.status]||'État inconnu')+(x.provider?' · '+trim(x.provider,40):''):(x.status==='blocked'?' · Bloquée':x.status==='review'?' · À vérifier':'')+(x.priority?' · '+x.priority:'')+(due(x)?' · '+due(x):''));
+ const facts=m=>managerMissionFacts(m);
+ const detail=x=>{const f=facts(x);if(x.status==='error')return ' · Examiner le blocage puis reprendre manuellement';if(x.status==='review')return ' · '+(!f.result?'Compte rendu manquant':!f.proof?'Preuve manquante':'Relire le résultat et la preuve');if(x.status==='done'&&f.needsProof)return ' · '+(!f.result?'Compte rendu manquant':!f.proof?'Preuve manquante':'Approbation du plan manquante');return ''};
+ const line=x=>'• '+trim(x.title,110)+' — '+label(x)+(x.kind==='mission'?' · '+(x.status==='error'?'Échec signalé':x.status==='review'?'Résultat à vérifier':statuses[x.status]||'État inconnu')+(x.provider?' · '+trim(x.provider,40):'')+detail(x):(x.status==='blocked'?' · Bloquée':x.status==='review'?' · À vérifier':'')+(x.priority?' · '+x.priority:'')+(due(x)?' · '+due(x):''));
  const rows=(items,heading,empty,extra='')=>({ok:true,scope,kind:'read',text:(items.length?heading+' ('+items.length+') :\n'+items.slice(0,8).map(line).join('\n')+(items.length>8?'\n'+(items.length-8)+' autre(s) élément(s) non affiché(s).':''):empty)+extra+'\nSource : données locales enregistrées ; aucun suivi externe en direct.',links:items.slice(0,8).map(x=>target(x,x.kind||'action')).filter(Boolean)});
  const blocked=/\b(?:blocages?|bloquees?|bloques?|problemes?|obstacles?)\b/.test(q);
  if(blocked)return rows(sort(actions.filter(x=>x.status==='blocked').map(x=>({...x,kind:'action'})).concat(missions.filter(x=>x.status==='error').map(x=>({...x,kind:'mission'})))),'Blocages signalés localement','Aucune tâche bloquée ni mission en échec enregistrée dans ce périmètre. Cela ne prouve pas l’absence de problème.','\nLes priorités critiques ne sont pas automatiquement des blocages.');
- if(/\b(?:priorites?|urgences?|prochaines? actions?|quoi faire)\b/.test(q))return rows(sort(actions.map(x=>({...x,kind:'action'})).concat(missions.filter(x=>x.status==='review').map(x=>({...x,kind:'mission'})))),'Priorités locales','Aucune priorité locale enregistrée dans ce périmètre.');
+ if(/\b(?:priorites?|urgences?|prochaines? actions?|quoi faire)\b/.test(q))return rows(sort(actions.map(x=>({...x,kind:'action'})).concat(missions.filter(x=>x.status==='review'||x.status==='error'||x.status==='done'&&facts(x).needsProof).map(x=>({...x,kind:'mission'})))),'Priorités locales','Aucune priorité locale enregistrée dans ce périmètre.');
  if(/\b(?:retard|retards)\b/.test(q))return rows(sort(actions.filter(x=>due(x)&&due(x)<day)),'Tâches en retard','Aucune tâche en retard enregistrée.');
  if(/\b(?:aujourd hui|aujourd'hui|ce jour)\b/.test(q)&&/\b(?:taches?|actions?|echeances?)\b/.test(q))return rows(sort(actions.filter(x=>due(x)===day)),'Tâches dues aujourd’hui','Aucune tâche due aujourd’hui enregistrée.');
+ if(/\b(?:preuves?|justificatifs?|incidents?|historique des missions?)\b/.test(q)){
+  const provider=['ChatGPT','Claude','Gemini','Codex'].filter(p=>words(input).includes(words(p)));
+  const pool=missions.filter(x=>!provider.length||provider.some(p=>fold(x.provider)===fold(p)));
+  const incident=/\b(?:incidents?|historique)\b/.test(q);
+  if(incident){
+   const affected=pool.filter(m=>m.status==='error'||facts(m).failedStates>0||facts(m).historyUnavailable);
+   const total=affected.reduce((n,m)=>n+facts(m).failedStates,0),omitted=affected.reduce((n,m)=>n+facts(m).omitted,0);
+   return rows(sort(affected.map(x=>({...x,kind:'mission'}))),'Missions avec incidents ou historique indisponible','Aucun incident identifiable dans les états conservés.','\n'+total+' état(s) en échec conservé(s), pas nécessairement autant d’incidents distincts. '+omitted+' état(s) ancien(s) retiré(s) dans ces historiques. Les motifs et preuves restent dans la fiche mission.');
+  }
+  const candidates=pool.filter(m=>facts(m).needsProof);
+  return rows(sort(candidates.map(x=>({...x,kind:'mission'}))),'Missions dont le suivi ou la preuve est à compléter','Aucune preuve manquante identifiable parmi les missions à vérifier ou terminées.','\nLa présence d’une preuve ou d’une approbation déclarée ne certifie pas sa validité. Les contenus privés restent dans la fiche mission.');
+ }
  if(/\b(?:missions?|quelle ia|quelles ia|qui travaille|agents?)\b/.test(q)){
   const provider=['ChatGPT','Claude','Gemini','Codex'].filter(p=>words(input).includes(words(p)));
-  const filter=/\b(?:a verifier|validation|validations)\b/.test(q)?'review':/\b(?:en cours|travaille|travaillent)\b/.test(q)?'doing':/\b(?:termines?|terminees?|validees?|valides?)\b/.test(q)?'done':null;
+  const filter=/\b(?:en echec|echouees?|echoues?)\b/.test(q)?'error':/\b(?:a verifier|validation|validations)\b/.test(q)?'review':/\b(?:en cours|travaille|travaillent)\b/.test(q)?'doing':/\b(?:termines?|terminees?|validees?|valides?)\b/.test(q)?'done':null;
   const selectedMissions=missions.filter(x=>(!provider.length||provider.some(p=>fold(x.provider)===fold(p)))&&(!filter||x.status===filter));
   return rows(selectedMissions.map(x=>({...x,kind:'mission'})),'Missions déclarées'+(filter?' · '+statuses[filter]:'')+(provider.length?' · '+provider.join(', '):''),'Aucune mission enregistrée correspondant à cette demande.','\n« En cours » reste un état déclaratif, pas une preuve d’activité en direct.');
  }
