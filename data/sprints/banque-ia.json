@@ -1127,5 +1127,39 @@
         "url": "https://github.com/cosscoll/testIA/blob/main/docs/RECETTE_IAGILE_PROJETS_PRATIQUES_2026-12-03.md"
       }
     ]
+  },
+  {
+    "id": "studio-ia-20261203T133615Z-audit-yahya-coffre",
+    "started_at": "2026-12-03T13:36:15Z",
+    "ended_at": "2026-12-03T13:41:50.032Z",
+    "summary": "Audit transversal ciblé : Yahya, Contact, état réel du coffre. Deux commits et 267 contrôles ciblés simulés ; Vercel READY au SHA exact.",
+    "done": [
+      "Yahya : consentement avant contrôle GET ou envoi POST, annulation des requêtes à fermeture/reset/retrait selon leur nature, réponses tardives ignorées. Retrait efface dialogue local sans promettre effacement chez fournisseur. Délai health 8 s, réponse 32 s ; lien hors IA disponible. Prompt actualisé pour les onze offres, nouveaux essais Conciergerie et IAgile.",
+      "API : accord déclaratif obligatoire, Content-Type JSON obligatoire, contexte limité aux routes connues. Barrière tarifaire existante préservée, aucun fournisseur activé ni sollicité réellement.",
+      "Contact : champs sans noms et CSP existante, copie désactivée avant JS, ancienne copie manuelle retirée à modification et réponses de presse-papiers tardives ignorées.",
+      "Coffre : état 3D absent/invalide ou ouverture non confirmée bloque la révélation interactive, liens statiques maintenus. Statut d'attente au lieu d'ouverture non vérifiée. Cinq étiquettes, modèle 3D, charte et paiement non ouvert préservés. Panneau Yahya : confidentialité disponible et défilement sur petit écran.",
+      "247 assertions des contrats API/coffre et 20 contrôles UI réussis via code exact, adaptateurs V8/DOM simulé, fournisseur fictif. Suite manuelle enrichie. 12 fichiers distincts modifiés ou créés, commits a0ed4f1c76512ce090a10b008011a18714fa7c5a et fc3f1ddc4ba21f865d6edfd8285029e9e8c6ccd2.",
+      "Vercel production READY au SHA final confirmé ; documentation et CONTROL actualisés."
+    ],
+    "blockers": [
+      "Recette ciblée simulée ; pas de navigation réelle, test WebGL physique, suite native complète ni vérification de la pertinence réelle du LLM. L'accord serveur est déclaratif, les requêtes déjà transmises et copies système ne peuvent être annulées rétroactivement.",
+      "Contrôle tarifaire existant ne garantit pas l'absence de frais globaux ou une protection anti-abus distribuée. Aucun achat, compte, fournisseur ou automation activés.",
+      "Validation des contenus privés, droits, observations humaines, fiscalité, support et paiement restent à décider."
+    ],
+    "next": "Effectuer un audit ciblé des parcours compte/sélection/commande et des contrats de sécurité ; corriger les défauts autonomes et préparer une recette réelle distincte. Ne pas ouvrir de paiement ni activer un fournisseur.",
+    "links": [
+      {
+        "label": "Studio IA",
+        "url": "https://testia-unifie.vercel.app/"
+      },
+      {
+        "label": "Commit final",
+        "url": "https://github.com/cosscoll/testIA/commit/fc3f1ddc4ba21f865d6edfd8285029e9e8c6ccd2"
+      },
+      {
+        "label": "Audit",
+        "url": "https://github.com/cosscoll/testIA/blob/main/docs/AUDIT_TRANSVERSAL_YAHYA_COFFRE_2026-12-03.md"
+      }
+    ]
   }
 ]
