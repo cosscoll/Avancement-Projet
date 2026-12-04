@@ -2,7 +2,7 @@
   "id": "banque-ia",
   "name": "Banque Outils IA",
   "short": "Business 02",
-  "description": "Studio IA (testIA) : 11 offres, 45 ressources, ateliers et projets pratiques. Audit catalogue et liens locaux sur 57 pages, compteurs dynamiques, recherche multi-termes, repli sans JS et accès direct à cinq projets. Recette réelle et commercialisation à valider.",
+  "description": "Studio IA (testIA) : 11 offres, 45 ressources. Navigation de bibliothèque sans rechargement, recherche et focus améliorés ; 88 contrôles Chromium réels sur fixture et 17 Node natifs (DOM simulé). Recette publique et validation commerciale à faire.",
   "status": "Développement",
   "objectives": [
     {
@@ -63,6 +63,10 @@
         },
         {
           "name": "Audit statique : 57 pages, 1 620 références locales, 554 assertions ciblées et accès direct aux projets",
+          "done": true
+        },
+        {
+          "name": "Navigation bibliothèque : 88 contrôles Chromium sur fixture et 17 Node natifs ; empreintes Git identiques",
           "done": true
         }
       ]
@@ -225,7 +229,7 @@
     },
     {
       "title": "Périmètre unifié à respecter",
-      "description": "testIA exclusivement. Audit des références locales et des parcours effectué. Priorité à la recette navigateur réelle et à la validation humaine des contenus privés. Aucune vente, fournisseur ni automation activés.",
+      "description": "testIA exclusivement. Recette ciblée réelle du moteur de bibliothèque sur fixture, preuve d'identité des fichiers. Site public et parcours complets non testés, poursuivre preuves natives ciblées et validation humaine. Aucun paiement, API payante ou automation activé.",
       "level": "warning"
     }
   ],
@@ -236,6 +240,6 @@
       "state": "pending"
     }
   ],
-  "baseline_source": "04/12/2026 — testIA main 6118ab8258f3596fceb3083e4ee174dbdea97346, Vercel production READY même SHA. Audit par lots de 57 pages et 1 620 références locales, 192 fragments intra-lots dont six dynamiques ; 554 assertions ciblées sur adaptateurs V8/DOM simulé (209 intégrité, 335 guide/coffre, 10 moteur audit). Aucun fichier cible manquant ni doublon ID détecté. Liens externes, fragments entre lots et recette navigateur réelle non vérifiés.",
+  "baseline_source": "04/12/2026 — testIA main 7cdc9072bc318063a428051e7f3a17ac645a5a7d, Vercel production READY même SHA. Chromium réel 88 contrôles sur fixture synthétique à 320/390/768/1440, history adapté, CSS de fixture. Node 22.16 17 assertions sur DOM simulé ; blobs exacts vérifiés. DNS GitHub/Vercel bloqué ; aucune recette du site public.",
   "baseline_date": "2026-12-04"
 }
