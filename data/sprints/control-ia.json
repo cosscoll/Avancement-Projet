@@ -6499,5 +6499,90 @@
       "Les historiques perdus ou non datés ne sont pas reconstructibles. Les approbations et preuves restent déclaratives, pas des vérifications externes."
     ],
     "next": "Confirmer la recette V170 puis renforcer le suivi des objectifs et la préparation de la V1."
+  },
+  {
+    "schema_version": 2,
+    "id": "control-ia-20261204-0831-goal-next-actions-v171",
+    "started_at": "2026-12-04T08:31:14Z",
+    "ended_at": "2026-12-04T08:32:51Z",
+    "summary": "CONTROL 77 : recommandations de suivi par critère, priorité aux incohérences et blocages, navigation exacte vers tâche liée. V171 sur main ; 897/897 tests natifs.",
+    "objectives": [
+      {
+        "before": "Les états des tâches et critères étaient présentés séparément sans prochaine action explicite.",
+        "after": "Recommandations classées, navigation exacte et intégration au bilan objectif.",
+        "acceptance": "Distinguer validation du critère et clôture de tâche, ne créer aucune tâche automatiquement ni sur lien ambigu."
+      }
+    ],
+    "done": [
+      "Sept situations de suivi distinguées et ordonnées par priorité.",
+      "Accès au critère exact et lien direct vers tâche identifiée dans son projet.",
+      "Recommandations intégrées au bilan local ; consentement de partage inchangé.",
+      "Cinq contrôles ciblés et 897 tests natifs réussis ; scénario Chromium ajouté.",
+      "Cahier TPE V1.60, PWA V171 ; recette publique V170 confirmée."
+    ],
+    "blockers": [
+      "Les recommandations sont déterministes et locales, pas une validation externe ni une recette de tous les critères V1."
+    ],
+    "quality": {
+      "ci": "verified",
+      "real_browser_verified": true,
+      "checks_run": [
+        "5 contrôles ciblés et syntaxe JavaScript",
+        "CONTROL IA — Recette navigateur Chromium 47298574689 : in_progress",
+        "Public sites — post-deploy proof 47298499939 : in_progress",
+        "CONTROL — Qualité et régressions 47298500017 : success",
+        "CONTROL IA — Recette navigateur Chromium 47298499932 : success",
+        "pages build and deployment 47298497678 : success"
+      ],
+      "checks_passed": [
+        "897/897 tests natifs",
+        "CONTROL — Qualité et régressions",
+        "CONTROL IA — Recette navigateur Chromium",
+        "pages build and deployment"
+      ],
+      "checks_failed": [],
+      "limitations": [
+        "Pas de certification des preuves, ni correction automatique des liens incohérents.",
+        "Aucune dépense ou nouvelle automatisation."
+      ]
+    },
+    "deliverables": [
+      {
+        "name": "Recommandations de suivi des objectifs V171",
+        "kind": "code",
+        "stage": "deployed",
+        "repository": "cosscoll/Avancement-Projet",
+        "ref": "385b5f7b0cb89f9c95a428d24be16768f6afa708",
+        "url": "https://github.com/cosscoll/Avancement-Projet/commit/385b5f7b0cb89f9c95a428d24be16768f6afa708",
+        "online_url": "https://cosscoll.github.io/Avancement-Projet/",
+        "online_verified_at": null
+      }
+    ],
+    "links": [
+      {
+        "label": "CONTROL IA — Recette navigateur Chromium",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/47298574689"
+      },
+      {
+        "label": "Public sites — post-deploy proof",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/47298499939"
+      },
+      {
+        "label": "CONTROL — Qualité et régressions",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/47298500017"
+      },
+      {
+        "label": "CONTROL IA — Recette navigateur Chromium",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/47298499932"
+      },
+      {
+        "label": "pages build and deployment",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/47298497678"
+      }
+    ],
+    "critique": [
+      "Les recommandations ne remplacent pas une validation humaine. Le rapprochement global avec les exigences V1 et les tests réels d'identité restent nécessaires."
+    ],
+    "next": "Confirmer la recette V171, puis établir une vue de préparation V1 fondée sur les critères, preuves disponibles et blocages réels."
   }
 ]
