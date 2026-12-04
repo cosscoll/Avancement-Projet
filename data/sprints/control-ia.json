@@ -6414,5 +6414,90 @@
       "Les preuves sont évaluées par présence déclarée, pas par inspection de leur contenu. La synthèse ne voit pas les historiques supprimés ni les comptes externes."
     ],
     "next": "Confirmer la recette V169 puis intégrer les indicateurs aux rapports de pilotage et au parcours de recette V1."
+  },
+  {
+    "schema_version": 2,
+    "id": "control-ia-20261204-0813-mission-report-v170",
+    "started_at": "2026-12-04T08:13:22Z",
+    "ended_at": "2026-12-04T08:15:09Z",
+    "summary": "CONTROL 76 : indicateurs de missions dans les rapports datés, calcul de preuves commun au chef de projet. V170 sur main ; 894/894 tests natifs.",
+    "objectives": [
+      {
+        "before": "Rapports sans compteur d'échecs, de preuves manquantes ni états historiques datés.",
+        "after": "Indicateurs actuels et datés séparés, suivi par projet et missions à examiner.",
+        "acceptance": "Périmètre exact, exclusion des états initiaux et dates futures, absence de contenu privé dans le rapport."
+      }
+    ],
+    "done": [
+      "Compteurs de missions en échec et de suivis incomplets, par projet et dans la synthèse.",
+      "États historiques datés et approbations déclarées distincts de l'état courant.",
+      "Calcul des preuves commun au chef de projet ; cinq contrôles ciblés et 894 tests natifs réussis.",
+      "Scénario Chromium ajouté ; cahier TPE V1.59 et PWA V170 ; recette V169 confirmée."
+    ],
+    "blockers": [
+      "Historique borné et non certifié ; objectifs et identité distante restent à approfondir."
+    ],
+    "quality": {
+      "ci": "verified",
+      "real_browser_verified": true,
+      "checks_run": [
+        "5 contrôles ciblés et syntaxe JavaScript",
+        "CONTROL IA — Recette navigateur Chromium 47295989584 : in_progress",
+        "CONTROL IA — Recette navigateur Chromium 47295911660 : success",
+        "Public sites — post-deploy proof 47295911690 : success",
+        "CONTROL — Qualité et régressions 47295911762 : success",
+        "pages build and deployment 47295909907 : success"
+      ],
+      "checks_passed": [
+        "894/894 tests natifs",
+        "CONTROL IA — Recette navigateur Chromium",
+        "Public sites — post-deploy proof",
+        "CONTROL — Qualité et régressions",
+        "pages build and deployment"
+      ],
+      "checks_failed": [],
+      "limitations": [
+        "Les états historiques ne sont pas un décompte d'incidents distincts ; les preuves sont déclaratives.",
+        "Les rapports ne couvrent que les projets identifiés. Aucune dépense ou nouvelle automatisation."
+      ]
+    },
+    "deliverables": [
+      {
+        "name": "Indicateurs de missions et rapports V170",
+        "kind": "code",
+        "stage": "deployed",
+        "repository": "cosscoll/Avancement-Projet",
+        "ref": "6eff6ef5a41df0e489124b47bf7a918b17fd54f1",
+        "url": "https://github.com/cosscoll/Avancement-Projet/commit/6eff6ef5a41df0e489124b47bf7a918b17fd54f1",
+        "online_url": "https://cosscoll.github.io/Avancement-Projet/",
+        "online_verified_at": null
+      }
+    ],
+    "links": [
+      {
+        "label": "CONTROL IA — Recette navigateur Chromium",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/47295989584"
+      },
+      {
+        "label": "CONTROL IA — Recette navigateur Chromium",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/47295911660"
+      },
+      {
+        "label": "Public sites — post-deploy proof",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/47295911690"
+      },
+      {
+        "label": "CONTROL — Qualité et régressions",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/47295911762"
+      },
+      {
+        "label": "pages build and deployment",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/47295909907"
+      }
+    ],
+    "critique": [
+      "Les historiques perdus ou non datés ne sont pas reconstructibles. Les approbations et preuves restent déclaratives, pas des vérifications externes."
+    ],
+    "next": "Confirmer la recette V170 puis renforcer le suivi des objectifs et la préparation de la V1."
   }
 ]
