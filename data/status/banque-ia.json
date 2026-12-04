@@ -2,7 +2,7 @@
   "id": "banque-ia",
   "name": "Banque Outils IA",
   "short": "Business 02",
-  "description": "Studio IA (testIA) : 11 offres, 45 ressources, ateliers et projets pratiques. Sélection comparative et reprise JSON, contrats compte/paiement/livraison/administration renforcés. Recette réelle et commercialisation à valider.",
+  "description": "Studio IA (testIA) : 11 offres, 45 ressources, ateliers et projets pratiques. Audit catalogue et liens locaux sur 57 pages, compteurs dynamiques, recherche multi-termes, repli sans JS et accès direct à cinq projets. Recette réelle et commercialisation à valider.",
   "status": "Développement",
   "objectives": [
     {
@@ -59,6 +59,10 @@
         },
         {
           "name": "Sélection comparative et contrats commerciaux renforcés : 240 assertions simulées, Vercel READY",
+          "done": true
+        },
+        {
+          "name": "Audit statique : 57 pages, 1 620 références locales, 554 assertions ciblées et accès direct aux projets",
           "done": true
         }
       ]
@@ -221,7 +225,7 @@
     },
     {
       "title": "Périmètre unifié à respecter",
-      "description": "testIA exclusivement. Sélection et contrats commerciaux renforcés ; priorité à la recette globale réelle, à la cohérence des parcours et aux validations humaines des produits privés. Aucune vente ni fournisseur activé.",
+      "description": "testIA exclusivement. Audit des références locales et des parcours effectué. Priorité à la recette navigateur réelle et à la validation humaine des contenus privés. Aucune vente, fournisseur ni automation activés.",
       "level": "warning"
     }
   ],
@@ -232,6 +236,6 @@
       "state": "pending"
     }
   ],
-  "baseline_source": "03/12/2026 — testIA main e0c388c128eefa11cd956a0d831ff95d773385b5, Vercel production READY même SHA. 240 assertions ciblées via V8/DOM simulé et adaptateur URL limité aux fixtures. DNS public inaccessible depuis le conteneur. Aucun compte, paiement ou livraison réelle.",
-  "baseline_date": "2026-12-03"
+  "baseline_source": "04/12/2026 — testIA main 6118ab8258f3596fceb3083e4ee174dbdea97346, Vercel production READY même SHA. Audit par lots de 57 pages et 1 620 références locales, 192 fragments intra-lots dont six dynamiques ; 554 assertions ciblées sur adaptateurs V8/DOM simulé (209 intégrité, 335 guide/coffre, 10 moteur audit). Aucun fichier cible manquant ni doublon ID détecté. Liens externes, fragments entre lots et recette navigateur réelle non vérifiés.",
+  "baseline_date": "2026-12-04"
 }
