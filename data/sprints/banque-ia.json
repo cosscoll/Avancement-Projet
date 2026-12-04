@@ -1198,5 +1198,42 @@
         "url": "https://github.com/cosscoll/testIA/blob/main/docs/RECETTE_SELECTION_COMMERCE_2026-12-03.md"
       }
     ]
+  },
+  {
+    "id": "studio-ia-20261204T081318Z-audit-catalogue-liens",
+    "started_at": "2026-12-04T08:13:18Z",
+    "ended_at": "2026-12-04T08:23:36.078Z",
+    "summary": "Audit global du catalogue et des références locales : 57 pages, 1 620 références, 554 assertions ciblées ; compteurs dynamiques et accès direct à cinq projets. Trois commits, Vercel READY exact SHA.",
+    "done": [
+      "Bibliothèque : correction des anciens compteurs 6/19/12 vers 7/24/14, total 45 ; calcul dynamique, recherche multi-termes insensible aux accents et à l'ordre. Repli statique 45 ressources et 11 fiches/11 exemples sans JavaScript. Commit ffaeabfc7669c417038046fbe6d381faf8aef654.",
+      "Audit par lots des 57 pages HTML du dépôt : 1 620 références locales littérales, aucun fichier cible manquant ni ID dupliqué détecté. 192 fragments intra-lots, dont six sélecteurs dynamiques IAgile ; fragments inter-lots et liens externes non vérifiés.",
+      "Accès aux incidents Conciergerie et quatre dossiers IAgile depuis guide de choix et premier écran produit, sans supprimer les anciennes démonstrations. 335 assertions guide/coffre. Commit 8ab3e2c9219d90624fbba75c47dd02908507dbaf.",
+      "Script manuel audit-local-links.cjs et tests de son moteur sur 10 assertions ; mode --strict pour les fragments non reconnus. Intégrité catalogue finale 209 contrôles. Total 554 assertions ciblées sur adaptateurs V8/DOM simulé, pas suite native intégrale. Commit final 6118ab8258f3596fceb3083e4ee174dbdea97346.",
+      "Vercel production READY au SHA final exact ; rapport et CONTROL actualisés."
+    ],
+    "blockers": [
+      "Limite d'appels du connecteur contournée par lots. Audit statique regex : ne couvre pas HTML généré, CSS url(), srcset, fetch, liens externes ou toutes les ancres inter-lots. Script manuel complet créé mais pas exécuté sur clone natif.",
+      "Recette navigateur réelle, performance WebGL, accessibilité et essais physiques non attestés. Les ateliers interactifs peuvent nécessiter JS même avec liens statiques.",
+      "Validation humaine, droits des contenus privés, prix, support et commercialisation à réaliser. Aucun achat ni fournisseur activés."
+    ],
+    "next": "Réduire le blocage de recette réelle : établir un relevé de preuves navigateur, exécuter les contrôles natifs si environnement accessible et corriger les écarts. Vérifier les contenus et conditions de lancement sans activer paiements, API payantes ni automations.",
+    "links": [
+      {
+        "label": "Bibliothèque",
+        "url": "https://testia-unifie.vercel.app/ressources.html"
+      },
+      {
+        "label": "Catalogue",
+        "url": "https://testia-unifie.vercel.app/catalogue.html"
+      },
+      {
+        "label": "Commit final",
+        "url": "https://github.com/cosscoll/testIA/commit/6118ab8258f3596fceb3083e4ee174dbdea97346"
+      },
+      {
+        "label": "Rapport",
+        "url": "https://github.com/cosscoll/testIA/blob/main/docs/RECETTE_COHERENCE_CATALOGUE_2026-12-04.md"
+      }
+    ]
   }
 ]
