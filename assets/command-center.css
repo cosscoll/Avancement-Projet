@@ -153,3 +153,5 @@ header.control-head{flex-wrap:wrap;gap:10px}
 .mission-filters{display:flex;flex-wrap:wrap;align-items:end;gap:12px;margin-bottom:12px}.mission-filters label{flex:1 1 155px;min-width:0}.mission-filters .field{width:100%;min-width:0}.mission-filters button{min-height:44px}[data-mission-card][hidden],#mission-filter-empty[hidden]{display:none!important}
 
 .mission-history-list{padding-inline-start:22px;display:grid;gap:12px}.mission-history-list li{min-width:0;overflow-wrap:anywhere}.mission-history-list pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:240px;overflow:auto}.mission-history{margin-top:8px}
+
+.goal-next-actions{margin-block:14px;padding:12px;border:1px solid var(--line,#e1d9d3);border-radius:12px}.goal-next-actions ol{display:grid;gap:12px;padding-inline-start:22px}.goal-next-actions p{margin-block:4px 8px}.goal-next-actions li{overflow-wrap:anywhere;min-width:0}[data-goal-criterion-plan]:focus{outline:2px solid #b8431f;outline-offset:3px}

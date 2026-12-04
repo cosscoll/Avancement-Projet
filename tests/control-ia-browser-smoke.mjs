@@ -663,6 +663,15 @@ try{
  assert.match(await js("document.querySelector('#main').textContent"),/Tâche ouverte/);
  assert.equal(await js("JSON.parse(localStorage.getItem('control-command-v1')||'{}').actions?.length||0"),actionsBeforePlan+1,'Opening a saved proposal must not replay task creation');
  log('one plan step approved through IMP-05 review and IMP-10 receipt without duplicates after reopening');
+ const nextAction=await js("document.querySelector('[data-goal-next-kind=work]')?.textContent");
+ assert.match(nextAction,/Poursuivre la tâche liée/);
+ const goalReadOnly=await js("localStorage.getItem('control-command-v1')");
+ await js("document.querySelector('[data-goal-next-kind=work] [data-goal-jump]').click()");
+ assert.equal(await js("document.activeElement?.hasAttribute('data-goal-criterion-plan')"),true);
+ const goalTask=await js("JSON.parse(localStorage.getItem('control-command-v1')).actions.find(a=>a.title==='Tâche de validation contrôlée').id");
+ assert.equal(await js("!![...document.querySelectorAll('a')].find(a=>a.getAttribute('href')==='#/control/inbox?task='+encodeURIComponent("+JSON.stringify(goalTask)+")+'&project=ucp')"),true);
+ assert.equal(await js("localStorage.getItem('control-command-v1')"),goalReadOnly);
+ log('CONTROL 77: actionable goal recommendations and exact task links are read-only');
  await js("location.hash='#/control/localai'");
  await ready(()=>js("!!document.querySelector('[data-op-consent]')"),9000)();
  await js("document.querySelector('[data-op-consent]').click()");

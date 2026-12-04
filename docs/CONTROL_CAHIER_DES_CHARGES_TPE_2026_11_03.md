@@ -1,5 +1,9 @@
 # CONTROL — Cahier des charges TPE : priorités entrepreneur
-_Mise à jour : 2 décembre 2026 · version de travail 1.59 · ciblage indépendants et équipes de 2 à 10 personnes_
+_Mise à jour : 2 décembre 2026 · version de travail 1.60 · ciblage indépendants et équipes de 2 à 10 personnes_
+
+## CONTROL 77 — Prochaines actions par critère d'objectif (4 décembre 2026)
+
+Le suivi des objectifs propose des actions locales explicites par critère, en distinguant tâche terminée, preuve non confirmée, blocage, annulation et incohérence de lien. Les liens ambigus ne recommandent jamais une nouvelle création. Les recommandations sont ordonnées, consultables depuis chaque objectif et reprises dans son bilan ; elles ne modifient aucune donnée. Les liens de tâche ouvrent l'identifiant exact dans le projet associé. Aucune certification de preuve ni automatisation. PWA v171, tests ajoutés ; recette à confirmer.
 
 ## CONTROL 76 — Indicateurs de missions dans les rapports datés (4 décembre 2026)
 

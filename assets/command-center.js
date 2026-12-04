@@ -2,7 +2,7 @@
    Aucune API privée, dépense, autorisation ou modification d'automatisation. */
 (()=>{'use strict';
 const KEY='control-command-v1',HUB='control-hub-v2',AUTOS='control-automations-v1',OWNER='cosscoll';
-const CONTROL_RELEASE='170';
+const CONTROL_RELEASE='171';
 const DEVICE_NOTIFICATIONS='control-device-notifications-v1',NOTIFIED_DAY='control-notified-day';
 let localStoreCorrupt=false,localLastLoadedRaw=null;
 let db,ctx={projects:[],state:{}},live={},sprints={},sprintLoaded={},sprintLoading=null;
@@ -1787,6 +1787,28 @@ function goalProgress(plan,missions,audit,actions=[]){
  const verified=criteria.filter(r=>r.review).length;
  return {groups,criteria,verified,taskReceipts:criteria.filter(r=>r.receipt).length,tasksDone:criteria.filter(r=>r.state==='done').length,tasksOpen:criteria.filter(r=>r.state==='open').length,tasksCancelled:criteria.filter(r=>r.state==='cancelled').length,tasksUncertain:criteria.filter(r=>['legacy','missing','conflict','unknown'].includes(r.state)).length,missionTotal:groups.filter(g=>g.valid).length*4,missionVerified:groups.reduce((n,g)=>n+g.verified,0),invalidGroups:groups.filter(g=>!g.valid).length,criteriaComplete:criteria.length>0&&verified===criteria.length};
 }
+// Advisory only: task closure, manual criterion approval and mission approval
+// remain independent. Missing or ambiguous links never create another task.
+function goalNextActions(progress){
+ const rows=[];
+ for(const item of progress.criteria){
+  const uncertain=['legacy','missing','conflict','unknown'].includes(item.state);
+  let kind='',label='',rank=99;
+  if(uncertain){kind='check-link';label='Vérifier le lien de tâche avant toute nouvelle création.';rank=0}
+  else if(item.state==='open'&&item.task?.status==='blocked'){kind='blocked';label='Examiner le blocage de la tâche liée.';rank=1}
+  else if(!item.review&&item.state==='done'){kind='review';label='Tâche terminée : vérifier le critère et sa preuve.';rank=2}
+  else if(!item.review&&item.state==='cancelled'){kind='cancelled';label='Examiner la tâche annulée et décider comment satisfaire le critère.';rank=3}
+  else if(!item.review&&item.state==='open'){kind='work';label=item.task?.status==='review'?'Examiner le résultat de la tâche avant de confirmer le critère.':'Poursuivre la tâche liée puis vérifier le critère.';rank=4}
+  else if(!item.review&&item.state==='none'){kind='prepare';label='Préparer une tâche locale ou vérifier directement une preuve disponible.';rank=5}
+  else if(item.review&&item.state==='open'){kind='reconcile';label='Critère confirmé mais tâche encore ouverte : vérifier la cohérence du suivi.';rank=6}
+  if(kind)rows.push({index:item.index,kind,label,rank,taskId:item.task?.id||null});
+ }
+ return rows.sort((a,b)=>a.rank-b.rank||a.index-b.index);
+}
+function goalNextActionPanel(plan,progress){
+ const rows=goalNextActions(progress);
+ return '<section class="goal-next-actions" aria-label="Prochaines actions recommandées"><h3>Prochaines actions</h3><p class="muted">Recommandations locales, aucune tâche créée automatiquement.</p>'+(!rows.length?'<p>Aucun écart de suivi identifiable pour les critères.</p>':'<ol>'+rows.map(r=>'<li data-goal-next-kind="'+h(r.kind)+'"><strong>Critère '+(r.index+1)+' · '+h(progress.criteria[r.index].step.title)+'</strong><p>'+h(r.label)+'</p><a class="button" href="#goal-criterion-'+encodeURIComponent(plan.id)+'-'+r.index+'" data-goal-jump="'+h(plan.id)+'" data-goal-jump-index="'+r.index+'">Voir le critère</a></li>').join('')+'</ol>')+'</section>';
+}
 function goalCriterionReview(plan,index,evidence,approved){
  if(!Number.isInteger(index)||index<0||index>=plan.steps.length||!String(plan.steps[index]?.criterion||'').trim())throw Error('Critère introuvable.');
  const value=String(evidence||'').trim();
@@ -1796,6 +1818,8 @@ function goalCriterionReview(plan,index,evidence,approved){
 function goalReportText(plan,progress,projectName){
  const lines=['BILAN LOCAL — '+projectName,plan.goal,'Critères confirmés manuellement : '+progress.verified+' / '+progress.criteria.length,'Tâches avec reçu de création : '+progress.taskReceipts+' / '+progress.criteria.length,'Tâches locales : '+progress.tasksDone+' terminée(s), '+progress.tasksOpen+' ouverte(s), '+progress.tasksCancelled+' annulée(s), '+progress.tasksUncertain+' lien(s) ou état(s) à vérifier','Missions validées manuellement : '+progress.missionVerified+' / '+progress.missionTotal,'Plans incomplets : '+progress.invalidGroups,'','CRITÈRES'];
  for(const r of progress.criteria)lines.push((r.index+1)+'. '+r.step.title+' — '+r.step.criterion+' | '+(r.review?'Confirmé manuellement ; preuve déclarée : '+r.review.evidence:'À vérifier')+' | '+(r.receipt?'Reçu de création de tâche : '+r.receipt.id:'Aucun reçu de création disponible')+' | '+goalTaskLabel(r.state));
+ lines.push('','PROCHAINES ACTIONS — recommandations locales',...goalNextActions(progress).map(r=>'Critère '+(r.index+1)+' : '+r.label));
+ if(!goalNextActions(progress).length)lines.push('Aucun écart de suivi identifiable pour les critères.');
  lines.push('','MISSIONS ASSOCIÉES');
  for(const g of progress.groups){if(!g.valid){lines.push('Plan incomplet : progression indéterminée.');continue}
   for(const m of g.rows)lines.push('Étape '+m.planStep+' · '+m.provider+' · '+m.title+' — '+(m.planStep<=g.verified?'Validée manuellement':m===g.next?'Étape actuelle':'En attente de validation précédente')+(m.planStep<=g.verified?' | Résultat : '+m.result+' | Preuve déclarée : '+m.evidence:''));
@@ -1813,14 +1837,15 @@ function goals(){
  '<button class="primary">Préparer le plan</button></form>')+
  '<div id="goal-preview" aria-live="polite"></div>'+
  box('Objectifs et avancement',records.length?records.map(plan=>{const progress=goalProgress(plan,db.missions,db.operatorAudit||[],db.actions);return '<article class="chatrow"><div><strong>'+h(plan.goal)+'</strong><small>'+h(pname(plan.project))+' · '+date(plan.at)+'</small><p><strong>'+progress.verified+' / '+progress.criteria.length+' critères confirmés</strong> · '+progress.tasksDone+' tâche(s) terminée(s) · '+progress.tasksOpen+' ouverte(s) · '+progress.tasksCancelled+' annulée(s) · '+progress.tasksUncertain+' à vérifier · '+progress.missionVerified+' / '+progress.missionTotal+' missions validées</p><p class="muted">'+(progress.criteriaComplete?'Tous les critères sont confirmés manuellement. Réussite réelle non certifiée.':'Critères restant à vérifier : '+(progress.criteria.length-progress.verified))+(progress.invalidGroups?' · '+progress.invalidGroups+' plan(s) incomplet(s)':'')+'</p>'+
- '<div class="actions"><a class="button" href="#/control/missions?goal='+encodeURIComponent(plan.id)+'">Préparer les missions IA de cet objectif</a></div>'+(progress.groups.length?'<details><summary>Missions associées et blocages</summary>'+progress.groups.map(g=>g.valid?'<p>'+g.verified+' / 4 missions validées · '+(g.complete?'Parcours validé manuellement':'Prochaine étape : '+h(g.next?.title||''))+'</p><ol>'+g.rows.map(m=>'<li>'+h(m.provider+' — '+m.title)+' · '+(m.planStep<=g.verified?'Validée manuellement':m===g.next?'Étape actuelle':'En attente de validation précédente')+(m.planStep<=g.verified?'<details><summary>Résultat et preuve déclarée</summary><p>'+h(m.result)+'</p><p>'+h(m.evidence)+'</p></details>':'')+'</li>').join('')+'</ol>':'<p role="alert">Plan incomplet : progression indéterminée.</p>').join('')+'</details>':'')+'<ol>'+plan.steps.map((step,index)=>{
+ '<div class="actions"><a class="button" href="#/control/missions?goal='+encodeURIComponent(plan.id)+'">Préparer les missions IA de cet objectif</a></div>'+(progress.groups.length?'<details><summary>Missions associées et blocages</summary>'+progress.groups.map(g=>g.valid?'<p>'+g.verified+' / 4 missions validées · '+(g.complete?'Parcours validé manuellement':'Prochaine étape : '+h(g.next?.title||''))+'</p><ol>'+g.rows.map(m=>'<li>'+h(m.provider+' — '+m.title)+' · '+(m.planStep<=g.verified?'Validée manuellement':m===g.next?'Étape actuelle':'En attente de validation précédente')+(m.planStep<=g.verified?'<details><summary>Résultat et preuve déclarée</summary><p>'+h(m.result)+'</p><p>'+h(m.evidence)+'</p></details>':'')+'</li>').join('')+'</ol>':'<p role="alert">Plan incomplet : progression indéterminée.</p>').join('')+'</details>':'') +goalNextActionPanel(plan,progress)+'<ol>'+plan.steps.map((step,index)=>{
   const token='local-'+plan.id.replace(/[^a-z0-9_-]/gi,'')+'-step-'+index;
   const item=progress.criteria[index],old=item.receipt;
-  return '<li><strong>'+h(step.title)+'</strong><p>'+h(step.criterion)+'</p><small>Source : '+h(step.source)+'</small>'+
-   (item.state!=='none'?'<p>'+h(goalTaskLabel(item.state))+(old?' · reçu '+h(old.id):'')+'</p>'+(item.task?'<a class="button" href="#/control/inbox?project='+encodeURIComponent(plan.project)+'">Voir les tâches du projet</a>':''):
+  return '<li data-goal-criterion-plan="'+h(plan.id)+'" data-goal-criterion-index="'+index+'" tabindex="-1"><strong>'+h(step.title)+'</strong><p>'+h(step.criterion)+'</p><small>Source : '+h(step.source)+'</small>'+
+   (item.state!=='none'?'<p>'+h(goalTaskLabel(item.state))+(old?' · reçu '+h(old.id):'')+'</p>'+(item.task?'<a class="button" href="#/control/inbox?task='+encodeURIComponent(item.task.id)+'&project='+encodeURIComponent(plan.project)+'">Voir la tâche liée</a>':''):
    '<div class="actions"><button type="button" data-goal-plan="'+h(plan.id)+'" data-goal-step="'+index+'">Préparer une tâche locale</button></div>')+'<p>'+ (item.review?'Critère confirmé manuellement · preuve : '+h(item.review.evidence):'Critère à vérifier')+'</p><button type="button" data-goal-review="'+h(plan.id)+'" data-goal-index="'+index+'">'+(item.review?'Modifier la validation':'Confirmer le critère')+'</button></li>';
  }).join('')+'</ol><details class="goal-report"><summary>Prévisualiser le bilan global</summary><pre class="auto-text" style="white-space:pre-wrap;overflow-wrap:anywhere" data-goal-report-text>'+h(goalReportText(plan,progress,pname(plan.project)))+'</pre><label><input type="checkbox" data-goal-report-consent> J’ai vérifié le contenu et je suis autorisé à le partager.</label><button type="button" data-goal-report="'+h(plan.id)+'">Copier le bilan</button></details></div></article>'}).join(''):tiny('Aucun plan sauvegardé sur cet appareil.'))+
  '<div id="goal-action-preview" aria-live="polite"></div>');
+ $('#main').querySelectorAll('[data-goal-jump]').forEach(a=>a.onclick=e=>{e.preventDefault();const rows=[...$('#main').querySelectorAll('[data-goal-criterion-plan]')].filter(row=>row.dataset.goalCriterionPlan===a.dataset.goalJump&&row.dataset.goalCriterionIndex===a.dataset.goalJumpIndex);if(rows.length!==1)return toast('Critère absent ou ambigu.');rows[0].focus({preventScroll:true});rows[0].scrollIntoView({block:'center',behavior:'instant'})});
  let pending=null;
  registerForm('#goal-request',form=>{
   try{
