@@ -2,7 +2,7 @@
    Aucune API privée, dépense, autorisation ou modification d'automatisation. */
 (()=>{'use strict';
 const KEY='control-command-v1',HUB='control-hub-v2',AUTOS='control-automations-v1',OWNER='cosscoll';
-const CONTROL_RELEASE='169';
+const CONTROL_RELEASE='170';
 const DEVICE_NOTIFICATIONS='control-device-notifications-v1',NOTIFIED_DAY='control-notified-day';
 let localStoreCorrupt=false,localLastLoadedRaw=null;
 let db,ctx={projects:[],state:{}},live={},sprints={},sprintLoaded={},sprintLoading=null;
@@ -107,7 +107,7 @@ function reportDateValid(value){
  if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;
  const d=new Date(value+'T12:00:00');return reportDay(d)===value;
 }
-function buildPeriodReport(state,projects,project,days,now=new Date()){
+function buildPeriodReport(state,projects,project,days,now=new Date(),missionFacts){
  if(![1,7].includes(days)||!Number.isFinite(+now))throw Error('Période invalide.');
  const names=new Map(projects.filter(p=>p&&typeof p.id==='string'&&p.id).map(p=>[p.id,String(p.name||p.id)]));
  if(project&&!names.has(project))throw Error('Projet introuvable.');
@@ -117,12 +117,32 @@ function buildPeriodReport(state,projects,project,days,now=new Date()){
  const inScope=x=>names.has(x.project)&&(!project||x.project===project);
  const inPeriod=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}T/.test(v)&&Number.isFinite(Date.parse(v))&&Date.parse(v)>=+from&&Date.parse(v)<=+now;
  const tasks=rows('actions').filter(inScope),missions=rows('missions').filter(inScope),goals=rows('goalPlans').filter(inScope),decisions=rows('decisions').filter(inScope);
+ if(typeof missionFacts!=='function')throw Error('Indicateurs de mission indisponibles.');
+ const facts=missions.map(m=>({mission:m,facts:missionFacts(m)}));
+ const failed=missions.filter(m=>m.status==='error');
+ const incomplete=facts.filter(x=>x.facts.needsProof).map(x=>x.mission);
+ const historical=facts.filter(x=>x.facts.failedStates>0);
+ const unavailableHistory=facts.filter(x=>x.facts.historyUnavailable).length;
+ const omittedStates=facts.reduce((n,x)=>n+x.facts.omitted,0);
+ let datedFailedStates=0,datedApprovals=0,invalidHistories=0;
+ for(const m of missions){
+  if(m.missionHistory===undefined)continue;
+  try{
+   const history=missionHistoryRead(m);
+   for(const e of history.entries){
+    // Baselines reflect pre-existing state, not a newly observed event.
+    if(e.source==='baseline'||!inPeriod(e.at))continue;
+    if(e.status==='error')datedFailedStates++;
+    if(m.planId&&e.status==='done'&&e.approved&&e.proof.trim()&&e.result.trim())datedApprovals++;
+   }
+  }catch{invalidHistories++}
+ }
  const open=tasks.filter(t=>['todo','doing','review','blocked'].includes(t.status));
  const overdue=open.filter(t=>reportDateValid(t.due)&&t.due<today);
  const soon=open.filter(t=>reportDateValid(t.due)&&t.due>=today&&t.due<=nextDay);
  const priority=t=>reportDateValid(t.due)&&t.due<today?0:t.due===today?1:t.priority==='Critique'?2:t.priority==='Haute'?4:reportDateValid(t.due)?5:6;
  const sorted=open.slice().sort((a,b)=>priority(a)-priority(b)||String(reportDateValid(a.due)?a.due:'9999').localeCompare(String(reportDateValid(b.due)?b.due:'9999'))||String(a.title||'').localeCompare(String(b.title||''),'fr'));
- const byProject=[...names].filter(([pid])=>!project||pid===project).map(([pid,name])=>({name,open:open.filter(t=>t.project===pid).length,overdue:overdue.filter(t=>t.project===pid).length,missions:missions.filter(m=>m.project===pid&&['todo','doing','review'].includes(m.status)).length,goals:goals.filter(g=>g.project===pid).length}));
+ const byProject=[...names].filter(([pid])=>!project||pid===project).map(([pid,name])=>({name,open:open.filter(t=>t.project===pid).length,overdue:overdue.filter(t=>t.project===pid).length,missions:missions.filter(m=>m.project===pid&&['todo','doing','review','error'].includes(m.status)).length,failed:failed.filter(m=>m.project===pid).length,incomplete:incomplete.filter(m=>m.project===pid).length,goals:goals.filter(g=>g.project===pid).length}));
  const criteria=goals.flatMap(g=>goalProgress(g,rows('missions'),rows('operatorAudit'),rows('actions')).criteria.map(r=>({...r,project:g.project})));
  const activity=[
  ['Tâches créées',tasks.filter(t=>inPeriod(t.at))],
@@ -137,11 +157,15 @@ function buildPeriodReport(state,projects,project,days,now=new Date()){
  const line=x=>'• '+names.get(x.project)+' — '+label(x);
  const lines=['RAPPORT DE PILOTAGE LOCAL',project?names.get(project):'Tous les projets identifiés','Période : '+reportDay(from)+' au '+today+' (heure locale du navigateur)','Établi le '+now.toLocaleString('fr-FR'),'','ACTIVITÉ DATÉE — données encore présentes dans CONTROL'];
  for(const [title,items] of activity){lines.push(title+' : '+items.length,...items.slice(0,20).map(line));if(items.length>20)lines.push('… '+(items.length-20)+' autres éléments comptabilisés.')}
- lines.push('','ÉTAT ACTUEL — distinct de la période','Tâches ouvertes : '+open.length+' · En retard : '+overdue.length+' · Échéance dans les 7 prochains jours (aujourd’hui inclus) : '+soon.length,'Missions ouvertes : '+missions.filter(m=>['todo','doing','review'].includes(m.status)).length+' · À vérifier : '+missions.filter(m=>m.status==='review').length,'Critères confirmés manuellement : '+criteria.filter(r=>r.review).length+' / '+criteria.length,'Tâches au statut inconnu : '+uncertain,'','PAR PROJET',...byProject.map(p=>p.name+' : '+p.open+' tâche(s) ouverte(s), '+p.overdue+' en retard, '+p.missions+' mission(s) ouverte(s), '+p.goals+' objectif(s)'));
+ lines.push('États en échec enregistrés et datés dans la période : '+datedFailedStates,'États avec approbation manuelle de plan enregistrés et datés dans la période : '+datedApprovals);
+ lines.push('','ÉTAT ACTUEL — distinct de la période','Tâches ouvertes : '+open.length+' · En retard : '+overdue.length+' · Échéance dans les 7 prochains jours (aujourd’hui inclus) : '+soon.length,'Missions ouvertes (échecs inclus) : '+missions.filter(m=>['todo','doing','review','error'].includes(m.status)).length+' · À vérifier : '+missions.filter(m=>m.status==='review').length+' · En échec : '+failed.length,'Missions au suivi ou à la preuve incomplets : '+incomplete.length,'Missions avec état en échec conservé : '+historical.length,'Critères confirmés manuellement : '+criteria.filter(r=>r.review).length+' / '+criteria.length,'Tâches au statut inconnu : '+uncertain,'','PAR PROJET',...byProject.map(p=>p.name+' : '+p.open+' tâche(s) ouverte(s), '+p.overdue+' en retard, '+p.missions+' mission(s) ouverte(s), '+p.failed+' en échec, '+p.incomplete+' preuve(s) ou suivi(s) à compléter, '+p.goals+' objectif(s)'));
  lines.push('','PRIORITÉS PROPOSÉES — tâches ouvertes (retard, aujourd’hui, critique, haute, échéance)',...sorted.slice(0,5).map(t=>line(t)+' · '+String(t.priority||'Priorité non renseignée')+' · '+(reportDateValid(t.due)?t.due:'Échéance inconnue')));
  if(!sorted.length)lines.push('Aucune tâche ouverte identifiable.');
- lines.push('','LIMITES','Instantané local : les suppressions, changements d’état antérieurs et clôtures sans date ne peuvent pas être reconstruits. Les dernières mises à jour ne prouvent pas un travail exécuté. Les preuves externes ne sont pas certifiées. '+excluded+' élément(s) sans projet identifié exclus du périmètre global. Aucune lecture des comptes IA ou synchronisation externe.');
- return {text:lines.join('\n'),open:open.length,overdue:overdue.length,criteriaVerified:criteria.filter(r=>r.review).length,criteriaTotal:criteria.length,activity:activity.map(([label,items])=>({label,count:items.length})),from:reportDay(from),to:today};
+ lines.push('','MISSIONS À EXAMINER — état actuel',...failed.slice(0,5).map(m=>line(m)+' · Examiner le blocage'),...incomplete.slice(0,5).map(m=>line(m)+' · Compléter ou vérifier le suivi'));
+ if(!failed.length&&!incomplete.length)lines.push('Aucune mission en échec ou au suivi incomplet identifiable.');
+ if(failed.length>5||incomplete.length>5)lines.push('Les autres missions sont comptabilisées dans les indicateurs ci-dessus.');
+ lines.push('','LIMITES','Instantané local : les états supprimés, non datés ou antérieurs à l’historique ne peuvent pas être reconstruits. Les états datés conservés ne sont pas un nombre d’incidents distincts ni de validations indépendantes. Les états initiaux repris ne sont pas comptés comme événements. '+omittedStates+' état(s) ancien(s) retiré(s) ; '+Math.max(unavailableHistory,invalidHistories)+' historique(s) illisible(s) ou incomplet(s) pour le suivi daté. Les dernières mises à jour ne prouvent pas un travail exécuté. Les preuves externes ne sont pas certifiées. '+excluded+' élément(s) sans projet identifié exclus du périmètre global. Aucune lecture des comptes IA ou synchronisation externe.');
+ return {text:lines.join('\n'),open:open.length,overdue:overdue.length,criteriaVerified:criteria.filter(r=>r.review).length,criteriaTotal:criteria.length,failed:failed.length,incomplete:incomplete.length,datedFailedStates,datedApprovals,activity:activity.map(([label,items])=>({label,count:items.length})),from:reportDay(from),to:today};
 }
 function reports(){
  const wanted=new URLSearchParams(location.hash.split('?')[1]||'').get('project')||'';
@@ -156,9 +180,9 @@ function reports(){
   if(localStoreCorrupt){status.textContent='Stockage illisible : aucun rapport généré.';return}
   if(localStorage.getItem(KEY)!==localLastLoadedRaw){status.textContent='Données modifiées ailleurs : recharge CONTROL.';return}
   try{
-   const report=buildPeriodReport(db,ctx.projects,String(f.get('project')||''),Number(f.get('days')),new Date());
+   const report=buildPeriodReport(db,ctx.projects,String(f.get('project')||''),Number(f.get('days')),new Date(),window.CONTROL_OPERATOR_CORE?.managerMissionFacts);
    draft={text:report.text,raw:localLastLoadedRaw};$('#period-report-text').textContent=report.text;
-   $('#period-report-counts').innerHTML=[['Tâches ouvertes',report.open],['Retards',report.overdue],['Critères confirmés',report.criteriaVerified+' / '+report.criteriaTotal]].map(([label,n])=>'<div class="stat"><strong>'+h(n)+'</strong><span>'+h(label)+'</span></div>').join('');
+   $('#period-report-counts').innerHTML=[['Tâches ouvertes',report.open],['Retards',report.overdue],['Missions en échec',report.failed],['Suivis à compléter',report.incomplete],['Critères confirmés',report.criteriaVerified+' / '+report.criteriaTotal]].map(([label,n])=>'<div class="stat"><strong>'+h(n)+'</strong><span>'+h(label)+'</span></div>').join('');
    preview.hidden=false;status.textContent='Rapport généré localement. Rien n’est envoyé.';
   }catch(error){status.textContent=String(error.message||error)}
  });

@@ -260,6 +260,16 @@ try{
  assert.match(await js("document.querySelector('#c-messages').textContent"),/Incident de recette/);
  assert.doesNotMatch(await js("document.querySelector('#c-messages').textContent"),/PRIVATE-RESULT|PRIVATE-INCIDENT|PRIVATE-HISTORY|PRIVATE-OTHER/);
  log('CONTROL 75: manager proof and incident shortcuts preserve project scope and private details');
+ await js("location.hash='#/control/reports?project=ucp'");
+ await ready(()=>js("!!document.querySelector('#period-report-form')"),6000)();
+ await js("document.querySelector('#period-report-form').requestSubmit()");
+ assert.equal(await js("document.querySelector('#period-report-preview').hidden"),false);
+ assert.match(await js("document.querySelector('#period-report-text').textContent"),/En échec : 1/);
+ assert.match(await js("document.querySelector('#period-report-text').textContent"),/Missions au suivi ou à la preuve incomplets : 1/);
+ assert.doesNotMatch(await js("document.querySelector('#period-report-text').textContent"),/PRIVATE-RESULT|PRIVATE-INCIDENT|PRIVATE-HISTORY|PRIVATE-OTHER/);
+ await js("location.hash='#/control/manager?project=ucp'");
+ await ready(()=>js("!!document.querySelector('#c-ask')"),6000)();
+ log('CONTROL 76: local report displays scoped mission indicators without private evidence');
  await js("document.querySelector('#c-ask input').value='Mes tâches IAgile';document.querySelector('#c-ask').requestSubmit()");
  assert.match(await js("document.querySelector('#c-answer-status').textContent"),/autre projet/);
  await js("document.querySelector('[data-act=\"brief\"]').click()");

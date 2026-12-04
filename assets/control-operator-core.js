@@ -253,5 +253,5 @@ function managerRead(input,data={},selected='',now=new Date()){
  if(/\b(?:taches?|actions?)\b/.test(q))return rows(sort(actions),'Tâches ouvertes','Aucune tâche ouverte enregistrée.');
  return {ok:true,scope,kind:'summary',links:[]};
 }
-window.CONTROL_OPERATOR_CORE={interpret,fold,validateDate,validateLocalDateTime,parseDate,findProject,reviewAction,managerScope,managerHistory,managerRead};
+window.CONTROL_OPERATOR_CORE={interpret,fold,validateDate,validateLocalDateTime,parseDate,findProject,reviewAction,managerScope,managerHistory,managerRead,managerMissionFacts};
 })();

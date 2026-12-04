@@ -300,10 +300,11 @@ test('CONTROL 38 : état des tâches liées par identifiant durable',()=>{
 test('CONTROL 39 : rapports locaux datés et périmètre projet',()=>{
  const source=read('assets/command-center.js'),a=source.indexOf('function reportDay('),b=source.indexOf('function reports(){',a),d=source.indexOf('function missionPlanState('),e=source.indexOf('function missions(',d),g=source.indexOf('function goalTaskState('),j=source.indexOf('function goals(){',g);
  const {buildPeriodReport,reportDateValid}=new Function(source.slice(a,b)+source.slice(d,e)+source.slice(g,j)+';return {buildPeriodReport,reportDateValid}')();
+ const frame={};new Function('window',read('assets/control-operator-core.js'))(frame);const facts=frame.CONTROL_OPERATOR_CORE.managerMissionFacts;
  const now=new Date(2026,10,30,12),today=new Date(2026,10,30,9).toISOString(),yesterday=new Date(2026,10,29,9).toISOString(),future=new Date(2026,10,30,14).toISOString();
  const state={actions:[{project:'a',title:'Retard',status:'todo',at:yesterday,due:'2026-11-29'},{project:'a',title:'Clôture',status:'done',closedAt:today},{project:'a',title:'Future',status:'todo',at:future},{project:'b',title:'Privé B',status:'todo',at:today}]};
  const projects=[{id:'a',name:'A'},{id:'b',name:'B'}];
- const daily=buildPeriodReport(state,projects,'a',1,now),weekly=buildPeriodReport(state,projects,'a',7,now);
+ const daily=buildPeriodReport(state,projects,'a',1,now,facts),weekly=buildPeriodReport(state,projects,'a',7,now,facts);
  assert.equal(daily.activity[0].count,0);assert.equal(weekly.activity[0].count,1);
  assert.equal(daily.activity[1].count,1);assert.equal(daily.overdue,1);
  assert.equal(weekly.from,'2026-11-24');assert.doesNotMatch(daily.text,/Privé B/);
@@ -403,3 +404,19 @@ test('CONTROL 44 : diagnostic des plans et collections locales protégées',()=>
  assert.match(script,/cell.textContent=String\(value\)/);
  assert.doesNotMatch(script,/fetch\s*\(|localStorage|sessionStorage|sendBeacon/);
  });
+
+test('CONTROL 76 : report separates present mission status from retained dated states and preserves privacy',()=>{
+ const source=read('assets/command-center.js'),a=source.indexOf('function reportDay('),b=source.indexOf('function reports(){',a),d=source.indexOf('function missionPlanState('),e=source.indexOf('function missions(',d),g=source.indexOf('function goalTaskState('),j=source.indexOf('function goals(){',g);
+ const {buildPeriodReport}=new Function(source.slice(a,b)+source.slice(d,e)+source.slice(g,j)+';return {buildPeriodReport}')();
+ const frame={};new Function('window',read('assets/control-operator-core.js'))(frame);const facts=frame.CONTROL_OPERATOR_CORE.managerMissionFacts;
+ const now=new Date(2026,11,4,12),today=new Date(2026,11,4,9).toISOString(),yesterday=new Date(2026,11,3,9).toISOString(),future=new Date(2026,11,4,14).toISOString();
+ const entry=(status,at,source='missions',approved=false)=>({status,at,source,approved,truncated:false,result:'PRIVATE-RESULT',proof:'PRIVATE-PROOF'});
+ const state={missions:[{id:'one',project:'a',title:'Incident actuel',status:'error',result:'PRIVATE',missionHistory:{entries:[entry('error',today,'baseline'),entry('error',yesterday),entry('error',future)],omitted:2}},{id:'two',project:'a',title:'Preuve absente',status:'review',result:'PRIVATE'},{id:'three',project:'a',title:'Plan validé',status:'done',planId:'p',result:'PRIVATE',evidence:'PRIVATE',evidenceApproved:true,missionHistory:{entries:[entry('done',today,'missions',true)],omitted:0}},{id:'four',project:'a',title:'Historique illisible',status:'todo',missionHistory:{entries:[null],omitted:0}},{id:'other',project:'b',title:'PRIVATE-OTHER',status:'error'}]};
+ const projects=[{id:'a',name:'A'},{id:'b',name:'B'}];
+ const daily=buildPeriodReport(state,projects,'a',1,now,facts),weekly=buildPeriodReport(state,projects,'a',7,now,facts);
+ assert.equal(daily.failed,1);assert.equal(daily.incomplete,1);assert.equal(daily.datedFailedStates,0);assert.equal(weekly.datedFailedStates,1);assert.equal(daily.datedApprovals,1);
+ assert.match(daily.text,/2 état\(s\) ancien\(s\) retiré\(s\)/);assert.match(daily.text,/1 historique\(s\) illisible/);
+ assert.match(daily.text,/Incident actuel/);assert.match(daily.text,/Preuve absente/);assert.doesNotMatch(daily.text,/PRIVATE/);
+ assert.equal(buildPeriodReport(state,projects,'',1,now,facts).failed,2);
+ assert.throws(()=>buildPeriodReport(state,projects,'missing',1,now,facts),/Projet introuvable/);
+});

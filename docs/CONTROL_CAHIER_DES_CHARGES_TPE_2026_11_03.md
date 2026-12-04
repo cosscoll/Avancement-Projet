@@ -1,5 +1,9 @@
 # CONTROL — Cahier des charges TPE : priorités entrepreneur
-_Mise à jour : 2 décembre 2026 · version de travail 1.58 · ciblage indépendants et équipes de 2 à 10 personnes_
+_Mise à jour : 2 décembre 2026 · version de travail 1.59 · ciblage indépendants et équipes de 2 à 10 personnes_
+
+## CONTROL 76 — Indicateurs de missions dans les rapports datés (4 décembre 2026)
+
+Les rapports journaliers et hebdomadaires distinguent les missions actuellement en échec, les preuves ou suivis incomplets, les états en échec conservés et les états datés enregistrés dans la période. Les états initiaux repris sont exclus des événements datés. Les compteurs par projet, les priorités de mission et les limites des historiques sont visibles sans reprendre les comptes rendus ni les preuves privées. Le calcul de présence des preuves est partagé avec le chef de projet. Aucun envoi ni automatisation. PWA v170, tests ajoutés ; recette à confirmer.
 
 ## CONTROL 75 — Priorités, incidents et preuves dans le chef de projet (3 décembre 2026)
 
