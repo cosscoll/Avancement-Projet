@@ -1235,5 +1235,38 @@
         "url": "https://github.com/cosscoll/testIA/blob/main/docs/RECETTE_COHERENCE_CATALOGUE_2026-12-04.md"
       }
     ]
+  },
+  {
+    "id": "studio-ia-20261204T083118Z-recette-chromium-bibliotheque",
+    "started_at": "2026-12-04T08:31:18Z",
+    "ended_at": "2026-12-04T08:37:08.344Z",
+    "summary": "Recette locale native et amélioration de la bibliothèque : navigation sans rechargement, compteur filtré, effacement et focus. 88 contrôles Chromium sur fixture + 17 Node natifs. Production READY exact SHA.",
+    "done": [
+      "DNS github.com et testia-unifie.vercel.app indisponible dans le conteneur ; Chromium et Node 22.16.0 disponibles. Navigation top-level vers fixture interceptée bloquée également. Recette ciblée par page.set_content, sans réseau.",
+      "Moteur de bibliothèque amélioré : navigation entre familles et retour sans rechargement, historique URL, repli natif si pushState échoue, clics modifiés préservés, filtre réinitialisé au changement, compteur filtré/total, bouton effacer et focus visible. 45 ressources et liens statiques conservés.",
+      "88 contrôles de DOM réel Chromium à 320/390/768/1440 sur fixture synthétique (45 entrées fictives, CSS de fixture, history.pushState adapté). Clavier, focus, recherche multi-termes/accents, changement de famille, retour, aucun réseau ni erreur JS, aucun débordement de la fixture. Pas de rendu du site public.",
+      "17 assertions Node natif avec DOM simulé, vrais modules Node et URLSearchParams ; popstate, routes invalides, clic modifié et repli history. Syntaxe Node vérifiée.",
+      "Empreintes Git exactes vérifiées : moteur 6ec872784d4c3280bfef0e523470e345bd8fdbc4, test dbbdd462fb299d50b23154baa44baf96bf85c051, identiques à la copie native testée. Sept fichiers modifiés/créés, commit 7cdc9072bc318063a428051e7f3a17ac645a5a7d.",
+      "Vercel production READY au SHA exact, rapport, suite manuelle, README et CONTROL actualisés."
+    ],
+    "blockers": [
+      "DNS public inaccessible, clone complet et suite native globale non exécutés. Chromium sur fixture et non CSS réel ; historique adapté, aucune preuve d'intégration de production ni de performance WebGL.",
+      "Recette utilisateur réelle, qualité des produits privés, droits, prix, support et commercialisation restent à valider."
+    ],
+    "next": "Étendre les preuves Chromium ciblées aux ateliers à fort risque (exports, imports, erreurs, accès clavier), comparer les empreintes des fichiers exacts, puis compléter recette publique et revue des produits privés. Sans vente, API payante, automation ni Work/Codex.",
+    "links": [
+      {
+        "label": "Bibliothèque",
+        "url": "https://testia-unifie.vercel.app/ressources.html"
+      },
+      {
+        "label": "Commit",
+        "url": "https://github.com/cosscoll/testIA/commit/7cdc9072bc318063a428051e7f3a17ac645a5a7d"
+      },
+      {
+        "label": "Rapport",
+        "url": "https://github.com/cosscoll/testIA/blob/main/docs/RECETTE_CHROMIUM_LOCALE_2026-12-04.md"
+      }
+    ]
   }
 ]
