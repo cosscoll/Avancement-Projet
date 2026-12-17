@@ -1,5 +1,14 @@
 # CONTROL — Journal des versions
 
+## CONTROL 82 — Compréhension des commandes françaises · 17 décembre 2026
+
+- [x] Critère IA-01 du registre de livraison vérifié sur 43 cas synthétiques. Le même corpus passe de 30 à 43 réussites après correction. Le registre compte désormais 4 critères attestés sur 36.
+- [x] Prise en compte de la ponctuation des noms de projets et refus supplémentaires pour les négations, simulations et questions de procédure.
+- [x] [V176](https://github.com/cosscoll/Avancement-Projet/commit/994cb2aca2890a2162fc3908b45eda8ab92a0133) · [954 tests Node](https://github.com/cosscoll/Avancement-Projet/actions/runs/50071172368) · [Chromium](https://github.com/cosscoll/Avancement-Projet/actions/runs/50071172557) · [Recette publique](https://github.com/cosscoll/Avancement-Projet/actions/runs/50071272949)
+- [ ] Étendre les essais aux formulations spontanées et à Android physique.
+
+Le score concerne uniquement le corpus de référence local. Les comptes externes et la synchronisation réelle restent non vérifiés.
+
 ## CONTROL 81 — Historique des actions locales · 17 décembre 2026
 
 - [x] Reçus filtrés par projet et par mots, accès à la tâche par identifiant unique. Les 200 dernières opérations locales sont consultables après consentement.

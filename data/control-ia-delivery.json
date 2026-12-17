@@ -147,7 +147,7 @@
       "depends_on": [
         "CONTROL-ACTIONS"
       ],
-      "summary": "Assistant local déterministe : intentions de lecture, propositions d'actions locales avec confirmation et receipt, refus des comptes externes, des créations niées et des demandes contradictoires, lecture limitée au projet actif. Banc de 53 requêtes synthétiques + recettes Chromium (pas de modèle agent autonome ni API tierce).",
+      "summary": "Assistant local déterministe. Le 17 décembre 2026, 43 scénarios français de référence réussis sur 43, contre 30 avant correction. Les commandes locales passent par une confirmation avec historique consultable. Aucun accès aux comptes externes. Le corpus synthétique ne mesure pas la qualité en usage libre.",
       "next": "Étendre le banc de scénarios avec formulations réelles validées par utilisateurs, mesures de précision/rappels et attaques multilingues. Authentifier puis intégrer les outils externes officiellement, avec scopes et preuves d'autorisation.",
       "blockers": [
         "Modèle génératif local limité; qualité et latence sur appareil réel non mesurées."
@@ -162,8 +162,10 @@
         {
           "id": "IA-01",
           "label": "Commandes françaises variées mesurées sur un corpus de référence",
-          "verified": false,
-          "evidence": []
+          "verified": true,
+          "evidence": [
+            "https://github.com/cosscoll/Avancement-Projet/actions/runs/50071172368"
+          ]
         },
         {
           "id": "IA-02",

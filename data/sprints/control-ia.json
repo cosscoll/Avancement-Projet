@@ -6869,5 +6869,74 @@
       "Les reçus locaux restent déclaratifs. Les essais sur deux comptes réels restent en attente."
     ],
     "next": "Mesurer les commandes françaises et réduire les propositions involontaires."
+  },
+  {
+    "schema_version": 2,
+    "id": "control-ia-20261217-v176",
+    "started_at": "2026-12-17T14:04:00Z",
+    "ended_at": "2026-12-17T14:06:50Z",
+    "summary": "CONTROL 82 · V176 · Compréhension des commandes françaises",
+    "objectives": [
+      {
+        "before": "Mesurer les commandes françaises et réduire les propositions involontaires.",
+        "after": "Critère IA-01 du registre de livraison vérifié sur 43 cas synthétiques. Le même corpus passe de 30 à 43 réussites après correction. Le registre compte désormais 4 critères attestés sur 36.",
+        "acceptance": "954 tests Node, Chromium, Recette publique"
+      }
+    ],
+    "done": [
+      "Critère IA-01 du registre de livraison vérifié sur 43 cas synthétiques. Le même corpus passe de 30 à 43 réussites après correction. Le registre compte désormais 4 critères attestés sur 36.",
+      "Prise en compte de la ponctuation des noms de projets et refus supplémentaires pour les négations, simulations et questions de procédure."
+    ],
+    "blockers": [
+      "Le score concerne uniquement le corpus de référence local. Les comptes externes et la synchronisation réelle restent non vérifiés."
+    ],
+    "quality": {
+      "ci": "verified",
+      "real_browser_verified": true,
+      "checks_run": [
+        "954 tests Node",
+        "Chromium",
+        "Recette publique"
+      ],
+      "checks_passed": [
+        "954 tests Node",
+        "Chromium",
+        "Recette publique"
+      ],
+      "checks_failed": [],
+      "limitations": [
+        "Le score concerne uniquement le corpus de référence local. Les comptes externes et la synchronisation réelle restent non vérifiés."
+      ]
+    },
+    "deliverables": [
+      {
+        "name": "Compréhension des commandes françaises",
+        "kind": "code",
+        "stage": "deployed",
+        "repository": "cosscoll/Avancement-Projet",
+        "ref": "994cb2aca2890a2162fc3908b45eda8ab92a0133",
+        "url": "https://github.com/cosscoll/Avancement-Projet/commit/994cb2aca2890a2162fc3908b45eda8ab92a0133",
+        "online_url": "https://cosscoll.github.io/Avancement-Projet/#/control/localai",
+        "online_verified_at": null
+      }
+    ],
+    "links": [
+      {
+        "label": "954 tests Node",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/50071172368"
+      },
+      {
+        "label": "Chromium",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/50071172557"
+      },
+      {
+        "label": "Recette publique",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/50071272949"
+      }
+    ],
+    "critique": [
+      "Le score concerne uniquement le corpus de référence local. Les comptes externes et la synchronisation réelle restent non vérifiés."
+    ],
+    "next": "Étendre les essais aux formulations spontanées et à Android physique."
   }
 ]
