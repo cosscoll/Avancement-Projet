@@ -49,7 +49,7 @@ function mount(root,adapter={}){
  const history=$('[data-op-history]'),filter=$('[data-op-filter]'),list=$('[data-op-list]'),count=$('[data-op-count]');
  let limit=10;
  function receipts(clear=false){
-  if(!history)return;
+  if(!history||typeof adapter.history!=='function')return;
   list.replaceChildren();count.textContent='';$('[data-op-more]').hidden=true;
   history.hidden=!consent.checked||typeof adapter.history!=='function';
   if(clear||history.hidden){filter.value='';limit=10;history.open=false}
@@ -68,12 +68,19 @@ function mount(root,adapter={}){
    $('[data-op-more]').hidden=rows.length<=limit;
   }catch{count.textContent='Journal indisponible sur cet appareil.'}
  }
- if(history){
+ if(history&&typeof adapter.history==='function'){
   history.addEventListener('toggle',()=>receipts());
   filter.addEventListener('input',()=>{limit=10;receipts()});
   $('[data-op-more]').addEventListener('click',()=>{limit+=10;receipts()});
   consent.addEventListener('change',()=>receipts(true));
-  root.querySelector('#loc-project')?.addEventListener('change',()=>{reset();show('');receipts(true)});
+  root.querySelector('#loc-project')?.addEventListener('change',()=>{
+   const cancelled=!!pending;
+   reset();receipts(true);
+   for(const key of ['target','before','after','risk','description','project'])$('[data-op-'+key+']').textContent='';
+   $('[data-op-title]').value='';$('[data-op-date]').value='';
+   $('[data-op-review-error]').textContent=cancelled?'Le périmètre a changé.':'';
+   show(cancelled?'Confirmation refusée : le périmètre a changé. Prépare une nouvelle demande.':'');
+  });
  }
  function ask(question){
   if(busy){show('Un enregistrement est en cours. Vérifie son résultat avant une nouvelle demande.');return}
