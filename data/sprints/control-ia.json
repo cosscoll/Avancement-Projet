@@ -6800,5 +6800,74 @@
       "La comparaison suppose une référence fiable obtenue séparément. Elle ne prouve pas l’identité de l’émetteur. Les essais Chromium utilisent des stockages distincts et ne certifient pas un transfert entre deux téléphones."
     ],
     "next": "Tester le transfert sur appareils physiques et poursuivre la validation des comptes lorsque le projet dédié sera réactivé."
+  },
+  {
+    "schema_version": 2,
+    "id": "control-ia-20261217-v175",
+    "started_at": "2026-12-17T14:00:00Z",
+    "ended_at": "2026-12-17T14:03:55Z",
+    "summary": "CONTROL 81 · V175 · Historique des actions locales",
+    "objectives": [
+      {
+        "before": "Tester le transfert sur appareils physiques et poursuivre la validation des comptes lorsque le projet dédié sera réactivé.",
+        "after": "Reçus filtrés par projet et par mots, accès à la tâche par identifiant unique. Les 200 dernières opérations locales sont consultables après consentement.",
+        "acceptance": "911 tests Node, Chromium, GitHub Pages"
+      }
+    ],
+    "done": [
+      "Reçus filtrés par projet et par mots, accès à la tâche par identifiant unique. Les 200 dernières opérations locales sont consultables après consentement.",
+      "Annulation expliquée au changement de projet et nettoyage du journal au retrait du consentement. Deux régressions corrigées avant validation."
+    ],
+    "blockers": [
+      "Les reçus locaux restent déclaratifs. Les essais sur deux comptes réels restent en attente."
+    ],
+    "quality": {
+      "ci": "verified",
+      "real_browser_verified": true,
+      "checks_run": [
+        "911 tests Node",
+        "Chromium",
+        "GitHub Pages"
+      ],
+      "checks_passed": [
+        "911 tests Node",
+        "Chromium",
+        "GitHub Pages"
+      ],
+      "checks_failed": [],
+      "limitations": [
+        "Les reçus locaux restent déclaratifs. Les essais sur deux comptes réels restent en attente."
+      ]
+    },
+    "deliverables": [
+      {
+        "name": "Historique des actions locales",
+        "kind": "code",
+        "stage": "deployed",
+        "repository": "cosscoll/Avancement-Projet",
+        "ref": "a5600c4842ba72677f5ba8ba0bc68ff28948fb89",
+        "url": "https://github.com/cosscoll/Avancement-Projet/commit/a5600c4842ba72677f5ba8ba0bc68ff28948fb89",
+        "online_url": "https://cosscoll.github.io/Avancement-Projet/#/control/localai",
+        "online_verified_at": null
+      }
+    ],
+    "links": [
+      {
+        "label": "911 tests Node",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/50070715259"
+      },
+      {
+        "label": "Chromium",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/50070715263"
+      },
+      {
+        "label": "GitHub Pages",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/50070712883"
+      }
+    ],
+    "critique": [
+      "Les reçus locaux restent déclaratifs. Les essais sur deux comptes réels restent en attente."
+    ],
+    "next": "Mesurer les commandes françaises et réduire les propositions involontaires."
   }
 ]

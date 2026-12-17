@@ -1,5 +1,14 @@
 # CONTROL — Journal des versions
 
+## CONTROL 81 — Historique des actions locales · 17 décembre 2026
+
+- [x] Reçus filtrés par projet et par mots, accès à la tâche par identifiant unique. Les 200 dernières opérations locales sont consultables après consentement.
+- [x] Annulation expliquée au changement de projet et nettoyage du journal au retrait du consentement. Deux régressions corrigées avant validation.
+- [x] [V175](https://github.com/cosscoll/Avancement-Projet/commit/a5600c4842ba72677f5ba8ba0bc68ff28948fb89) · [911 tests Node](https://github.com/cosscoll/Avancement-Projet/actions/runs/50070715259) · [Chromium](https://github.com/cosscoll/Avancement-Projet/actions/runs/50070715263) · [GitHub Pages](https://github.com/cosscoll/Avancement-Projet/actions/runs/50070712883)
+- [ ] Mesurer les commandes françaises et réduire les propositions involontaires.
+
+Les reçus locaux restent déclaratifs. Les essais sur deux comptes réels restent en attente.
+
 ## CONTROL 80 — Vérification du fichier de transfert · 17 décembre 2026
 
 - [x] Empreinte SHA-256 calculée sur le fichier exporté. Comparaison facultative avant lecture et blocage en cas de différence ou de calcul impossible avec référence fournie.
