@@ -27,7 +27,10 @@ test('explicitly distinguishes mocked tests from fully verified user journeys',(
  assert.equal(stats.scenarios_partial_mock,5);
  assert.equal(stats.backlog_verified,0);
  assert.equal(stats.improvement_criteria_verified,0);
- assert.equal(stats.legacy_criteria_verified,3);
+ assert.equal(stats.legacy_criteria_verified,4);
+ const checked=legacy.capabilities.flatMap(c=>c.acceptance).filter(a=>a.verified);
+ assert.deepEqual(checked.map(a=>a.id).sort(),['ACT-01','CAL-01','IA-01','QA-01']);
+ assert.ok(checked.find(a=>a.id==='IA-01').evidence.includes('https://github.com/cosscoll/Avancement-Projet/actions/runs/50071172368'));
  assert.equal(stats.legacy_capabilities_operational,0);
 });
 test('regression: BACK-023 cannot be silently added as nonexistent ticket',()=>{
