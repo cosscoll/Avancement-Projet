@@ -7,7 +7,10 @@ const source=readFileSync(new URL('../assets/cloud-app.js',import.meta.url),'utf
 const a=source.indexOf('async function verifiedSession(){');
 const b=source.indexOf('function nav(',a);
 assert.ok(a>0&&b>a,'Extract real CONTROL Cloud session and database reload implementation');
-const functions=source.slice(a,b);
+const resetStart=source.indexOf("let lastCloudRead='';");
+const resetEnd=source.indexOf('function visible(',resetStart);
+assert.ok(resetStart>0&&resetEnd>resetStart,'Include the real private view cleanup');
+const functions=source.slice(resetStart,resetEnd)+source.slice(a,b);
 const authStart=source.indexOf('client.auth.onAuthStateChange((event,s)=>{');
 const authEnd=source.indexOf('});\n await verifiedSession();',authStart);
 assert.ok(authStart>0&&authEnd>authStart,'Extract actual SDK Auth callback from boot');
@@ -54,6 +57,7 @@ function harness(){
  };
  const factory=new Function('client','window','byId','render','visible','live','message','panel','btn','setTimeout',
    "let epoch=0,verificationSeq=0,authUser=null,waiting=false,waitingOwner=null,cache={projects:[],items:[],preferences:null};\n"+
+   "let page='projects',picked='',tab='ai_space',terms='',searchFilter='',toolTab='lab',cloudProjectsAll=false;const document={querySelectorAll:()=>[]};\n"+
    functions+
    "const onAuthEvent=(event,s)=>{"+authBody+"};\n"+
    "\nreturn {verifiedSession,reload,onAuthEvent,read:()=>({epoch,owner:authUser?.id||null,projects:cache.projects,items:cache.items,preferences:cache.preferences,waitingOwner})};");
@@ -302,4 +306,18 @@ test('paged workspace preserves newest-first ordering after reading complete ID-
  ]);
  await h.app.verifiedSession();
  assert.deepEqual(h.app.read().projects.map(x=>x.name),['Newest','Middle','Older']);
+});
+test('a different SIGNED_IN identity invalidates the previous cache before the scheduled verification',async()=>{
+ const h=harness();
+ await h.app.verifiedSession();
+ assert.equal(h.app.read().owner,'A');
+ h.state.user='B';
+ h.app.onAuthEvent('SIGNED_IN',{user:{id:'B'}});
+ assert.equal(h.app.read().owner,null);
+ assert.equal(h.app.read().projects.length,0);
+ assert.equal(h.app.read().items.length,0);
+ assert.equal(h.app.read().preferences,null);
+ await h.flushEvents();
+ assert.equal(h.app.read().owner,'B');
+ assert.equal(h.app.read().items[0].owner_id,'B');
 });
