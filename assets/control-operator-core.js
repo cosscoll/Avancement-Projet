@@ -8,11 +8,11 @@ const statuses={todo:'à lancer',doing:'en cours (déclaré)',review:'à vérifi
 const openTask=a=>['todo','doing'].includes(a?.status);
 const activeTask=a=>['todo','doing','review','blocked'].includes(a?.status);
 function findProject(query,projects,scope){
- const q=' '+fold(query)+' ';
+ const q=' '+fold(query).replace(/[,;:!?().«»]+/g,' ').replace(/\s+/g,' ')+' ';
  const available=scope&&scope!=='general'?arr(projects).filter(p=>p.id===scope):arr(projects);
  const matches=available.map(p=>{
   const aliases=[p.id,p.name,p.short].filter(v=>typeof v==='string'&&v.length>=2);
-  const score=aliases.reduce((n,v)=>{const s=fold(v);return s&&q.includes(' '+s+' ')?Math.max(n,s.length):n},0);
+  const score=aliases.reduce((n,v)=>{const s=fold(v).replace(/[,;:!?().«»]+/g,' ').replace(/\s+/g,' ').trim();return s&&q.includes(' '+s+' ')?Math.max(n,s.length):n},0);
   return {project:p,score};
  }).filter(x=>x.score>0).sort((a,b)=>b.score-a.score);
  return matches[0]?.project||available.find(p=>p.id===scope)||null;
@@ -69,6 +69,7 @@ function inferTitle(query,kind,project){
  s=kind==='task'?s.replace(/^.*?\b(?:tâche|tache|action)\b\s*(?:de\s+|pour\s+|:\s*)?/i,''):
  s.replace(/^.*?\b(?:rendez-vous|rdv|réunion|reunion|événement|evenement)\b\s*(?:de\s+|pour\s+|:\s*)?/i,'');
  s=s.replace(/\b(?:le\s+)?\d{1,2}\/\d{1,2}\/\d{4}\b.*$/,'').replace(/\b(?:le\s+)?\d{4}-\d\d-\d\d\b.*$/,'');
+ s=s.replace(/[.,;:!?\s]+$/,'');
  if(project){const alias=fold(project.id).replace(/[^a-z0-9-]/g,'');s=s.replace(new RegExp('\\s+(?:dans|sur|pour)\\s+(?:le\\s+|la\\s+)?(?:projet\\s+)?'+alias+'\\s*$','i'),'')}
  return trim(s.replace(/^(?:de |d['’]|pour |: )/i,'').replace(/[.,;:\s]+$/,''),160);
 }
@@ -107,18 +108,21 @@ function reviewAction(action,snapshot={},scope='general'){
 function interpret(input,snapshot={},scope='general'){
  const raw=trim(input,1200),q=fold(raw),projects=arr(snapshot?.projects);
  if(scope!=='general'&&!projects.some(p=>p.id===scope))return {kind:'help',text:'Projet introuvable. Accès refusé.'};
- const mentioned=projects.filter(p=>[p.id,p.name,p.short].some(a=>typeof a==='string'&&fold(a).length>=2&&(' '+q+' ').includes(' '+fold(a)+' ')));
+ const aliasQuery=' '+q.replace(/[,;:!?().«»]+/g,' ').replace(/\s+/g,' ')+' ';
+ const mentioned=projects.filter(p=>[p.id,p.name,p.short].some(a=>typeof a==='string'&&fold(a).length>=2&&aliasQuery.includes(' '+fold(a).replace(/[,;:!?().«»]+/g,' ').replace(/\s+/g,' ').trim()+' ')));
  if(mentioned.length>1)return {kind:'help',text:'Plusieurs projets mentionnés : préciser un seul projet.'};
  if(scope!=='general'&&mentioned.some(p=>p.id!==scope))return {kind:'help',text:'Projet différent du projet sélectionné : changer de projet.'};
  const v=visible(snapshot,scope),project=findProject(raw,v.projects,scope);
  if(!q)return {kind:'help',text:'Décris un projet, une tâche, une mission ou un événement à retrouver.'};
  // Refuse requests that explicitly negate an action, ask how to do it, or merely
  // ask for a simulation. Pattern matching must never turn "ne crée pas" into a proposal.
- const actionWords='(?:cree|creer|ajoute|ajouter|programme|programmer|planifie|planifier|supprime|supprimer|annule|annuler|efface|decale|decaler|deplace|deplacer|modifie|modifier|termine|terminer|acheve|marque)';
+ const actionWords='(?:note|reprogramme|reprogrammer|cree|creer|ajoute|ajouter|programme|programmer|planifie|planifier|supprime|supprimer|annule|annuler|efface|decale|decaler|deplace|deplacer|modifie|modifier|termine|terminer|acheve|marque)';
  const negated=new RegExp('\\b(?:ne|n)\\s+(?:(?:me|nous)\\s+)?'+actionWords+'\\b[^.!?]{0,45}\\bpas\\b').test(q);
  const instructional=new RegExp('\\b(?:comment|expliquer comment)\\s+'+actionWords+'\\b').test(q);
  const simulated=new RegExp('\\b(?:sans rien|sans vraiment|sans effectivement)\\s+'+actionWords+'\\b').test(q);
- if(negated||instructional||simulated)return {kind:'help',text:'Cette demande ne sera pas traitée comme une autorisation d’agir. Décris séparément une action souhaitée et confirme-la explicitement.'};
+ const indirect=new RegExp('\\b(?:ne pas|pas|jamais|sans|comment|simule|simulation)\\b.{0,60}\\b'+actionWords+'\\b').test(q);
+ const prohibition=new RegExp('\\b(?:ne|n)\\s+(?:(?:me|nous)\\s+)?'+actionWords+'\\b.{0,45}\\b(?:jamais|plus|rien|aucun|aucune)\\b').test(q);
+ if(negated||instructional||simulated||indirect||prohibition)return {kind:'help',text:'Cette demande ne sera pas traitée comme une autorisation d’agir. Décris séparément une action souhaitée et confirme-la explicitement.'};
  if(/(?:connecte|synchronise|envoie|delegue|lance|demarre)/.test(q)&&/(claude|chatgpt|gemini|codex|compte|gmail)/.test(q))
   return {kind:'help',text:'Les comptes IA externes ne sont pas pilotables depuis cette fonction locale. Aucun fournisseur n’a été déclenché.'};
  // Never downgrade a bulk deletion request into a harmless read-only summary.
