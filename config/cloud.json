@@ -2,7 +2,7 @@
   "enabled": false,
   "note": "Independent CONTROL Cloud project rvrmjjtdedidjnrkdery exists with 6 protected tables. Public sign-up and Cloud login remain disabled until two genuine Supabase Auth accounts, JWT/PostgREST A/B, session lifecycle, account deletion and cross-device tests are verified. Never use IAgile Academy data.",
   "launchChecks": {
-    "activeProjectVerified": false,
+    "activeProjectVerified": true,
     "authAccountsABVerified": false,
     "jwtRlsABVerified": false,
     "sessionRevocationVerified": false,
@@ -12,8 +12,8 @@
     "launchApproved": false
   },
   "lastObservedBackendStatus": {
-    "value": "INACTIVE",
+    "value": "ACTIVE_HEALTHY",
     "date": "2026-12-17",
-    "observation": "Relevé Supabase en lecture seule le 17 décembre 2026. Aucune activation ni création de compte."
+    "observation": "Après redémarrage, six tables avec RLS et 22 règles vérifiées le 17 décembre 2026. Connexions publiques fermées."
   }
 }

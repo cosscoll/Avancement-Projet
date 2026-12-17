@@ -981,7 +981,7 @@ try{
  await js("location.hash='#/control/team'");
  await ready(()=>js("document.querySelectorAll('#control-team-checks .link').length===8"),8000)();
  assert.equal(await js("document.querySelectorAll('#team-local-transfer a').length"),2);
- assert.match(await js("document.querySelector('#control-team-checks').textContent"),/0 \/ 8 conditions déclarées validées/);
+ assert.match(await js("document.querySelector('#control-team-checks').textContent"),/1 \/ 8 conditions déclarées validées/);
  assert.match(await js("document.querySelector('#control-team-checks').textContent"),/Cloud désactivé/);
  log('team screen presents eight actual declared Cloud gates without account activation');
 
@@ -2043,8 +2043,9 @@ try{
  assert.match(cloudState.screen||'',/CONTROL Cloud : base créée, accès en validation/);
  assert.match(await js("document.querySelector('#setup').textContent"),/En attente : deux connexions Supabase Auth réelles/);
  assert.match(await js("document.querySelector('#setup').textContent"),/Les inscriptions ne sont pas encore ouvertes/);
- await ready(()=>js("document.querySelector('#cloud-readiness')?.textContent.includes('0 / 8 contrôles')"),9000)();
- assert.match(await js("document.querySelector('#cloud-readiness').textContent"),/INACTIVE/);
+ await ready(()=>js("document.querySelector('#cloud-readiness')?.textContent.includes('1 / 8 contrôles')"),9000)();
+ assert.match(await js("document.querySelector('#cloud-readiness').textContent"),/ACTIVE_HEALTHY/);
+ assert.equal(await js("!!document.querySelector('[data-cloud-next]')"),true);
  assert.match(await js("document.querySelector('#cloud-readiness').textContent"),/révocation/);
  assert.match(await js("document.querySelector('#cloud-readiness').textContent"),/Connexions bloquées/);
  assert.equal(await js("!!document.querySelector('#cloud-readiness a[href=\"./app.html\"]')"),true);

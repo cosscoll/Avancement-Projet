@@ -84,6 +84,7 @@ function showCloudReadiness(cfg){
  const passed=stages.filter(x=>x.verified).length;
  root.innerHTML='<h2>Ouverture des comptes : '+passed+' / '+stages.length+' contrôles</h2>'+
  '<p>Statut observé du projet dédié : <strong>'+H(observedValue)+'</strong> · vérifié le '+H(observedDate)+'. Ceci n’est pas une mesure en direct.</p>'+
+ (observedValue==='ACTIVE_HEALTHY'&&cfg.launchChecks.activeProjectVerified&&!cfg.enabled?'<p data-cloud-next><strong>Serveur disponible au dernier relevé. Connexions fermées.</strong> Prochaine vérification : connecter deux comptes de test distincts et contrôler que chacun ne voit que ses propres projets.</p>':'')+
  '<ul class="cloud-release-gates">'+stages.map(x=>'<li><span aria-hidden="true">'+(x.verified?'✓':'○')+'</span><strong>'+H(x.label)+'</strong><small>'+(x.verified?'Attestation déclarée — preuve indépendante requise':'À vérifier avant ouverture')+'</small></li>').join('')+'</ul>'+
  '<p class="muted">Les contrôles déclarés dans un fichier public ne constituent jamais une preuve JWT/RLS ; une recette avec deux comptes réels est impérative. Aucune connexion ni dépense n’est lancée par cet écran.</p>'+(safeClientConfig(cfg)?'':'<p><strong>Connexions bloquées.</strong> Les conditions techniques de lancement ne sont pas toutes réunies.</p><p><a class="button" href="./app.html">Réessayer la vérification</a></p>');
 }

@@ -38,9 +38,9 @@
       "stage": "in_code",
       "depends_on": [],
       "summary": "Auth CONTROL, base dédiée, séparation des utilisateurs, synchronisation entre appareils et retrait du compte.",
-      "next": "Le 17 décembre 2026, le projet dédié était inactif (INACTIVE). Les connexions restent fermées. Après réactivation, vérifier les règles d’accès avec deux comptes de test distincts, puis la synchronisation, la déconnexion et la suppression.",
+      "next": "Serveur réactivé et contrôlé le 17 décembre 2026. Vérifier deux connexions réelles et la séparation des données avant les essais sur plusieurs appareils. Les connexions publiques restent fermées.",
       "blockers": [
-        "Projet dédié inactif au dernier relevé. L’isolation de deux sessions authentifiées reste à démontrer.",
+        "Les contrôles de structure ne prouvent pas l’isolation de deux sessions authentifiées.",
         "Aucune recette réelle validée de synchronisation inter-appareils, révocation/suppression du compte et activation autorisée ; config/cloud.json reste enabled:false."
       ],
       "source_tickets": [
