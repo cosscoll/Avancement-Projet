@@ -6730,5 +6730,75 @@
       "Projet Supabase INACTIVE. Les essais de sessions sont simulés. L’isolation et la synchronisation sur deux comptes réels restent ouvertes."
     ],
     "next": "Vérifier l’intégrité des sauvegardes lors du transfert avant remplacement."
+  },
+  {
+    "schema_version": 2,
+    "id": "control-ia-20261217-v174",
+    "started_at": "2026-12-17T08:35:30Z",
+    "ended_at": "2026-12-17T08:39:38Z",
+    "summary": "CONTROL 80 · V174 · Vérification du fichier de transfert",
+    "objectives": [
+      {
+        "before": "Vérifier l’intégrité des sauvegardes lors du transfert avant remplacement.",
+        "after": "Empreinte SHA-256 calculée sur le fichier exporté. Comparaison facultative avant lecture et blocage en cas de différence ou de calcul impossible avec référence fournie.",
+        "acceptance": "908 tests Node, Chromium avec simulation de transfert, Publication vérifiée"
+      }
+    ],
+    "done": [
+      "Empreinte SHA-256 calculée sur le fichier exporté. Comparaison facultative avant lecture et blocage en cas de différence ou de calcul impossible avec référence fournie.",
+      "Changement de fichier ou de référence après aperçu contrôlé avant écriture. Les fichiers sans référence restent acceptés.",
+      "Après correction des simulations de formulaires, 78 tests ciblés et 908 tests de régression réussis. Champ vérifié sur le site public."
+    ],
+    "blockers": [
+      "La comparaison suppose une référence fiable obtenue séparément. Elle ne prouve pas l’identité de l’émetteur. Les essais Chromium utilisent des stockages distincts et ne certifient pas un transfert entre deux téléphones."
+    ],
+    "quality": {
+      "ci": "verified",
+      "real_browser_verified": true,
+      "checks_run": [
+        "908 tests Node",
+        "Chromium avec simulation de transfert",
+        "Publication vérifiée"
+      ],
+      "checks_passed": [
+        "908 tests Node",
+        "Chromium avec simulation de transfert",
+        "Publication vérifiée"
+      ],
+      "checks_failed": [],
+      "limitations": [
+        "La comparaison suppose une référence fiable obtenue séparément. Elle ne prouve pas l’identité de l’émetteur. Les essais Chromium utilisent des stockages distincts et ne certifient pas un transfert entre deux téléphones."
+      ]
+    },
+    "deliverables": [
+      {
+        "name": "Vérification du fichier de transfert",
+        "kind": "code",
+        "stage": "deployed",
+        "repository": "cosscoll/Avancement-Projet",
+        "ref": "e4dc8b0a3341bb9b870a62e3a1aa264aa4fca6db",
+        "url": "https://github.com/cosscoll/Avancement-Projet/commit/e4dc8b0a3341bb9b870a62e3a1aa264aa4fca6db",
+        "online_url": "https://cosscoll.github.io/Avancement-Projet/index.html#/control/backup",
+        "online_verified_at": "2026-12-17T08:39:38Z"
+      }
+    ],
+    "links": [
+      {
+        "label": "908 tests",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/50012173539"
+      },
+      {
+        "label": "Chromium",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/50011908195"
+      },
+      {
+        "label": "Publication",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/50011908274"
+      }
+    ],
+    "critique": [
+      "La comparaison suppose une référence fiable obtenue séparément. Elle ne prouve pas l’identité de l’émetteur. Les essais Chromium utilisent des stockages distincts et ne certifient pas un transfert entre deux téléphones."
+    ],
+    "next": "Tester le transfert sur appareils physiques et poursuivre la validation des comptes lorsque le projet dédié sera réactivé."
   }
 ]

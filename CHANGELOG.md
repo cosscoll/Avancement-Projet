@@ -1,5 +1,15 @@
 # CONTROL — Journal des versions
 
+## CONTROL 80 — Vérification du fichier de transfert · 17 décembre 2026
+
+- [x] Empreinte SHA-256 calculée sur le fichier exporté. Comparaison facultative avant lecture et blocage en cas de différence ou de calcul impossible avec référence fournie.
+- [x] Changement de fichier ou de référence après aperçu contrôlé avant écriture. Les fichiers sans référence restent acceptés.
+- [x] Après correction des simulations de formulaires, 78 tests ciblés et 908 tests de régression réussis. Champ vérifié sur le site public.
+- [x] [V174](https://github.com/cosscoll/Avancement-Projet/commit/e4dc8b0a3341bb9b870a62e3a1aa264aa4fca6db) · [908 tests](https://github.com/cosscoll/Avancement-Projet/actions/runs/50012173539) · [Chromium](https://github.com/cosscoll/Avancement-Projet/actions/runs/50011908195) · [Publication](https://github.com/cosscoll/Avancement-Projet/actions/runs/50011908274)
+- [ ] Tester le transfert sur appareils physiques et poursuivre la validation des comptes lorsque le projet dédié sera réactivé.
+
+La comparaison suppose une référence fiable obtenue séparément. Elle ne prouve pas l’identité de l’émetteur. Les essais Chromium utilisent des stockages distincts et ne certifient pas un transfert entre deux téléphones.
+
 ## CONTROL 79 — Changement de compte et transfert manuel · 17 décembre 2026
 
 - [x] État du projet dédié corrigé après lecture Supabase. Accès au transfert local depuis Équipe et la page Cloud vérifié.
