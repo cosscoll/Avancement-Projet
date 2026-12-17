@@ -59,3 +59,10 @@
 .control-operator [data-op-draft] p{font-size:12px;line-height:1.5}
 .control-operator [data-op-draft][hidden],.control-operator [data-op-date-wrap][hidden]{display:none!important}
 @media(max-width:600px){.control-operator .loc-chathead{flex-direction:column;gap:4px}.control-operator .loc-chathead span{text-align:left}.control-operator .loc-chat-actions button{flex:1 1 135px}}
+
+.control-operator [data-op-history]{margin-top:16px;border-top:1px solid #cbd9e8;padding:12px 0;overflow-wrap:anywhere}
+.control-operator [data-op-history] summary{font-weight:650;cursor:pointer;padding:12px 0}
+.control-operator [data-op-history] li{padding:10px 0;border-bottom:1px solid #dfe7ef}
+.control-operator [data-op-history] ol{padding-left:22px}
+.control-operator [data-op-history] input{width:100%;min-height:44px;box-sizing:border-box}
+.control-operator [data-op-history][hidden],.control-operator [data-op-more][hidden]{display:none!important}

@@ -14,7 +14,8 @@ function mount(root,adapter={}){
  '<label>Intitulé <input data-op-title maxlength="160" required></label>'+
  '<label data-op-date-wrap hidden>Date et heure locales <input data-op-date type="datetime-local"></label>'+
  '<p class="loc-small">Seules les données locales de CONTROL seront modifiées. Aucun courriel ou lien visio ne sera envoyé.</p>'+
- '<div class="loc-chat-actions"><button type="submit" class="loc-primary" data-op-confirm>Confirmer</button><button type="button" data-op-cancel>Annuler</button></div></form>';
+ '<div class="loc-chat-actions"><button type="submit" class="loc-primary" data-op-confirm>Confirmer</button><button type="button" data-op-cancel>Annuler</button></div></form>'+
+ '<details data-op-history hidden><summary>Historique des actions confirmées</summary><p class="loc-small">Sur cet appareil, les 200 dernières opérations sont conservées tous projets confondus. Ces reçus locaux ne certifient aucune action sur un service externe.</p><label>Rechercher un reçu<input type="search" data-op-filter maxlength="160" placeholder="Projet, tâche ou numéro du reçu"></label><p data-op-count role="status"></p><ol data-op-list></ol><button type="button" data-op-more hidden>Afficher 10 reçus de plus</button></details>';
  const anchor=root.querySelector('.loc-model');if(anchor)anchor.before(panel);else root.append(panel);
  const $=q=>panel.querySelector(q),response=$('[data-op-response]'),draft=$('[data-op-draft]'),consent=$('[data-op-consent]');
  let pending=null,busy=false,preparedScope=null,preparedProjectName=null;
@@ -44,6 +45,35 @@ function mount(root,adapter={}){
  function show(message,links=[]){
   response.textContent=String(message||'');
   for(const link of links){if(!/^#\/(?:control|project)\//.test(link.href))continue;const a=document.createElement('a');a.href=link.href;a.textContent=String(link.label||'Ouvrir');a.className='control-operator-link';response.append(a)}
+ }
+ const history=$('[data-op-history]'),filter=$('[data-op-filter]'),list=$('[data-op-list]'),count=$('[data-op-count]');
+ let limit=10;
+ function receipts(clear=false){
+  if(!history)return;
+  list.replaceChildren();count.textContent='';$('[data-op-more]').hidden=true;
+  history.hidden=!consent.checked||typeof adapter.history!=='function';
+  if(clear||history.hidden){filter.value='';limit=10;history.open=false}
+  if(history.hidden||!history.open)return;
+  try{
+   const rows=adapter.history(scope(),filter.value);
+   count.textContent=rows.length?'Reçus affichés : '+Math.min(rows.length,limit)+' sur '+rows.length:'Aucun reçu pour cette sélection.';
+   for(const row of rows.slice(0,limit)){
+    const item=document.createElement('li'),title=document.createElement('strong'),meta=document.createElement('p');
+    title.textContent=row.label+' · '+row.title;
+    meta.textContent=row.name+' · '+row.at+' · Reçu '+row.id;
+    item.append(title,meta);
+    if(row.href){const link=document.createElement('a');link.href=row.href;link.textContent='Retrouver la tâche';link.className='control-operator-link';item.append(link)}
+    list.append(item);
+   }
+   $('[data-op-more]').hidden=rows.length<=limit;
+  }catch{count.textContent='Journal indisponible sur cet appareil.'}
+ }
+ if(history){
+  history.addEventListener('toggle',()=>receipts());
+  filter.addEventListener('input',()=>{limit=10;receipts()});
+  $('[data-op-more]').addEventListener('click',()=>{limit+=10;receipts()});
+  consent.addEventListener('change',()=>receipts(true));
+  root.querySelector('#loc-project')?.addEventListener('change',()=>{reset();show('');receipts(true)});
  }
  function ask(question){
   if(busy){show('Un enregistrement est en cours. Vérifie son résultat avant une nouvelle demande.');return}
@@ -90,7 +120,7 @@ function mount(root,adapter={}){
    if(!consent.checked||scope()!==preparedScope||!pending){reset();show('La permission ou la proposition a changé pendant l’enregistrement. Vérifie les données locales avant de poursuivre.');return}
    const receipt=typeof adapter.receipt==='function'?adapter.receipt():null;
    const suffix=receipt&&receipt.project===action.projectId&&typeof receipt.id==='string'?' · Reçu local : '+receipt.id:'';
-   reset();show('Action enregistrée dans CONTROL sur cet appareil : '+action.title+suffix);
+   reset();receipts();show('Action enregistrée dans CONTROL sur cet appareil : '+action.title+suffix);
   }catch(error){if(!consent.checked||!pending){reset();show('Enregistrement non confirmé. Vérifie les données locales.')}else show('Action non enregistrée : '+String(error?.message||error).slice(0,180))}
   finally{busy=false;$('[data-op-confirm]').disabled=false}
  });

@@ -2,7 +2,7 @@
    Aucune API privée, dépense, autorisation ou modification d'automatisation. */
 (()=>{'use strict';
 const KEY='control-command-v1',HUB='control-hub-v2',AUTOS='control-automations-v1',OWNER='cosscoll';
-const CONTROL_RELEASE='174';
+const CONTROL_RELEASE='175';
 const DEVICE_NOTIFICATIONS='control-device-notifications-v1',NOTIFIED_DAY='control-notified-day';
 let localStoreCorrupt=false,localLastLoadedRaw=null;
 let db,ctx={projects:[],state:{}},live={},sprints={},sprintLoaded={},sprintLoading=null;
@@ -1172,7 +1172,7 @@ function operatorExecute(action){
   if(typeof action.expectedStatus!=='string'||edited.status!==action.expectedStatus)throw Error('Statut de tâche modifié : nouvelle confirmation nécessaire.');
   previousStatus=edited.status;previousClosed=edited.closedAt;edited.status='done';edited.closedAt=new Date().toISOString();
  }else throw Error('Action non autorisée par CONTROL.');
- db.operatorAudit=oldAudit.concat([{id:id(),type,project:projectId,title,at:new Date().toISOString(),scope:'local',outcome:'saved',...(createdTaskId?{task_id:createdTaskId}:{}),...(approvalId?{approval_id:approvalId,signature}:{})}]).slice(-200);
+ db.operatorAudit=oldAudit.concat([{id:id(),type,project:projectId,title,at:new Date().toISOString(),scope:'local',outcome:'saved',...(createdTaskId?{task_id:createdTaskId}:edited?{task_id:edited.id}:{}),...(approvalId?{approval_id:approvalId,signature}:{})}]).slice(-200);
  let saved=false;
  try{saved=save()===true}catch(error){saved=false}
  if(!saved){
@@ -1190,12 +1190,35 @@ function operatorReceipt(){
  if(!record||record.outcome!=='saved'||record.scope!=='local')return null;
  return {id:record.id,project:record.project,type:record.type,at:record.at};
 }
+function operatorHistory(scope,query=''){
+ const labels={create_action:'Tâche créée',complete_action:'Tâche terminée',create_event:'Rendez-vous créé',update_event:'Rendez-vous déplacé',delete_event:'Rendez-vous supprimé'};
+ const projects=new Map(ctx.projects.map(p=>[p.id,p.name]));
+ const normalize=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+ const words=normalize(query).trim().split(/\s+/).slice(0,20);
+ const tasks=new Map();
+ for(const t of db.actions)if(t?.id)tasks.set(t.id,tasks.has(t.id)?null:t);
+ const rows=[];
+ for(const a of (db.operatorAudit||[]).slice(-200).reverse()){
+  if(a?.scope!=='local'||a.outcome!=='saved'||!projects.has(a.project)||!Object.hasOwn(labels,a.type))continue;
+  if(scope!=='general'&&a.project!==scope)continue;
+  if(typeof a.id!=='string'||!a.id||typeof a.title!=='string')continue;
+  const name=projects.get(a.project),label=labels[a.type];
+  const haystack=normalize([name,label,a.title,a.id].join(' '));
+  if(!words.every(w=>haystack.includes(w)))continue;
+  const task=['create_action','complete_action'].includes(a.type)&&tasks.get(a.task_id);
+  const target=task&&task.project===a.project&&typeof task.id==='string'&&typeof a.project==='string';
+  const date=new Date(a.at);
+  rows.push({id:a.id,name,label,title:a.title,at:a.at&&Number.isFinite(+date)?date.toLocaleString('fr-FR'):'Date inconnue',
+   href:target?'#/control/inbox?task='+encodeURIComponent(task.id)+'&project='+encodeURIComponent(a.project):''});
+ }
+ return rows;
+}
 function localai(){
  const root=$('#main');
  if(!window.CONTROL_LOCAL_AI){root.innerHTML=note('IA locale indisponible : actualise CONTROL.');return}
  const selected=new URLSearchParams(location.hash.split('?')[1]||'').get('project')||'';
  window.CONTROL_LOCAL_AI.mount(root,{projects:ctx.projects,projectId:selected,
-  operator:{snapshot:operatorSnapshot,execute:operatorExecute,receipt:operatorReceipt},
+  operator:{history:operatorHistory,snapshot:operatorSnapshot,execute:operatorExecute,receipt:operatorReceipt},
   createAction:(projectId,title)=>{
    if(!projectId||projectId==='general'||!ctx.projects.some(p=>p.id===projectId))throw Error('Sélectionne un projet avant d’ajouter une tâche.');
    const action={id:id(),project:projectId,title:cap(title,180),priority:'Normale',status:'todo',due:'',url:'',at:new Date().toISOString()};

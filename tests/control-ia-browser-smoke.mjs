@@ -481,6 +481,15 @@ try{
  await js("document.querySelector('[data-op-consent]').click();document.querySelector('[data-op-form] textarea').value='Mes tâches';document.querySelector('[data-op-form]').requestSubmit()");
  await ready(()=>js("document.querySelector('[data-op-response]').textContent.includes('Recette Navigateur Unique')"),8000)();
  log('task survives browser reload; consent resets as designed');
+ await js("document.querySelector('[data-op-history]').open=true");
+ await ready(()=>js("!!document.querySelector('[data-op-list] a')"),6000)();
+ await js("(()=>{const q=document.querySelector('[data-op-filter]');q.value='unique recette navigateur';q.dispatchEvent(new Event('input'))})()");
+ assert.equal(await js("document.querySelectorAll('[data-op-list] li').length"),1);
+ assert.match(await js("document.querySelector('[data-op-list] a').getAttribute('href')"),/^#\/control\/inbox\?task=.+&project=.+/);
+ await js("document.querySelector('[data-op-consent]').click()");
+ assert.equal(await js("document.querySelector('[data-op-history]').hidden&&!document.querySelector('[data-op-list]').children.length"),true);
+ await js("document.querySelector('[data-op-consent]').click()");
+ log('receipt survives reload, filters by title, links to exact task and clears on withdrawal');
  const tomorrow=new Date(Date.now()+8*86400000).toISOString().slice(0,10);
  const dateFR=tomorrow.slice(8,10)+'/'+tomorrow.slice(5,7)+'/'+tomorrow.slice(0,4);
  const eventName='Recette Agenda Unique';
