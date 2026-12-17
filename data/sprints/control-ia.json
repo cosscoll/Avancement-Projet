@@ -6656,5 +6656,79 @@
       "Les registres datent d’octobre. Le périmètre des 36 critères exclut les améliorations et extensions."
     ],
     "next": "Actualiser les preuves P0 et vérifier les prérequis des deux comptes dédiés sans activer le Cloud."
+  },
+  {
+    "schema_version": 2,
+    "id": "control-ia-20261217-v173",
+    "started_at": "2026-12-17T08:30:00Z",
+    "ended_at": "2026-12-17T08:35:23Z",
+    "summary": "CONTROL 79 · V173 · Changement de compte et transfert manuel",
+    "objectives": [
+      {
+        "before": "Actualiser les preuves P0 et vérifier les prérequis des deux comptes dédiés sans activer le Cloud.",
+        "after": "État du projet dédié corrigé après lecture Supabase. Accès au transfert local depuis Équipe et la page Cloud vérifié.",
+        "acceptance": "904 tests Node, 187 tests Cloud dont simulations, Chromium et transfert public"
+      }
+    ],
+    "done": [
+      "État du projet dédié corrigé après lecture Supabase. Accès au transfert local depuis Équipe et la page Cloud vérifié.",
+      "Nettoyage des données visibles au changement de session, refus des éléments orphelins et date de la dernière lecture complète.",
+      "Les 22 échecs initiaux liés au chargement incomplet des fonctions dans les tests sont corrigés."
+    ],
+    "blockers": [
+      "Projet Supabase INACTIVE. Les essais de sessions sont simulés. L’isolation et la synchronisation sur deux comptes réels restent ouvertes."
+    ],
+    "quality": {
+      "ci": "verified",
+      "real_browser_verified": true,
+      "checks_run": [
+        "904 tests Node",
+        "187 tests Cloud dont simulations",
+        "Chromium et transfert public"
+      ],
+      "checks_passed": [
+        "904 tests Node",
+        "187 tests Cloud dont simulations",
+        "Chromium et transfert public"
+      ],
+      "checks_failed": [],
+      "limitations": [
+        "Projet Supabase INACTIVE. Les essais de sessions sont simulés. L’isolation et la synchronisation sur deux comptes réels restent ouvertes."
+      ]
+    },
+    "deliverables": [
+      {
+        "name": "Changement de compte et transfert manuel",
+        "kind": "code",
+        "stage": "deployed",
+        "repository": "cosscoll/Avancement-Projet",
+        "ref": "198c8fea7dd0787c9deb455244bd7f8f5223cf45",
+        "url": "https://github.com/cosscoll/Avancement-Projet/commit/198c8fea7dd0787c9deb455244bd7f8f5223cf45",
+        "online_url": "https://cosscoll.github.io/Avancement-Projet/index.html#/control/backup",
+        "online_verified_at": "2026-12-17T08:35:23Z"
+      }
+    ],
+    "links": [
+      {
+        "label": "904 tests",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/50011353095"
+      },
+      {
+        "label": "187 tests Cloud",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/50011353104"
+      },
+      {
+        "label": "Chromium",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/50011179176"
+      },
+      {
+        "label": "Publication",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/50011179088"
+      }
+    ],
+    "critique": [
+      "Projet Supabase INACTIVE. Les essais de sessions sont simulés. L’isolation et la synchronisation sur deux comptes réels restent ouvertes."
+    ],
+    "next": "Vérifier l’intégrité des sauvegardes lors du transfert avant remplacement."
   }
 ]

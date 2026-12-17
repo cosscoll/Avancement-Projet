@@ -1,5 +1,15 @@
 # CONTROL — Journal des versions
 
+## CONTROL 79 — Changement de compte et transfert manuel · 17 décembre 2026
+
+- [x] État du projet dédié corrigé après lecture Supabase. Accès au transfert local depuis Équipe et la page Cloud vérifié.
+- [x] Nettoyage des données visibles au changement de session, refus des éléments orphelins et date de la dernière lecture complète.
+- [x] Les 22 échecs initiaux liés au chargement incomplet des fonctions dans les tests sont corrigés.
+- [x] [V173](https://github.com/cosscoll/Avancement-Projet/commit/198c8fea7dd0787c9deb455244bd7f8f5223cf45) · [904 tests](https://github.com/cosscoll/Avancement-Projet/actions/runs/50011353095) · [187 tests Cloud](https://github.com/cosscoll/Avancement-Projet/actions/runs/50011353104) · [Chromium](https://github.com/cosscoll/Avancement-Projet/actions/runs/50011179176) · [Publication](https://github.com/cosscoll/Avancement-Projet/actions/runs/50011179088)
+- [ ] Vérifier l’intégrité des sauvegardes lors du transfert avant remplacement.
+
+Projet Supabase INACTIVE. Les essais de sessions sont simulés. L’isolation et la synchronisation sur deux comptes réels restent ouvertes.
+
 ## CONTROL 78 — Préparation de la recette V1 · 17 décembre 2026
 
 - [x] [Vue de recette](https://cosscoll.github.io/Avancement-Projet/#/control/localai) avec filtres par fonctionnalité, priorité P0 et état du critère. Export JSON local de la sélection.
