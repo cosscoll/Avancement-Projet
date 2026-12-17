@@ -1306,6 +1306,23 @@ try{
    assert.ok(await js("!!document.querySelector('[data-control-operator]')"),'Operator UI missing offline');
 
    await ready(()=>js("document.querySelector('[data-control-v12] .control-delivery-v12-count')?.textContent?.includes('42 scénarios')"),14000)();
+   const offlineReview=await js(`(()=>{
+    const panel=document.querySelector('.delivery-review');
+    const [scope,state]=panel.querySelectorAll('select');
+    const select=(el,value)=>{el.value=value;el.dispatchEvent(new Event('change'))};
+    select(scope,'CONTROL-ACCOUNT');
+    const account=panel.textContent.includes('ACC-01')&&panel.textContent.includes('T-16');
+    select(state,'all');select(scope,'*');
+    const count=panel.querySelectorAll('details').length;
+    const original=HTMLAnchorElement.prototype.click;
+    let filename='';
+    try{
+     HTMLAnchorElement.prototype.click=function(){if(this.href.startsWith('blob:'))filename=this.download};
+     panel.querySelector('button').click();
+    }finally{HTMLAnchorElement.prototype.click=original}
+    return {account,count,filename};
+   })()`);
+   assert.deepEqual(offlineReview,{account:true,count:9,filename:'control-recette-v1.json'});
    const offlineRegistry=await js("(async()=>{try{const r=await fetch('./data/control-ia-requirements.json');const data=await r.json();return {ok:r.ok,tickets:data.tickets?.length,scenarios:data.scenarios?.length}}catch(error){return {error:String(error)}}})()");
    assert.deepEqual(offlineRegistry,{ok:true,tickets:22,scenarios:42},'Published V1.2 register must remain available offline: '+JSON.stringify(offlineRegistry));
    log('offline CONTROL also renders V1.2 and reads 22-ticket/42-scenario registry from verified cache');

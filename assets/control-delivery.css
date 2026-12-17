@@ -33,3 +33,15 @@
 .control-delivery-v12 a{display:inline-flex;color:#205c91;font-size:11px;font-weight:750;line-height:1.5;margin-top:5px;text-decoration:underline;text-underline-offset:3px}
 .control-delivery-v12 a:focus-visible{outline:2px solid #315b86;outline-offset:2px;border-radius:3px}
 @media(max-width:420px){.control-delivery-v12{padding:11px}.control-delivery-v12-count{font-size:12px!important}}
+.delivery-review{border-top:1px solid #c8d8e6;margin-top:18px;padding-top:16px;overflow-wrap:anywhere;color:#263d56}
+.delivery-review .review-tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px}
+.delivery-review label{font-size:13px;font-weight:650;min-width:0}
+.delivery-review select,.delivery-review button{display:block;box-sizing:border-box;max-width:100%;margin-top:6px;min-height:44px;background:white;border:1px solid #698baa;border-radius:9px;color:#234667;padding:8px;font-size:14px;cursor:pointer}
+.delivery-review select{width:100%}
+.delivery-review button{margin-top:16px;background:#224f74;color:white;padding:10px 16px}
+.delivery-review button:disabled{opacity:.55;cursor:default}
+.delivery-review details{background:white;border-bottom:1px solid #c8d8e6;padding:0 12px;font-size:14px;line-height:1.55}
+.delivery-review summary{padding:12px 0;cursor:pointer;font-weight:650}
+.delivery-review ul{padding:0 0 12px 18px;margin:0}
+.delivery-review li{margin-top:8px}
+.delivery-review :focus-visible{outline:3px solid #226494;outline-offset:2px}
