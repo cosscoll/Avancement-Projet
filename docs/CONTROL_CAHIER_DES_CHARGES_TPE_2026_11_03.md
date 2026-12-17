@@ -1,5 +1,15 @@
 # CONTROL — Cahier des charges TPE : priorités entrepreneur
-_Mise à jour : 17 décembre 2026 · version de travail 1.76 · ciblage indépendants et équipes de 2 à 10 personnes_
+_Mise à jour : 17 décembre 2026 · version de travail 1.77 · ciblage indépendants et équipes de 2 à 10 personnes_
+
+## CONTROL 83 — Reprise de CONTROL Cloud · 17 décembre 2026
+
+- [x] Relevé ACTIVE_HEALTHY sur le projet dédié. Une condition sur huit est validée. Les inscriptions et connexions de l’application restent fermées.
+- [x] Les six tables attendues ont la sécurité par ligne active, avec 22 politiques réservées au rôle authentifié. Aucun droit anonyme de lecture ou écriture relevé. Contrôle reproductible dans scripts/control-cloud-readiness.sql.
+- [x] Affichage du relevé daté et de la prochaine vérification sur les écrans Équipe et Cloud.
+- [x] [V177](https://github.com/cosscoll/Avancement-Projet/commit/ba3570561e46aa43093fd7a0c5cb8c4cd6fb22a8) · [954 tests Node](https://github.com/cosscoll/Avancement-Projet/actions/runs/50077392504) · [187 tests Cloud](https://github.com/cosscoll/Avancement-Projet/actions/runs/50077392512) · [GitHub Pages](https://github.com/cosscoll/Avancement-Projet/actions/runs/50077391238) · [Chromium en production](https://github.com/cosscoll/Avancement-Projet/actions/runs/50077504096)
+- [ ] Vérifier deux sessions Auth distinctes avec des comptes de recette dédiés, puis la synchronisation, la révocation et la suppression.
+
+Aucun compte disponible au relevé. Les contrôles de structure et les simulations ne valident pas les accès réels.
 
 ## CONTROL 82 — Compréhension des commandes françaises · 17 décembre 2026
 

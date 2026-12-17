@@ -6938,5 +6938,81 @@
       "Le score concerne uniquement le corpus de référence local. Les comptes externes et la synchronisation réelle restent non vérifiés."
     ],
     "next": "Étendre les essais aux formulations spontanées et à Android physique."
+  },
+  {
+    "schema_version": 2,
+    "id": "control-ia-20261217-v177",
+    "started_at": "2026-12-17T14:31:54Z",
+    "ended_at": "2026-12-17T14:36:26Z",
+    "summary": "CONTROL 83 · V177 · Reprise de CONTROL Cloud",
+    "objectives": [
+      {
+        "before": "Relevé INACTIVE antérieur au redémarrage.",
+        "after": "Relevé ACTIVE_HEALTHY sur le projet dédié. Une condition sur huit est validée. Les inscriptions et connexions de l’application restent fermées.",
+        "acceptance": "954 tests Node, 187 tests Cloud, GitHub Pages, Chromium en production"
+      }
+    ],
+    "done": [
+      "Relevé ACTIVE_HEALTHY sur le projet dédié. Une condition sur huit est validée. Les inscriptions et connexions de l’application restent fermées.",
+      "Les six tables attendues ont la sécurité par ligne active, avec 22 politiques réservées au rôle authentifié. Aucun droit anonyme de lecture ou écriture relevé. Contrôle reproductible dans scripts/control-cloud-readiness.sql.",
+      "Affichage du relevé daté et de la prochaine vérification sur les écrans Équipe et Cloud."
+    ],
+    "blockers": [
+      "Aucun compte disponible au relevé. Les contrôles de structure et les simulations ne valident pas les accès réels."
+    ],
+    "quality": {
+      "ci": "verified",
+      "real_browser_verified": true,
+      "checks_run": [
+        "954 tests Node",
+        "187 tests Cloud",
+        "GitHub Pages",
+        "Chromium en production"
+      ],
+      "checks_passed": [
+        "954 tests Node",
+        "187 tests Cloud",
+        "GitHub Pages",
+        "Chromium en production"
+      ],
+      "checks_failed": [],
+      "limitations": [
+        "Aucun compte disponible au relevé. Les contrôles de structure et les simulations ne valident pas les accès réels."
+      ]
+    },
+    "deliverables": [
+      {
+        "name": "Reprise de CONTROL Cloud",
+        "kind": "code",
+        "stage": "deployed",
+        "repository": "cosscoll/Avancement-Projet",
+        "ref": "ba3570561e46aa43093fd7a0c5cb8c4cd6fb22a8",
+        "url": "https://github.com/cosscoll/Avancement-Projet/commit/ba3570561e46aa43093fd7a0c5cb8c4cd6fb22a8",
+        "online_url": "https://cosscoll.github.io/Avancement-Projet/app.html",
+        "online_verified_at": "2026-12-17T14:36:26Z"
+      }
+    ],
+    "links": [
+      {
+        "label": "954 tests Node",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/50077392504"
+      },
+      {
+        "label": "187 tests Cloud",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/50077392512"
+      },
+      {
+        "label": "GitHub Pages",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/50077391238"
+      },
+      {
+        "label": "Chromium en production",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/50077504096"
+      }
+    ],
+    "critique": [
+      "Aucun compte disponible au relevé. Les contrôles de structure et les simulations ne valident pas les accès réels."
+    ],
+    "next": "Vérifier deux sessions Auth distinctes avec des comptes de recette dédiés, puis la synchronisation, la révocation et la suppression."
   }
 ]
