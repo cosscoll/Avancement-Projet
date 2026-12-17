@@ -6584,5 +6584,77 @@
       "Les recommandations ne remplacent pas une validation humaine. Le rapprochement global avec les exigences V1 et les tests réels d'identité restent nécessaires."
     ],
     "next": "Confirmer la recette V171, puis établir une vue de préparation V1 fondée sur les critères, preuves disponibles et blocages réels."
+  },
+  {
+    "schema_version": 2,
+    "id": "control-ia-20261217-0826-review-v172",
+    "started_at": "2026-12-17T08:26:20Z",
+    "ended_at": "2026-12-17T08:28:26Z",
+    "summary": "CONTROL 78 · V172 publiée et vérifiée. Préparation de la recette V1 et export local filtré.",
+    "objectives": [
+      {
+        "before": "Critères et scénarios dans deux registres séparés.",
+        "after": "Vue filtrable par fonctionnalité et état avec tickets, preuves et blocages.",
+        "acceptance": "Compter chaque scénario une seule fois et télécharger la sélection."
+      }
+    ],
+    "done": [
+      "22 tickets et 42 scénarios reliés par affectation principale.",
+      "Filtre P0 testé en ligne sur 7 critères ouverts, 18 scénarios et 4 blocages.",
+      "Téléchargement JSON vérifié en production."
+    ],
+    "blockers": [
+      "Recette réelle de deux comptes et synchronisation entre appareils non validées."
+    ],
+    "quality": {
+      "ci": "verified",
+      "real_browser_verified": true,
+      "checks_run": [
+        "900/900 tests Node",
+        "Chromium avec contrôle hors ligne",
+        "Vérification publique",
+        "Filtre P0 et téléchargement sur le site en ligne"
+      ],
+      "checks_passed": [
+        "900/900 tests Node",
+        "Chromium avec contrôle hors ligne",
+        "Vérification publique",
+        "Filtre P0 et téléchargement sur le site en ligne"
+      ],
+      "checks_failed": [],
+      "limitations": [
+        "Les preuves historiques restent déclaratives."
+      ]
+    },
+    "deliverables": [
+      {
+        "name": "Préparer la recette V1",
+        "kind": "code",
+        "stage": "deployed",
+        "repository": "cosscoll/Avancement-Projet",
+        "ref": "d6e09b0494e29bbd442153c3a7611d5a4e6ee66e",
+        "url": "https://github.com/cosscoll/Avancement-Projet/commit/d6e09b0494e29bbd442153c3a7611d5a4e6ee66e",
+        "online_url": "https://cosscoll.github.io/Avancement-Projet/#/control/localai",
+        "online_verified_at": "2026-12-17T08:28:26Z"
+      }
+    ],
+    "links": [
+      {
+        "label": "900/900 tests Node",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/50010038748"
+      },
+      {
+        "label": "Chromium avec contrôle hors ligne",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/50010038731"
+      },
+      {
+        "label": "Vérification publique",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/50010038803"
+      }
+    ],
+    "critique": [
+      "Les registres datent d’octobre. Le périmètre des 36 critères exclut les améliorations et extensions."
+    ],
+    "next": "Actualiser les preuves P0 et vérifier les prérequis des deux comptes dédiés sans activer le Cloud."
   }
 ]
