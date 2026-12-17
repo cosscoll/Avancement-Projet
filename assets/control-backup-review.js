@@ -225,5 +225,22 @@ function safeImportError(error){
  }
  return 'Impossible de lire cette sauvegarde. Vérifie qu’il s’agit d’un fichier CONTROL complet et compatible.';
 }
-window.CONTROL_BACKUP_REVIEW=Object.freeze({compare,snapshot,unchanged,applyTransaction,safeImportError,hubScopeIssues,validateProjectArchive,projectArchiveReview,storeKeys,BUCKETS,MAX_BACKUP_BYTES,fitsBackupSize});
+async function fingerprint(file){
+ if(!fitsBackupSize(file?.size)||!globalThis.crypto?.subtle||typeof file.arrayBuffer!=='function')return '';
+ try{
+  const bytes=await file.arrayBuffer();
+  if(bytes.byteLength!==file.size)return '';
+  const digest=await globalThis.crypto.subtle.digest('SHA-256',bytes);
+  return Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('');
+ }catch{return ''}
+}
+function transferCheck(expected,actual){
+ const wanted=String(expected??'').trim().toLowerCase();
+ if(!wanted)return {ok:true,matched:false};
+ if(!/^[a-f0-9]{64}$/.test(wanted))return {ok:false,error:'Empreinte invalide. Copiez les 64 caractères affichés sur le premier appareil.'};
+ if(!actual)return {ok:false,error:'Comparaison indisponible sur ce navigateur. Aucune donnée modifiée.'};
+ if(actual!==wanted)return {ok:false,error:'Empreintes différentes. Vérifiez le fichier et la référence sur le premier appareil. Restauration bloquée.'};
+ return {ok:true,matched:true};
+}
+window.CONTROL_BACKUP_REVIEW=Object.freeze({fingerprint,transferCheck,compare,snapshot,unchanged,applyTransaction,safeImportError,hubScopeIssues,validateProjectArchive,projectArchiveReview,storeKeys,BUCKETS,MAX_BACKUP_BYTES,fitsBackupSize});
 })();

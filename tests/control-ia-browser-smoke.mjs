@@ -1110,6 +1110,13 @@ try{
  const projectImportPreview=await js("(()=>{const row=[...document.querySelectorAll('.backup-diff-table tbody tr')].find(x=>x.querySelector('th')?.textContent?.includes('Projets personnalisés'));const cells=row?[...row.querySelectorAll('td')].map(x=>Number(x.textContent)):[];return {hasRow:!!row,before:cells[0],after:cells[1],storageUnchanged:localStorage.getItem('control-hub-v2')!==null}})()");
  assert.equal(projectImportPreview.hasRow,true,'Custom projects must be visible in the backup comparison');
  assert.equal(projectImportPreview.after,projectImportPreview.before+1,'One imported custom project must add one project, not zero');
+ await js("(()=>{const f=document.querySelector('#import-data');f.elements.expected.value='0'.repeat(64);f.elements.expected.dispatchEvent(new Event('input'));f.requestSubmit()})()");
+ await ready(()=>js("document.querySelector('#import-status').textContent.includes('Empreintes différentes')"),6000)();
+ assert.equal(await js("document.querySelector('#import-preview').hidden"),true);
+ await js("(async()=>{const f=document.querySelector('#import-data');f.elements.expected.value=await window.CONTROL_BACKUP_REVIEW.fingerprint(f.elements.file.files[0]);f.requestSubmit()})()");
+ await ready(()=>js("document.querySelector('#import-comparison').textContent.includes('Empreintes identiques')"),6000)();
+ await js("document.querySelector('#backup-expected').value=''");
+ assert.equal(await js("localStorage.getItem('control-command-v1')"),backupBefore.command);
  await js("document.querySelector('#import-cancel').click()");
  assert.equal(await js("localStorage.getItem('control-hub-v2')"),backupBefore.hub,'Inspecting and cancelling project import must not write');
  log('CONTROL 14: imported custom projects are counted without mutating local project data');
@@ -1629,6 +1636,8 @@ try{
  assert.equal(backupMeta.iterations,180000);
  assert.equal(backupMeta.containsStudio,false,'Encrypted export must not expose agent content');
  assert.ok(backupMeta.blobBytes>100);
+ assert.match(await js("document.querySelector('#backup-hash').value"),/^[a-f0-9]{64}$/);
+ assert.equal(await js("(async()=>document.querySelector('#backup-hash').value===await window.CONTROL_BACKUP_REVIEW.fingerprint(window.__cryptoBackup.blob))()"),true);
  await js("(()=>{URL.createObjectURL=window.__cryptoBackup.old;const f=document.querySelector('#import-data');const dt=new DataTransfer();dt.items.add(new File([window.__cryptoBackup.blob],'secure-control-backup.json',{type:'application/json'}));f.elements.file.files=dt.files;f.elements.password.value='incorrecte et longue';f.requestSubmit()})()");
  await ready(()=>js("document.querySelector('#import-status')?.textContent?.includes('Mot de passe incorrect')"),20000)();
  assert.equal(await js("document.querySelector('#import-preview').hidden"),true,'Wrong password cannot show the restore action');
