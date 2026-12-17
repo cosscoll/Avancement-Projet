@@ -63,6 +63,8 @@
     </div>
     <p class="muted">Les inscriptions ne sont pas encore ouvertes. Aucun mot de passe ni jeton n’est demandé sur cette page. Ne partagez aucun secret par ce site.</p>
     <div id="cloud-readiness" class="surface" aria-live="polite" aria-label="Vérifications d’ouverture des comptes CONTROL"><p>État non encore vérifié. Aucune connexion disponible.</p></div>
+    <p>Pour changer d’appareil sans compte, utilisez une sauvegarde chiffrée. Vérifiez le contenu sur le second appareil avant de remplacer les données.</p>
+    <a class="button" href="./index.html#/control/backup">Sauvegarder ou restaurer mes données</a>
     <a class="button primary" href="./index.html">Retourner à CONTROL personnel →</a>
   </section>
   <section id="auth" class="auth-layout" hidden>
@@ -87,6 +89,7 @@
     </div>
   </section>
   <section id="workspace" hidden>
+    <p id="cloud-sync-state" class="muted" role="status" aria-live="polite" hidden></p>
     <div id="page"></div>
   </section>
 </main>

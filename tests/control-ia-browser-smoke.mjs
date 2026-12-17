@@ -971,6 +971,7 @@ try{
 
  await js("location.hash='#/control/team'");
  await ready(()=>js("document.querySelectorAll('#control-team-checks .link').length===8"),8000)();
+ assert.equal(await js("document.querySelectorAll('#team-local-transfer a').length"),2);
  assert.match(await js("document.querySelector('#control-team-checks').textContent"),/0 \/ 8 conditions déclarées validées/);
  assert.match(await js("document.querySelector('#control-team-checks').textContent"),/Cloud désactivé/);
  log('team screen presents eight actual declared Cloud gates without account activation');
@@ -2015,6 +2016,7 @@ try{
  const targetCloud=production?PUBLIC_ORIGIN+'app.html':'http://127.0.0.1:'+port+'/app.html';
  await command('Page.navigate',{url:targetCloud});
  await ready(()=>js("document.querySelector('#setup')?.hidden===false"),16000)();
+ assert.equal(await js("document.querySelector('#setup a[href$=\"/backup\"]')?.getAttribute('href')"),'./index.html#/control/backup');
  const cloudState=await js("(async()=>{const cfg=await (await fetch('./config/cloud.json',{cache:'no-store'})).json();return {enabled:cfg.enabled,setup:document.querySelector('#setup')?.hidden,auth:document.querySelector('#auth')?.hidden,workspace:document.querySelector('#workspace')?.hidden,screen:document.querySelector('#setup h1')?.textContent}})()");
  assert.equal(cloudState.enabled,false,'Cloud must remain disabled before independent backend authorization');
  assert.equal(cloudState.setup,false,'Disabled Cloud must show setup panel');

@@ -23,7 +23,19 @@ const btn=(title,action,ref='',style='')=>'<button type="button" data-action="'+
 const card=(title,desc,action,id)=>'<button class="card" type="button" data-action="'+H(action)+'" data-id="'+H(id)+'"><div class="badge">'+H(title.slice(0,2).toUpperCase())+'</div><strong>'+H(title)+'</strong><small>'+H(desc)+'</small></button>';
 function message(s,bad=false){const el=byId('toast');el.textContent=s;el.hidden=false;el.style.background=bad?'#873c40':'#1f3653';clearTimeout(message.timer);message.timer=setTimeout(()=>el.hidden=true,4200)}
 function live(s){const el=byId('status');el.textContent=s;el.hidden=false}
-function visible(which){for(const id of ['setup','auth','workspace'])byId(id).hidden=id!==which;byId('status').hidden=true;byId('bottomnav').hidden=which!=='workspace';byId('account').hidden=which!=='workspace';byId('refresh').hidden=which!=='workspace';byId('nav-open-cloud').hidden=which!=='workspace';byId('nav-mobile-cloud').hidden=which!=='workspace';byId('control-location').hidden=which!=='workspace';byId('cloud-side').hidden=which!=='workspace';document.body?.classList?.toggle('shell-cloud-ready',which==='workspace');if(which!=='workspace')window.CONTROL_NAVIGATION?.close()}
+let lastCloudRead='';
+function clearPrivateView(){
+ lastCloudRead='';page='projects';picked='';tab='ai_space';terms='';searchFilter='';toolTab='lab';cloudProjectsAll=false;
+ waiting=false;waitingOwner=null;
+ for(const id of ['cloud-side-projects','control-location','cloud-sync-state','auth-message','toast']){
+  const el=byId(id);if(el)el.textContent='';
+ }
+ for(const id of ['cloud-sync-state','toast']){const el=byId(id);if(el)el.hidden=true}
+ const email=byId('email');if(email)email.value='';
+ document.querySelectorAll?.('.cloud-backup-dialog [data-cancel-backup]')?.forEach(button=>button.click());
+ window.CONTROL_NAVIGATION?.close();
+}
+function visible(which){if(which==='auth')clearPrivateView();for(const id of ['setup','auth','workspace'])byId(id).hidden=id!==which;byId('status').hidden=true;byId('bottomnav').hidden=which!=='workspace';byId('account').hidden=which!=='workspace';byId('refresh').hidden=which!=='workspace';byId('nav-open-cloud').hidden=which!=='workspace';byId('nav-mobile-cloud').hidden=which!=='workspace';byId('control-location').hidden=which!=='workspace';byId('cloud-side').hidden=which!=='workspace';document.body?.classList?.toggle('shell-cloud-ready',which==='workspace');if(which!=='workspace')window.CONTROL_NAVIGATION?.close()}
 const panel=(title,body)=>'<section class="surface"><h2>'+H(title)+'</h2>'+body+'</section>';
 const header=(title,desc,actions='')=>'<div class="bar"><div><div class="eyebrow">ESPACE PRIVÉ CONTROL</div><h1>'+H(title)+'</h1><p class="muted">'+H(desc)+'</p></div><div class="btnrow">'+actions+'</div></div>';
 const options=(xs,current)=>xs.map(x=>'<option value="'+H(x[0])+'" '+(x[0]===current?'selected':'')+'>'+H(x[1])+'</option>').join('');
@@ -78,11 +90,11 @@ function showCloudReadiness(cfg){
 async function boot(){live('Vérification de la configuration privée…');let cfg;
  try{const r=await fetch(CONFIG_URL,{cache:'no-store'});if(!r.ok)throw Error('not ready');cfg=await r.json();showCloudReadiness(cfg);if(!safeClientConfig(cfg))throw Error('not configured');cloudConfig=cfg;byId('google-login').hidden=(cfg.allowGoogleLogin!==true);if(cfg.allowRegistration!==true){document.querySelector('.auth-box h2').textContent='Se connecter à la bêta';document.querySelector('.auth-box .muted').textContent='Accès sur invitation uniquement. Les inscriptions publiques ne sont pas encore ouvertes.'}}catch{showCloudReadiness(cfg);visible('setup');return}
  try{live('Initialisation de la connexion sécurisée…');const {createClient}=await import(CDN);client=createClient(cfg.supabaseUrl,cfg.supabasePublishableKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'pkce'}});
- client.auth.onAuthStateChange((event,s)=>{if(event==='SIGNED_OUT'){window.CONTROL_HELP?.reset();verificationSeq++;epoch++;authUser=null;waiting=false;waitingOwner=null;cache={projects:[],items:[],preferences:null};byId('page').innerHTML='';visible('auth');setTimeout(()=>verifiedSession(),0);return}if(event==='SIGNED_IN'||event==='TOKEN_REFRESHED'||event==='USER_UPDATED'){setTimeout(()=>verifiedSession(),0)}});
+ client.auth.onAuthStateChange((event,s)=>{if(event==='SIGNED_OUT'||(event==='SIGNED_IN'&&authUser&&s?.user?.id!==authUser.id)){window.CONTROL_HELP?.reset();verificationSeq++;epoch++;authUser=null;waiting=false;waitingOwner=null;cache={projects:[],items:[],preferences:null};byId('page').innerHTML='';visible('auth');setTimeout(()=>verifiedSession(),0);return}if(event==='SIGNED_IN'||event==='TOKEN_REFRESHED'||event==='USER_UPDATED'){setTimeout(()=>verifiedSession(),0)}});
  await verifiedSession();
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&authUser)verifiedSession()});
  }catch{visible('setup');const p=byId('setup').querySelector('.muted');p.textContent='La configuration est prête, mais la bibliothèque sécurisée ou le fournisseur d’authentification n’est pas joignable. Aucun compte n’a été créé.'}}
-async function verifiedSession(){const token=++verificationSeq;try{const r=await client.auth.getUser();if(token!==verificationSeq)return;if(r.error||typeof r.data?.user?.id!=='string'||!r.data.user.id.trim()){epoch++;authUser=null;waiting=false;waitingOwner=null;cache={projects:[],items:[],preferences:null};byId('page').innerHTML='';const aside=byId('cloud-side-projects');if(aside)aside.textContent='';window.CONTROL_HELP?.reset();visible('auth');return}const changed=authUser?.id!==r.data.user.id;if(changed)epoch++;authUser=r.data.user;if(changed){window.CONTROL_HELP?.reset();waiting=false;waitingOwner=null;cache={projects:[],items:[],preferences:null};byId('page').innerHTML=panel('Connexion sécurisée','<p class="muted">Chargement des données du compte…</p>');live('Chargement de votre espace privé…')}visible('workspace');await reload()}catch{if(token===verificationSeq){epoch++;authUser=null;waiting=false;waitingOwner=null;cache={projects:[],items:[],preferences:null};byId('page').innerHTML='';const aside=byId('cloud-side-projects');if(aside)aside.textContent='';window.CONTROL_HELP?.reset();visible('auth')}}}
+async function verifiedSession(){const token=++verificationSeq;try{const r=await client.auth.getUser();if(token!==verificationSeq)return;if(r.error||typeof r.data?.user?.id!=='string'||!r.data.user.id.trim()){epoch++;authUser=null;waiting=false;waitingOwner=null;cache={projects:[],items:[],preferences:null};byId('page').innerHTML='';const aside=byId('cloud-side-projects');if(aside)aside.textContent='';window.CONTROL_HELP?.reset();visible('auth');return}const changed=authUser?.id!==r.data.user.id;if(changed)epoch++;authUser=r.data.user;if(changed){clearPrivateView();window.CONTROL_HELP?.reset();waiting=false;waitingOwner=null;cache={projects:[],items:[],preferences:null};byId('page').innerHTML=panel('Connexion sécurisée','<p class="muted">Chargement des données du compte…</p>');live('Chargement de votre espace privé…')}visible('workspace');await reload()}catch{if(token===verificationSeq){epoch++;authUser=null;waiting=false;waitingOwner=null;cache={projects:[],items:[],preferences:null};byId('page').innerHTML='';const aside=byId('cloud-side-projects');if(aside)aside.textContent='';window.CONTROL_HELP?.reset();visible('auth')}}}
 // Read all rows needed by the workspace, not only the first server page.
 // Supabase can apply its own row cap; count checks prevent silent truncation.
 async function loadCompleteCloudRows(table,owner,token,maxRows){
@@ -110,20 +122,31 @@ async function loadCompleteCloudRows(table,owner,token,maxRows){
  throw Error('Limite de synchronisation atteinte ('+table+').');
 }
 async function reload(silent=false){if(!authUser||!client)return false;const owner=authUser.id;if(waiting&&waitingOwner===owner)return false;waiting=true;waitingOwner=owner;byId('refresh').disabled=true;const token=epoch;
+ const indicator=byId('cloud-sync-state');
+ if(indicator){indicator.hidden=false;indicator.textContent='Actualisation en cours…'}
  try{const [projects,items,pref]=await Promise.all([loadCompleteCloudRows('control_projects',owner,token,5000),loadCompleteCloudRows('control_items',owner,token,10000),client.from('control_preferences').select('*').eq('owner_id',owner).maybeSingle()]);
  if(token!==epoch||!authUser||authUser.id!==owner)return false;
  if(pref.error)throw Error('Accès aux préférences refusé : '+pref.error.message);
  if(projects===null||items===null)return false;
  if(pref.data&&pref.data.owner_id!==owner)
   throw Error('Isolation des préférences non confirmée : données privées non affichées.');
+ const projectIds=new Set(projects.map(p=>p.id));
+ if(items.some(row=>row.project_id!=null&&!projectIds.has(row.project_id)))
+  throw Error('Les projets et leurs éléments ne concordent plus. Actualisez votre espace.');
  // Id-based pagination guarantees stable coverage; restore the established
  // recent-first visual order only after all pages have been verified.
  projects.sort((a,b)=>String(b.created_at||'').localeCompare(String(a.created_at||'')));
  items.sort((a,b)=>String(b.created_at||'').localeCompare(String(a.created_at||'')));
  cache={projects,items,preferences:pref.data||null};render();
+ if(indicator){
+  lastCloudRead=new Date().toLocaleString('fr-FR');
+  indicator.textContent='Dernière lecture complète le '+lastCloudRead+' · Projets : '+projects.length+' · Éléments : '+items.length;
+ }
  if(!silent)message('Espace synchronisé avec votre compte.');
  return true;
- }catch(e){if(token!==epoch||authUser?.id!==owner)return false;if(!silent)message(e.message||'Impossible de synchroniser vos données.',true);if(!cache.projects.length&&!cache.items.length)byId('page').innerHTML=panel('Connexion indisponible','<p>Les données privées n’ont pas pu être chargées. Réessaie après vérification de la configuration et des règles d’accès.</p>'+btn('Réessayer','refresh'));return false}
+ }catch(e){if(token!==epoch||authUser?.id!==owner)return false;
+ if(indicator)indicator.textContent=(lastCloudRead?'Les données affichées peuvent être anciennes. Dernière lecture complète le '+lastCloudRead+'. ':'Aucune lecture complète confirmée. ')+'Utilisez Actualiser avant de poursuivre.';
+ if(!silent)message(e.message||'Impossible de synchroniser vos données.',true);if(!cache.projects.length&&!cache.items.length)byId('page').innerHTML=panel('Connexion indisponible','<p>Les données privées n’ont pas pu être chargées. Réessaie après vérification de la configuration et des règles d’accès.</p>'+btn('Réessayer','refresh'));return false}
  finally{if(token===epoch&&waitingOwner===owner){waiting=false;waitingOwner=null;byId('refresh').disabled=false}}}
 function nav(where,pid='',newTab='ai_space'){page=where;picked=pid;tab=newTab;window.scrollTo?.(0,0);render()}
 function render(){if(!authUser)return;
