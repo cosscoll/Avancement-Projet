@@ -29,6 +29,10 @@ function setup({failKey='',externalMutation=false,includeStudio=false,refreshHub
  };
  const message={textContent:''},preview={hidden:false};
  const node={'#import-apply':{},'#import-cancel':{},'#import-status':message};
+ const file={name:'local.json'};
+ pending.expected='';pending.file=file;
+ node['#backup-expected']={value:''};
+ node['#import-data']={elements:{file:{files:[file]}}};
  const events=[];
  const doc={querySelector:selector=>node[selector]||null};
  const code=handler+"\nreturn ()=>document.querySelector('#import-apply').onclick();";
@@ -36,7 +40,7 @@ function setup({failKey='',externalMutation=false,includeStudio=false,refreshHub
   doc,selector=>node[selector],pending,review,localStorage,()=>true,
   ()=>{pending=null;preview.hidden=true},false,()=>events.push('init'),
   x=>alerts.push(x),...keys,message,refreshHub?{CONTROL_HUB_STORAGE:{refreshRestored(raw){events.push('refresh');assert.equal(raw,content.get(keys[1]));return {projects:[],state:JSON.parse(raw)}}}}:{},{});
- return {trigger,content,keys,original,staged,message,events,alerts,saved:()=>saved};
+ return {trigger,content,keys,original,staged,message,events,alerts,node,saved:()=>saved};
 }
 test('legacy restore replaces three stores and preserves the existing Studio IA store',()=>{
  const x=setup();x.trigger();
@@ -83,3 +87,14 @@ test('denied Studio store write rolls back other restored stores without deletin
  const ok=setup({refreshHub:true});ok.trigger();assert.deepEqual(ok.events,['init','refresh']);assert.match(ok.message.textContent,/projets ont été actualisés/);
  const failure=setup({refreshHub:true,failKey:review.storeKeys[2]});failure.trigger();assert.deepEqual(failure.events,[]);assert.doesNotMatch(failure.message.textContent,/actualisés/);
  });
+
+test('changing the file or reference after preview prevents every write',()=>{
+ for(const key of ['file','hash']){
+  const x=setup();
+  if(key==='file')x.node['#import-data'].elements.file.files[0]={name:'local.json'};
+  else x.node['#backup-expected'].value='a'.repeat(64);
+  x.trigger();
+  assert.equal(x.saved(),0);
+  assert.match(x.message.textContent,/Recommencez/);
+ }
+});

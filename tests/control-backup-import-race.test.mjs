@@ -21,10 +21,10 @@ function createHarness(unpack){
  const nodes=new Map();
  const node=selector=>{
   if(!nodes.has(selector))nodes.set(selector,{
-   hidden:true,checked:false,disabled:false,textContent:'',innerHTML:'',
+   isConnected:true,hidden:true,checked:false,disabled:false,textContent:'',innerHTML:'',
    replaceChildren(){this.innerHTML=''},
    addEventListener(event,callback){this['on'+event]=callback},
-   insertAdjacentHTML(){throw Error('Unexpected invalid-storage warning')}
+   insertAdjacentHTML(position,html){assert.equal(position,'afterbegin');assert.match(html,/empreinte de départ|Empreintes identiques/);this.innerHTML=html+this.innerHTML}
   });
   return nodes.get(selector);
  };
