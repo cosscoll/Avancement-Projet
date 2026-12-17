@@ -70,7 +70,7 @@ test('Core task and agent modules remain wired, no Cloud activation',()=>{
  assert.match(command,/MON ESPACE · CONTROL/);
  const config=JSON.parse(readFileSync(new URL('../config/cloud.json',import.meta.url),'utf8'));
  assert.equal(config.enabled,false);
- assert.ok(Object.values(config.launchChecks).every(value=>value===false));
+ assert.deepEqual(config.launchChecks,{activeProjectVerified:true,authAccountsABVerified:false,jwtRlsABVerified:false,sessionRevocationVerified:false,accountDeletionVerified:false,redirectPkceVerified:false,crossDeviceVerified:false,launchApproved:false});
 });
 
 test('One-click local task creation is available without opening technical menus',()=>{

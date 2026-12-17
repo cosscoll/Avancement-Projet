@@ -67,7 +67,7 @@ test('New stylesheet participates in reliable PWA offline install',()=>{
 test('Theme layer never alters JS flow or grants Cloud access',()=>{
  const cloud=JSON.parse(read('config/cloud.json'));
  assert.equal(cloud.enabled,false);
- assert.ok(!Object.values(cloud.launchChecks).some(Boolean));
+ assert.deepEqual(cloud.launchChecks,{activeProjectVerified:true,authAccountsABVerified:false,jwtRlsABVerified:false,sessionRevocationVerified:false,accountDeletionVerified:false,redirectPkceVerified:false,crossDeviceVerified:false,launchApproved:false});
  const cssFlags=/(?:<script|javascript:|url\(\s*['"]?javascript:)/i;
  assert.doesNotMatch(brand,cssFlags);
 });

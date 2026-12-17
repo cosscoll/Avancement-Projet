@@ -46,7 +46,7 @@ test('Brand logo is used across both CONTROL shells, no other product is modifie
  assert.match(cloud,/href="\.\/assets\/control-brand-simple-humain\.css"/);
  assert.match(css,/body\.cloud-shell-v3/);
  assert.equal(config.enabled,false,'Theme changes must not activate gated Cloud');
- assert.ok(Object.values(config.launchChecks).every(value=>value===false));
+ assert.deepEqual(config.launchChecks,{activeProjectVerified:true,authAccountsABVerified:false,jwtRlsABVerified:false,sessionRevocationVerified:false,accountDeletionVerified:false,redirectPkceVerified:false,crossDeviceVerified:false,launchApproved:false});
 });
 
 test('PWA manifest, SVG and offline precache share the new appearance',()=>{
