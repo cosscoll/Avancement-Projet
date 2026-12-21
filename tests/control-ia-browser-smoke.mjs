@@ -954,6 +954,26 @@ try{
  await js("(()=>{const f=document.querySelector('#edit-mission');f.elements.status.value='done';f.elements.status.dispatchEvent(new Event('input'));f.elements.evidenceApproved.checked=true;f.requestSubmit()})()");
  await ready(()=>js("JSON.parse(localStorage.getItem('control-command-v1')).missions.find(m=>m.id==="+JSON.stringify(incidentId)+").status==='done'"),6000)();
  assert.equal(await js("JSON.parse(localStorage.getItem('control-command-v1')).missions.find(m=>m.id==="+JSON.stringify(incidentId)+").evidenceApproved"),true);
+ const reportPanel="document.querySelector('[data-plan-report]')";
+ await js(reportPanel+".open=true");
+ await ready(()=>js(reportPanel+".querySelector('pre').textContent.includes('Test réussi')"),6000)();
+ assert.match(await js(reportPanel+".querySelector('pre').textContent"),/1 \/ 4 étapes validées/);
+ const planDownload=await js(`(async()=>{
+  const panel=document.querySelector('[data-plan-report]');
+  const original=HTMLAnchorElement.prototype.click,create=URL.createObjectURL;
+  let saved;
+  try{
+   URL.createObjectURL=blob=>{saved=blob.text();return create.call(URL,blob)};
+   HTMLAnchorElement.prototype.click=function(){assertDownload(this.download)};
+   function assertDownload(name){if(!name.endsWith('.txt'))throw Error('Extension inattendue')}
+   panel.querySelector('button').click();
+  }finally{HTMLAnchorElement.prototype.click=original;URL.createObjectURL=create}
+  return (await saved)===panel.querySelector('pre').textContent;
+ })()`);
+ assert.equal(planDownload,true);
+ await js("document.querySelector('[data-plan-next]').click()");
+ assert.equal(await js("document.activeElement.dataset.missionFocus"),missionRows[1].id);
+ log('CONTROL 86: plan report, evidence and next mission');
  log('CONTROL 73: failed mission requires reason, review and manual proof before completion');
  const history=await js("JSON.parse(localStorage.getItem('control-command-v1')).missions.find(m=>m.id==="+JSON.stringify(incidentId)+").missionHistory");
  assert.deepEqual(history.entries.map(e=>e.status),['todo','error','review','done']);
