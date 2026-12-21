@@ -105,6 +105,40 @@ function reviewAction(action,snapshot={},scope='general'){
  }
  throw Error('Type d’action interdit.');
 }
+function lookupWork(raw,snapshot,project){
+ const query=fold(raw).replace(/[^a-z0-9]+/g,' ').trim();
+ const request=query.match(/^(?:cherche|recherche|trouve|retrouve|montre)(?: moi)? (?:les? |la |ma |mes |une? |des )?(taches?|actions?|missions?)\b(.*)$/);
+ if(!request)return null;
+ const mission=request[1].startsWith('mission');
+ const normalize=s=>fold(s).replace(/[^a-z0-9]+/g,' ').trim();
+ let terms=' '+request[2].trim()+' ';
+ if(project){
+  for(const alias of [project.id,project.name,project.short].map(normalize).filter(s=>s.length>1).sort((a,b)=>b.length-a.length)){
+   if(terms.includes(' '+alias+' ')){terms=terms.replace(' '+alias+' ',' ');break}
+  }
+ }
+ const tokens=terms.split(/\s+/).filter(t=>t&&!['du','de','pour','sur','dans','le','la','les','projet','avec','intitulee','contenant'].includes(t));
+ const projects=new Map(arr(snapshot.projects).map(p=>[p.id,p.name]));
+ const source=arr(mission?snapshot.missions:snapshot.actions);
+ const ids=new Set(),duplicates=new Set();
+ for(const x of source){if(ids.has(x?.id))duplicates.add(x?.id);ids.add(x?.id)}
+ const matches=source.filter(x=>{
+  if(!x||!projects.has(x.project)||(project&&x.project!==project.id)||typeof x.title!=='string'||!x.title.trim())return false;
+  const text=normalize(x.title+' '+(mission?x.provider||'':''));
+  return tokens.every(t=>text.includes(t));
+ }).reverse();
+ const links=[],lines=[];
+ for(const x of matches.slice(0,8)){
+  const title=trim(x.title,110),name=trim(projects.get(x.project),80);
+  const state=({todo:'À faire',doing:'En cours',blocked:'Bloquée',review:'À vérifier',done:'Terminée',error:'Échec',cancelled:'Annulée'})[x.status]||'État inconnu';
+  lines.push('• '+title+' — '+name+' · '+state);
+  if(typeof x.id!=='string'||!x.id||duplicates.has(x.id)||typeof x.project!=='string')continue;
+  const href='#/control/'+(mission?'missions?mission=':'inbox?task=')+encodeURIComponent(x.id)+'&project='+encodeURIComponent(x.project);
+  links.push({label:'Ouvrir · '+title+' · '+name,href});
+ }
+ const heading=matches.length?(mission?'Missions':'Tâches')+' trouvées : '+matches.length+(matches.length>8?' (8 affichées)':''):'Aucun résultat dans cette sélection.';
+ return {kind:'read',text:[heading,...lines,'Source : jusqu’à 500 fiches locales récentes.'].join('\n'),links};
+}
 function interpret(input,snapshot={},scope='general'){
  const raw=trim(input,1200),q=fold(raw),projects=arr(snapshot?.projects);
  if(scope!=='general'&&!projects.some(p=>p.id===scope))return {kind:'help',text:'Projet introuvable. Accès refusé.'};
@@ -128,6 +162,7 @@ function interpret(input,snapshot={},scope='general'){
  // Never downgrade a bulk deletion request into a harmless read-only summary.
  if(/\b(?:efface|supprime|supprimer|detruis|reinitialise|vide|purge)\b/.test(q)&&/\b(?:toutes?|tous|entieres?|integralement|en masse)\b/.test(q))
   return {kind:'help',text:'Suppression en masse interdite depuis cet assistant. Aucune donnée locale ou externe ne sera supprimée.'};
+ const found=lookupWork(raw,snapshot,project);if(found)return found;
  const createTask=/(?:cree|creer|ajoute|ajouter|note|planifie)\b/.test(q)&&/\b(?:tache|action)\b/.test(q);
  const createEvent=/(?:cree|creer|ajoute|ajouter|programme|programmer|planifie|planifier)\b/.test(q)&&/\b(?:rdv|rendez[- ]vous|reunion|evenement)\b/.test(q);
  const conflictingMutation=/\b(?:supprime|supprimer|annule|annuler|efface|decale|decaler|deplace|deplacer|reprogramme|reprogrammer|modifie|modifier|termine|terminer|acheve|marque)\b/.test(q);

@@ -465,7 +465,11 @@ try{
  assert.match(await js("document.querySelector('[data-op-response]').textContent"),/Reçu local :/,'Receipt must come from the persisted local audit');
  log('confirmed action written exactly once to correct project with verified diff, risk and receipt');
  // Test the real "À traiter" route, not only the storage JSON.
- await js("location.hash='#/control/inbox'");
+ await js("document.querySelector('[data-op-form] textarea').value='Retrouve la tâche unique navigateur pour UCP.';document.querySelector('[data-op-form]').requestSubmit()");
+ await ready(()=>js("!!document.querySelector('[data-op-response] a')"),6000)();
+ assert.match(await js("document.querySelector('[data-op-response] a').getAttribute('href')"),/^#\/control\/inbox\?task=.+&project=ucp$/);
+ assert.equal(await js("document.querySelector('[data-op-draft]').hidden"),true);
+ await js("document.querySelector('[data-op-response] a').click()");
  await ready(()=>js("[...document.querySelectorAll('#main strong')].some(e=>e.textContent.trim()==='Recette Navigateur Unique')"),9000)();
  log('new task is visible in the actual To-do screen');
  await js("location.hash='#/control/localai'");

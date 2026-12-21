@@ -2,7 +2,7 @@
    Aucune API privée, dépense, autorisation ou modification d'automatisation. */
 (()=>{'use strict';
 const KEY='control-command-v1',HUB='control-hub-v2',AUTOS='control-automations-v1',OWNER='cosscoll';
-const CONTROL_RELEASE='177';
+const CONTROL_RELEASE='178';
 const DEVICE_NOTIFICATIONS='control-device-notifications-v1',NOTIFIED_DAY='control-notified-day';
 let localStoreCorrupt=false,localLastLoadedRaw=null;
 let db,ctx={projects:[],state:{}},live={},sprints={},sprintLoaded={},sprintLoading=null;
@@ -800,7 +800,9 @@ function missions(filters={}){
  applyFilters();
  if(missionRef){
   const targets=[...$('#main').querySelectorAll('[data-mission-focus]')].filter(row=>row.dataset.missionFocus===missionRef);
-  if(targets.length===1){const target=targets[0];target.classList.add('control-mission-highlight');$('#mission-focus-status').textContent='Mission sélectionnée depuis vos priorités. Aucun état n’a été modifié.';target.focus?.({preventScroll:true});target.scrollIntoView?.({block:'center',behavior:'instant'});}
+  const requestedScope=missionParams.get('project');
+  const matchedProject=!requestedScope||cards.some(m=>m.id===missionRef&&m.project===requestedScope);
+  if(targets.length===1&&matchedProject){const target=targets[0];target.classList.add('control-mission-highlight');$('#mission-focus-status').textContent='Mission sélectionnée depuis vos priorités. Aucun état n’a été modifié.';target.focus?.({preventScroll:true});target.scrollIntoView?.({block:'center',behavior:'instant'});}
   else $('#mission-focus-status').textContent='La mission demandée est absente ou ambiguë. Aucun autre élément n’a été sélectionné.';
  }
  registerForm('#new-mission',f=>{const title=String(f.get('title')||'').trim(),instruction=String(f.get('instruction')||'').trim(),project=String(f.get('project')||''),provider=String(f.get('provider')||'ChatGPT');if(!title||!instruction)return;if(!commitLocal(()=>db.missions.push({id:id(),title,provider,project,files:String(f.get('files')||''),instruction,status:'todo',result:'',at:new Date().toISOString()})))return;missions();toast('Mission créée : à transmettre manuellement.')});
@@ -2009,7 +2011,7 @@ function searchResults(scope='',query=''){
    'Action locale · '+(action.status||'état inconnu')+(linked?' · client : '+linked.name:'')+' · '+freshness(action.at||action.due),
    '#/control/inbox?task='+encodeURIComponent(action.id||''),[action.priority||'',linked?.name||''].join(' '));
  }
- for(const mission of db.missions||[])add(mission.project,'Mission',mission.title,'Mission déclarée · '+(mission.provider||'IA non renseignée')+' · '+(mission.status||'statut non vérifié'),'#/control/missions');
+ for(const mission of db.missions||[])add(mission.project,'Mission',mission.title,'Mission déclarée · '+(mission.provider||'IA non renseignée')+' · '+(mission.status||'statut non vérifié'),mission.id?'#/control/missions?mission='+encodeURIComponent(mission.id)+'&project='+encodeURIComponent(mission.project):'#/control/missions');
  for(const event of db.events||[])add(event.project,'Événement',event.title,'Calendrier local · '+(event.date||'date non renseignée'),'#/control/calendar');
  for(const decision of db.decisions||[]){
   const recorded=decision.updatedAt||decision.at;
@@ -2021,8 +2023,11 @@ function searchResults(scope='',query=''){
   add(resource.project,'Ressource',resource.label,resourceKind(resource.url)+' · Lien HTTPS déclaré · vérifier la source',resourceURL(resource.url),resourceKind(resource.url));
  }
  const fold=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('fr-FR').trim();
- const q=fold(query);
- return rows.filter(x=>fold(x.title+' '+x.kind+' '+x.metadata+' '+x.searchable+' '+allowed.get(x.project).name).includes(q)).slice(0,65);
+ const terms=fold(query).split(/\s+/);
+ return rows.filter(x=>{
+  const text=fold(x.title+' '+x.kind+' '+x.metadata+' '+x.searchable+' '+allowed.get(x.project).name);
+  return terms.every(t=>text.includes(t));
+ }).slice(0,65);
 }
 function search(){
  const params=new URLSearchParams(location.hash.split('?')[1]||'');
