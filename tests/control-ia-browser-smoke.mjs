@@ -933,6 +933,16 @@ try{
  assert.equal(await js("localStorage.getItem('control-command-v1')"),filterBefore);
  await js("document.querySelector('#mission-filter-reset').click()");
  assert.equal(await js("document.querySelectorAll('[data-mission-card][hidden]').length"),0);
+ await js("(()=>{const q=document.querySelector('#plan-state');q.value='complete';q.dispatchEvent(new Event('change'))})()");
+ assert.equal(await js("document.querySelector('[data-plan-card]').hidden"),true);
+ await js("document.querySelector('#plan-reset').click();document.querySelector('[data-plan-only]').click()");
+ assert.equal(await js("document.querySelectorAll('[data-mission-card]:not([hidden])').length"),4);
+ assert.equal(await js("document.querySelector('#mission-scope').hidden"),false);
+ assert.equal(await js("document.querySelector('#new-mission')===window.__missionFilterForm&&window.__missionFilterForm.elements.title.value==='Brouillon non enregistré'"),true);
+ assert.equal(await js("localStorage.getItem('control-command-v1')"),filterBefore);
+ await js("document.querySelector('#mission-filter-reset').click()");
+ assert.equal(await js("document.querySelector('#mission-scope').hidden"),true);
+ log('CONTROL 87: queue filters and four-mission scope preserve draft and storage');
  log('CONTROL 72: mission filters preserve unsaved form and local state');
  // CONTROL 73: report an incident, refuse a direct completion, review and
  // approve evidence before the next step becomes available.

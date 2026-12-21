@@ -25,3 +25,20 @@ test('Aucun export ou raccourci ambigu',()=>{
  rows[1].project='b';
  for(const list of [rows,rows.slice(1)]){const p=state(list,'p');assert.equal(report(p,'A'),'');assert.equal(controls(p,0,list),'')}
 });
+
+const [phase,match]=new Function(src.slice(src.indexOf('function planQueueState('),src.indexOf('function missionPlanControls('))+';return [planQueueState,planQueueMatch]')();
+test('Le filtre suit la première étape non validée',()=>{
+ const rows=fixture(),status=()=>phase(state(rows,'p'));
+ assert.equal(status(),'complete');
+ rows[0].status='error';assert.equal(status(),'blocked');
+ rows[2].status='review';assert.equal(status(),'review');
+ rows[2].status='doing';assert.equal(status(),'active');
+ rows[2].status='done';rows[2].evidenceApproved=false;assert.equal(status(),'review');
+ assert.equal(phase(state(rows.slice(1),'p')),'invalid');
+});
+test('Recherche du plan sur les champs visibles, sans consulter les consignes',()=>{
+ const p=state(fixture(),'p');
+ assert.ok(match(p,'complete','IA  ETE phase','Été'));
+ assert.ok(!match(p,'review','phase','Été'));
+ assert.ok(!match(p,'','privé','Été'));
+});

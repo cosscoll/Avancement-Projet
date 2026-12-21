@@ -2,7 +2,7 @@
    Aucune API privée, dépense, autorisation ou modification d'automatisation. */
 (()=>{'use strict';
 const KEY='control-command-v1',HUB='control-hub-v2',AUTOS='control-automations-v1',OWNER='cosscoll';
-const CONTROL_RELEASE='180';
+const CONTROL_RELEASE='181';
 const DEVICE_NOTIFICATIONS='control-device-notifications-v1',NOTIFIED_DAY='control-notified-day';
 let localStoreCorrupt=false,localLastLoadedRaw=null;
 let db,ctx={projects:[],state:{}},live={},sprints={},sprintLoaded={},sprintLoading=null;
@@ -331,7 +331,7 @@ function intake(){
      ctx.projects.map(p=>'<option value="'+h(p.id)+'" '+(selected===p.id?'selected':'')+'>'+h(p.name)+'</option>').join('')+'</select></label>';
    controls='<div class="control-task-actions">'+(a.status==='done'?btn('Rouvrir','reopen:'+a.id):btn('Terminer','done:'+a.id,'control-task-complete'))+
     '<details class="control-task-edit"><summary>Modifier</summary><form data-task-edit="'+h(a.id)+'" class="control-task-edit-form">'+
-    field('Intitulé','title',a.title,'text','required maxlength="180"')+
+    field('Intitulé','title',a.title,'text','required maxlength="181"')+
     projectOptions+clientField(selected,a.clientId||'')+
     '<div class="formgrid"><label>Priorité<select class="field" name="priority">'+options(['Normale','Haute','Critique'],a.priority||'Normale')+'</select></label>'+
     '<label>Statut<select class="field" name="status">'+['todo','doing','review','blocked','done'].map(v=>'<option value="'+v+'" '+(a.status===v?'selected':'')+'>'+taskStates[v]+'</option>').join('')+'</select></label></div>'+
@@ -354,7 +354,7 @@ function intake(){
  let content=scopeNote+(deepTask?'<p id="task-focus-status" class="muted" role="status"></p>':'')+(unknownTasks?'<p role="status">'+unknownTasks+' tâche(s) avec un état inconnu ne figurent pas dans les priorités. Elles restent enregistrées. <a href="#/control/audit">Consulter le diagnostic</a>.</p>':'')+'<div class="dash-stats">'+[['Actions ouvertes',pending.length],['En retard',overdue],['Missions à vérifier',missions.length]].map(([n,v])=>'<div class="stat"><strong>'+v+'</strong><span>'+n+'</span></div>').join('')+'</div>'+
  note('Données enregistrées uniquement dans ce navigateur. Gmail, les autres IA et les tâches de votre équipe ne sont pas synchronisés.')+
  box('Mes tâches et validations','<div class="control-task-triage" role="group" aria-label="Afficher rapidement une catégorie de tâches">'+quickFilters.map(([id,label,total])=>
- '<button type="button" class="control-task-triage-button" data-task-filter-quick="'+id+'" aria-pressed="'+(inboxFilter===id?'true':'false')+'"><span>'+h(label)+'</span><strong>'+total+'</strong></button>').join('')+'</div><div class="control-task-toolbar"><label>Rechercher une tâche<input id="control-task-search" class="field" type="search" autocomplete="off" placeholder="Nom de la tâche, projet…" maxlength="180" value="'+h(inboxSearch)+'"></label>'+
+ '<button type="button" class="control-task-triage-button" data-task-filter-quick="'+id+'" aria-pressed="'+(inboxFilter===id?'true':'false')+'"><span>'+h(label)+'</span><strong>'+total+'</strong></button>').join('')+'</div><div class="control-task-toolbar"><label>Rechercher une tâche<input id="control-task-search" class="field" type="search" autocomplete="off" placeholder="Nom de la tâche, projet…" maxlength="181" value="'+h(inboxSearch)+'"></label>'+
  '<label>Afficher<select id="control-task-filter" class="field">'+
  [['active','En attente'],['all','Toutes les tâches'],['overdue','En retard'],['today',"Aujourd’hui"],['critical','Priorité critique'],['review','Missions à vérifier'],['blocked','Tâches bloquées'],['task_review','Tâches à vérifier'],['done','Terminées']].map(([v,t])=>'<option value="'+v+'" '+(v===inboxFilter?'selected':'')+'>'+t+'</option>').join('')+
  '</select></label>'+
@@ -365,7 +365,7 @@ function intake(){
  '</div><p id="control-task-visible" class="control-task-visible" role="status" aria-live="polite"></p>'+
  '<div id="control-task-list" class="control-task-list">'+rows+'</div><p class="control-task-none" id="control-task-none" hidden>Aucune tâche ne correspond à votre recherche ou au filtre choisi.</p>')+
  '<details class="panel shell-progressive-form control-task-create" id="task-create" '+(route().param==='new'?'open':'')+'><summary><strong>+ Créer une tâche</strong><small>Ajoutez une action et, si besoin, son échéance</small></summary><div class="shell-progressive-body"><form id="new-action">'+
- field('Action','title',createClientId?requestedClient.nextStep||'':'','text','required maxlength="180"')+selectProject(createProject)+clientField(createProject,createClientId)+
+ field('Action','title',createClientId?requestedClient.nextStep||'':'','text','required maxlength="181"')+selectProject(createProject)+clientField(createProject,createClientId)+
  '<div class="formgrid"><label>Priorité<select name="priority" class="field">'+options(['Normale','Haute','Critique'],'Normale')+'</select></label>'+field('Échéance','due',createDue,'date')+'</div>'+
  field('Lien de référence (facultatif)','url','','url','maxlength="2000"')+
  '<button class="primary">Ajouter la tâche</button></form></div></details>'+
@@ -516,7 +516,7 @@ function clients(){
    field('Client / organisation','name',r.name,'text','required maxlength="120" autocomplete="organization"')+
    '<div class="formgrid"><label>Statut<select class="field" name="status">'+statuses+'</select></label>'+
    '<label>Projet associé<select class="field" name="project">'+optionsProject(r.project||'')+'</select></label></div>'+
-   field('Prochaine étape (facultatif)','nextStep',r.nextStep||'','text','maxlength="180"')+
+   field('Prochaine étape (facultatif)','nextStep',r.nextStep||'','text','maxlength="181"')+
    field('Date de prochaine étape','nextDue',clientTool.validDate(r.nextDue||'')?r.nextDue||'':'','date')+
    field('Site public (facultatif)','website',r.website||'','url','maxlength="1500"')+
    '<button type="submit" class="primary">'+(record?'Enregistrer les modifications':'Ajouter le client')+'</button></form>';
@@ -702,9 +702,23 @@ function missionPlanReport(plan,project){
  }
  return lines.join('\n');
 }
+function planQueueState(plan){
+ if(!plan.valid)return 'invalid';
+ if(plan.complete)return 'complete';
+ if(plan.next.status==='error')return 'blocked';
+ if(['review','done'].includes(plan.next.status))return 'review';
+ return 'active';
+}
+function planQueueMatch(plan,state,query,projectName){
+ if(state&&planQueueState(plan)!==state)return false;
+ const normalize=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+ const terms=normalize(query).trim().split(/\s+/);
+ const haystack=normalize([projectName,...plan.rows.flatMap(m=>[m.planTitle,m.title,m.provider])].join(' '));
+ return terms.every(t=>haystack.includes(t));
+}
 function missionPlanControls(plan,index,cards){
  if(!plan.valid||plan.rows.some(row=>cards.filter(m=>m.id===row.id).length!==1))return '';
- return '<div class="actions">'+(plan.next?'<button type="button" data-plan-next="'+index+'">Aller à l’étape '+plan.next.planStep+'</button>':'')+'</div><details data-plan-report="'+index+'"><summary>Consulter le bilan du plan</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere"></pre><p class="muted">Ce fichier contient les résultats et les preuves de ce plan. Vérifie leur confidentialité avant tout partage.</p><button type="button">Télécharger le bilan (.txt)</button></details>';
+ return '<div class="actions"><button type="button" data-plan-only="'+index+'">Voir les 4 missions</button>'+(plan.next?'<button type="button" data-plan-next="'+index+'">Aller à l’étape '+plan.next.planStep+'</button>':'')+'</div><details data-plan-report="'+index+'"><summary>Consulter le bilan du plan</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere"></pre><p class="muted">Ce fichier contient les résultats et les preuves de ce plan. Vérifie leur confidentialité avant tout partage.</p><button type="button">Télécharger le bilan (.txt)</button></details>';
 }
 function missionStepAllowed(m,missions){
  if(!m.planId)return true;
@@ -796,27 +810,54 @@ function missions(filters={}){
  const projectChoices=[...new Set(cards.map(m=>m.project).filter(p=>typeof p==='string'))];
  const statusChoices=[['','Tous les états'],['todo','À lancer'],['doing','En cours'],['review','À vérifier'],['error','En échec'],['done','Terminées']];
  const projectOptions=['<option value="">Tous les projets</option>',...projectChoices.map((p,i)=>'<option value="'+(i+1)+'">'+h(p?pname(p):'Général (sans projet spécifique)')+'</option>')].join('');
- const filterPanel='<div class="mission-filters"><label>Projet<select id="mission-filter-project" class="field">'+projectOptions+'</select></label><label>État<select id="mission-filter-status" class="field">'+statusChoices.map(([v,n])=>'<option value="'+v+'">'+h(n)+'</option>').join('')+'</select></label><label>Recherche<input id="mission-filter-query" type="search" class="field" maxlength="100" placeholder="Intitulé, IA, consigne…"></label><button type="button" id="mission-filter-reset">Réinitialiser</button></div><p id="mission-filter-count" role="status" class="muted"></p><p id="mission-filter-empty" hidden>Aucune mission ne correspond à ces filtres.</p>';
+ const filterPanel='<p id="mission-scope" role="status" hidden></p><div class="mission-filters"><label>Projet<select id="mission-filter-project" class="field">'+projectOptions+'</select></label><label>État<select id="mission-filter-status" class="field">'+statusChoices.map(([v,n])=>'<option value="'+v+'">'+h(n)+'</option>').join('')+'</select></label><label>Recherche<input id="mission-filter-query" type="search" class="field" maxlength="100" placeholder="Intitulé, IA, consigne…"></label><button type="button" id="mission-filter-reset">Réinitialiser</button></div><p id="mission-filter-count" role="status" class="muted"></p><p id="mission-filter-empty" hidden>Aucune mission ne correspond à ces filtres.</p>';
+ const queueStates=[['','Tous les plans'],['blocked','Bloqués'],['review','À vérifier'],['active','À lancer ou en cours'],['complete','Validés'],['invalid','Incomplets']];
+ const queueFilters='<div class="mission-filters"><label>État du plan<select id="plan-state" class="field">'+queueStates.map(([key,label])=>'<option value="'+key+'">'+label+' ('+plans.filter(p=>!key||planQueueState(p)===key).length+')</option>').join('')+'</select></label><label>Rechercher un plan<input class="field" id="plan-search" type="search" maxlength="100" placeholder="Projet, titre, IA…"></label><button type="button" id="plan-reset">Tous les plans</button></div><p id="plan-count" role="status" class="muted"></p>';
  let content='<div class="dash-stats">'+['À lancer','En cours','À vérifier','En échec','Terminé'].map((s,i)=>'<div class="stat"><strong>'+counts[i]+'</strong><span>'+s+'</span></div>').join('')+'</div>'+
  note('CONTROL prépare les consignes et permet de suivre leur exécution. Les fournisseurs externes ne reçoivent aucune mission automatiquement depuis ce site public. Les résultats doivent être rapportés et vérifiés.')+
  '<p><a class="button primary" href="#/control/command">Commander Claude + Gemini · Voir tous les résultats →</a></p>'+
- box('Plans multi-IA suivis',plans.length?plans.map((p,i)=>'<div class="mission-row"><strong>'+h(p.rows[0]?.planTitle||'Plan multi-IA')+'</strong><p class="muted">'+h(pname(p.rows[0]?.project))+' · '+(p.valid?p.verified+' / 4 étapes validées manuellement':'Plan incomplet : progression bloquée')+'</p>'+(p.valid?'<ol>'+p.rows.map(m=>'<li>'+h(m.provider+' — '+m.title)+' · '+h(m.planStep<=p.verified?'Validée manuellement':m===p.next?(m.status==='error'?'Échec — reprise manuelle nécessaire':'Étape actuelle'):'En attente de la précédente')+'</li>').join('')+'</ol><p class="muted">'+(p.complete?'Plan validé par l’utilisateur ; aucune preuve externe vérifiée automatiquement.':'Prochaine étape : '+h(p.next?.title||''))+'</p>'+missionPlanControls(p,i,cards):'')+'</div>').join(''):tiny('Aucun plan suivi. Prépare un plan multi-IA ci-dessous.'))+
- '<details class="panel shell-progressive-form" id="mission-create" '+(linkedInput?'open':'')+'><summary><strong>+ Préparer une mission multi-IA</strong><small>Définissez les consignes uniquement lorsque vous en avez besoin</small></summary><div class="shell-progressive-body"><form id="new-mission">'+(linkedInput?'<p class="muted">Objectif enregistré : '+h(linkedGoal.goal)+' · les missions seront liées à cet objectif si le contenu reste inchangé.</p>':'')+field('Intitulé','title',linkedInput?.title||'','text','required maxlength="180"')+selectProject(linkedInput?.project||'')+'<div class="formgrid"><label>IA responsable<select class="field" name="provider">'+options(availableAgents(),'ChatGPT')+'</select></label>'+field('Fichiers ou périmètre technique (facultatif)','files','','text','placeholder="Ex. application/frontend"')+'</div>'+textarea('Instruction à transmettre','instruction',linkedInput?.instruction||'','required maxlength="8000" rows="4"')+'<button class="primary">Préparer la mission</button> '+btn('Prévisualiser un plan multi-IA','orchestrate')+'</form><section id="mission-plan-preview" hidden aria-live="polite"></section></div></details>'+
+ box('Plans multi-IA suivis',plans.length?queueFilters+plans.map((p,i)=>'<div class="mission-row" data-plan-card="'+i+'"><strong>'+h(p.rows[0]?.planTitle||'Plan multi-IA')+'</strong><p class="muted">'+h(pname(p.rows[0]?.project))+' · '+(p.valid?p.verified+' / 4 étapes validées manuellement':'Plan incomplet : progression bloquée')+'</p>'+(p.valid?'<ol>'+p.rows.map(m=>'<li>'+h(m.provider+' — '+m.title)+' · '+h(m.planStep<=p.verified?'Validée manuellement':m===p.next?(m.status==='error'?'Échec — reprise manuelle nécessaire':'Étape actuelle'):'En attente de la précédente')+'</li>').join('')+'</ol><p class="muted">'+(p.complete?'Plan validé par l’utilisateur ; aucune preuve externe vérifiée automatiquement.':'Prochaine étape : '+h(p.next?.title||''))+'</p>'+missionPlanControls(p,i,cards):'')+'</div>').join(''):tiny('Aucun plan suivi. Prépare un plan multi-IA ci-dessous.'))+
+ '<details class="panel shell-progressive-form" id="mission-create" '+(linkedInput?'open':'')+'><summary><strong>+ Préparer une mission multi-IA</strong><small>Définissez les consignes uniquement lorsque vous en avez besoin</small></summary><div class="shell-progressive-body"><form id="new-mission">'+(linkedInput?'<p class="muted">Objectif enregistré : '+h(linkedGoal.goal)+' · les missions seront liées à cet objectif si le contenu reste inchangé.</p>':'')+field('Intitulé','title',linkedInput?.title||'','text','required maxlength="181"')+selectProject(linkedInput?.project||'')+'<div class="formgrid"><label>IA responsable<select class="field" name="provider">'+options(availableAgents(),'ChatGPT')+'</select></label>'+field('Fichiers ou périmètre technique (facultatif)','files','','text','placeholder="Ex. application/frontend"')+'</div>'+textarea('Instruction à transmettre','instruction',linkedInput?.instruction||'','required maxlength="8000" rows="4"')+'<button class="primary">Préparer la mission</button> '+btn('Prévisualiser un plan multi-IA','orchestrate')+'</form><section id="mission-plan-preview" hidden aria-live="polite"></section></div></details>'+
  box('Suivi des missions',filterPanel+(cards.length?cards.map((m,cardIndex)=>{const collision=db.missions.filter(x=>x.id!==m.id&&x.project===m.project&&x.status==='doing'&&m.status==='doing'&&x.files&&m.files&&(x.files===m.files||x.files.includes(m.files)||m.files.includes(x.files))).length;return '<div class="mission-row" data-mission-card="'+cardIndex+'" data-mission-focus="'+h(m.id||'')+'" tabindex="-1"><div class="row"><strong>'+h(m.title)+'</strong>' +tag(m.provider+' · '+(m.status==='error'?'En échec':m.status))+'</div><p class="muted">'+h(pname(m.project))+' · '+date(m.at)+(collision?' · ⚠️ Risque de modification concurrente':'')+'</p><p>'+h(cap(m.instruction,180))+'</p><div class="actions">'+(missionStepAllowed(m,db.missions)?href(providerURL(m.project,m.provider),'Ouvrir '+m.provider):'<span class="muted">Étape bloquée par une validation précédente</span>') +btn(m.status==='error'?'Examiner / reprendre':'Mettre à jour','edit:'+m.id)+'</div><details class="mission-share"><summary>Vérifier les données à partager</summary><p class="muted">Ce texte sera copié sur ton appareil. Aucune donnée n’est envoyée à une IA par CONTROL. Vérifie qu’il ne contient ni secret ni information privée non autorisée.</p>'+(missionHandoffCandidates(m,db.missions).length?'<fieldset><legend>Résultats précédents à transmettre (facultatifs)</legend>'+missionHandoffCandidates(m,db.missions).map(r=>'<label><input type="checkbox" data-handoff-id="'+h(r.id)+'"> Étape '+r.planStep+' · '+h(r.provider)+' — '+h(r.title)+'</label>').join('')+'<p class="muted">La sélection inclut le compte rendu et la preuve déclarée. Rien n’est inclus par défaut.</p></fieldset>':'')+'<pre data-mission-share-text class="auto-text" style="white-space:pre-wrap;overflow-wrap:anywhere">'+h(missionShareText(m,pname(m.project),db.globalRules))+'</pre><label><input type="checkbox" data-mission-share-consent> J’ai vérifié le contenu à partager.</label><div class="actions">'+btn('Copier la mission','copy:'+m.id)+'</div></details>'+(m.result?'<details><summary>'+ (m.status==='error'?'Motif de l’échec / blocage':'Résultat rapporté')+'</summary><p class="auto-text">'+h(m.result)+'</p>'+(m.evidence?'<p><strong>Preuve déclarée :</strong> '+h(m.evidence)+'</p><p class="muted">'+(m.evidenceApproved===true?'Vérification manuelle déclarée.':'Preuve non validée.')+'</p>':'')+'</details>':'')+missionHistoryPanel(m)+'</div>'}).join(''):'<p class="empty">Aucune mission enregistrée.</p>'))+
  '<section class="panel hidden" id="mission-editor"><h2>Mettre à jour une mission</h2><form id="edit-mission"><input name="id" type="hidden"><label>État<select class="field" name="status">'+[['todo','À lancer'],['doing','En cours'],['review','À vérifier'],['error','En échec'],['done','Terminée']].map(([s,n])=>'<option value="'+s+'">'+n+'</option>').join('')+'</select></label><p id="mission-recovery-note" class="muted" role="status"></p>'+textarea('Compte rendu, résultat ou motif de l’échec','result','','rows="4" maxlength="12000"')+'<div id="mission-evidence-fields" hidden>'+textarea('Preuve vérifiée (lien, référence de test ou livrable)','evidence','','rows="2" maxlength="2000"')+'<label><input type="checkbox" name="evidenceApproved"> J’ai vérifié la preuve et le résultat de cette étape.</label><p class="muted">Validation manuelle uniquement. CONTROL ne certifie pas la preuve externe.</p></div><button class="primary">Enregistrer le suivi</button></form></section>';
  $('#main').innerHTML=view('Missions IA','Préparer, répartir et suivre les travaux de plusieurs IA',(missionRef?'<p id="mission-focus-status" role="status" class="muted"></p>':'')+content);
  $('#main').querySelectorAll('details.mission-history').forEach(details=>{details.ontoggle=()=>{const body=details.querySelector('[data-mission-history-body]');if(!details.open){body.replaceChildren();return}const m=cards[Number(details.closest('[data-mission-card]').dataset.missionCard)];try{body.innerHTML=missionHistoryContent(m)}catch{body.textContent='Historique indisponible.'}}});
  const projectFilter=$('#mission-filter-project'),statusFilter=$('#mission-filter-status'),queryFilter=$('#mission-filter-query');
- const readFilters=()=>({project:projectFilter.value?projectChoices[Number(projectFilter.value)-1]:null,status:statusFilter.value,query:queryFilter.value});
+ let scope=missionRef?null:plans.find(p=>p.valid&&p.rows[0].planId===filters.scope)||null;
+ const queue=$('#plan-state'),search=$('#plan-search');
+ if(plans.length){
+  const refresh=()=>{
+   let count=0;
+   $('#main').querySelectorAll('[data-plan-card]').forEach(row=>{
+    const p=plans[Number(row.dataset.planCard)];
+    row.hidden=!planQueueMatch(p,queue.value,search.value,pname(p.rows[0].project));
+    if(!row.hidden)count++;
+    else row.querySelectorAll('details').forEach(d=>d.open=false);
+   });
+   $('#plan-count').textContent=count?count+' / '+plans.length+' plans affichés':'Aucun plan ne correspond à ces filtres.';
+  };
+  queue.value=filters.queue||'';search.value=filters.search||'';
+  queue.onchange=search.oninput=refresh;
+  $('#plan-reset').onclick=()=>{queue.value=search.value='';refresh();search.focus()};
+  refresh();
+ }
+ const readFilters=()=>({scope:scope?.rows[0].planId,queue:queue?.value,search:search?.value,project:projectFilter.value?projectChoices[Number(projectFilter.value)-1]:null,status:statusFilter.value,query:queryFilter.value});
  const applyFilters=()=>{
-  const selected=new Set(filterMissionRows(cards,readFilters()));
+  const selected=new Set(filterMissionRows(scope?scope.rows:cards,readFilters()));
+  $('#mission-scope').hidden=!scope;
+  $('#mission-scope').textContent=scope?'Plan sélectionné · '+(scope.rows[0].planTitle||scope.rows[0].title)+' · Réinitialiser pour retrouver toutes les missions.':'';
   $('#main').querySelectorAll('[data-mission-card]').forEach(row=>{const show=selected.has(cards[Number(row.dataset.missionCard)]);row.hidden=!show;if(!show){row.querySelectorAll('[data-mission-share-consent]').forEach(c=>c.checked=false);row.querySelectorAll('details.mission-share,details.mission-history').forEach(d=>d.open=false)}});
-  $('#mission-filter-count').textContent=selected.size+' / '+cards.length+' missions affichées';
+  $('#mission-filter-count').textContent=selected.size+' / '+(scope?4:cards.length)+' missions affichées';
   $('#mission-filter-empty').hidden=selected.size!==0||cards.length===0;
  };
  if(!missionRef){const index=projectChoices.indexOf(filters.project);if(index>=0)projectFilter.value=String(index+1);if(statusChoices.some(([s])=>s===filters.status))statusFilter.value=filters.status;queryFilter.value=String(filters.query||'').slice(0,100)}
  projectFilter.onchange=applyFilters;statusFilter.onchange=applyFilters;queryFilter.oninput=applyFilters;
- $('#mission-filter-reset').onclick=()=>{projectFilter.value='';statusFilter.value='';queryFilter.value='';applyFilters();queryFilter.focus()};
+ $('#main').querySelectorAll('[data-plan-only]').forEach(button=>button.onclick=()=>{
+  scope=plans[Number(button.dataset.planOnly)];
+  projectFilter.value=statusFilter.value=queryFilter.value='';
+  applyFilters();projectFilter.focus();$('#mission-scope').scrollIntoView({block:'center'});
+ });
+ $('#mission-filter-reset').onclick=()=>{scope=null;projectFilter.value='';statusFilter.value='';queryFilter.value='';applyFilters();queryFilter.focus()};
  applyFilters();
  $('#main').querySelectorAll('[data-plan-next]').forEach(button=>button.onclick=()=>{
   const target=plans[Number(button.dataset.planNext)].next;
@@ -2075,7 +2116,7 @@ function search(){
   '<option value="'+h(requestedProject.slice(0,160))+'" selected>Projet demandé introuvable</option>'+projopts('',true):
   projopts(validProject?requestedProject:'',true);
  $('#main').innerHTML=view('Recherche universelle','Projets, tâches, décisions et ressources conservés dans CONTROL',
- box('Chercher dans CONTROL','<div class="control-search-toolbar"><label>Que recherchez-vous ?<input id="global-search" type="search" class="field" maxlength="180" autocomplete="off" placeholder="Projet, tâche, décision, source…" value="'+h(requestedQuery)+'"></label>'+
+ box('Chercher dans CONTROL','<div class="control-search-toolbar"><label>Que recherchez-vous ?<input id="global-search" type="search" class="field" maxlength="181" autocomplete="off" placeholder="Projet, tâche, décision, source…" value="'+h(requestedQuery)+'"></label>'+
  '<label>Dans quel projet ?<select id="search-project" class="field">'+optionsProject+'</select></label></div>'+
  '<p class="muted">Résultats locaux avec source et date déclarées ; aucune synchronisation automatique avec les conversations privées des IA.</p>'+
  '<div id="search-hits" role="status" aria-live="polite"></div>'));
