@@ -51,7 +51,7 @@ const providerOpt=(current='ChatGPT')=>choose('IA / fournisseur','provider',[...
 function safeClientConfig(v){
  try{
   if(!v||typeof v!=='object'||Array.isArray(v)||v.enabled!==true||v.independentProjectConfirmed!==true)return false;
-  if(['INACTIVE','PAUSED'].includes(v.lastObservedBackendStatus?.value))return false;
+  if(v.lastObservedBackendStatus?.databaseRead==='unavailable'||['INACTIVE','PAUSED'].includes(v.lastObservedBackendStatus?.value))return false;
   // Public configuration is not evidence of a completed security review.
   // Explicit, independent release gates are required before any SDK import.
   const required=['activeProjectVerified','authAccountsABVerified','jwtRlsABVerified','sessionRevocationVerified','accountDeletionVerified','redirectPkceVerified','crossDeviceVerified','launchApproved'];
@@ -80,11 +80,13 @@ function showCloudReadiness(cfg){
  const observed=cfg?.lastObservedBackendStatus;
  const observedValue=observed?.value==='INACTIVE'?'INACTIVE':observed?.value==='ACTIVE_HEALTHY'?'ACTIVE_HEALTHY':'non vérifié';
  const observedDate=typeof observed?.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(observed.date)?observed.date:'date inconnue';
- const stages=required.map(([id,label])=>({label,verified:cfg?.launchChecks?.[id]===true}));
+ const unavailable=observed?.databaseRead==='unavailable';
+ const previous=typeof observed?.lastSuccessfulRead==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(observed.lastSuccessfulRead)?observed.lastSuccessfulRead:'date inconnue';
+ const stages=required.map(([id,label])=>({label,verified:cfg?.launchChecks?.[id]===true&&!(id==='activeProjectVerified'&&unavailable)}));
  const passed=stages.filter(x=>x.verified).length;
  root.innerHTML='<h2>Ouverture des comptes : '+passed+' / '+stages.length+' contrôles</h2>'+
- '<p>Statut observé du projet dédié : <strong>'+H(observedValue)+'</strong> · vérifié le '+H(observedDate)+'. Ceci n’est pas une mesure en direct.</p>'+
- (observedValue==='ACTIVE_HEALTHY'&&cfg.launchChecks.activeProjectVerified&&!cfg.enabled?'<p data-cloud-next><strong>Serveur disponible au dernier relevé. Connexions fermées.</strong> Prochaine vérification : connecter deux comptes de test distincts et contrôler que chacun ne voit que ses propres projets.</p>':'')+
+ '<p>État administratif du projet dédié : <strong>'+H(observedValue)+'</strong> · vérifié le '+H(observedDate)+'. Ceci n’est pas une mesure en direct.</p>'+
+ (unavailable?'<p data-cloud-next><strong>Lecture de la base non confirmée.</strong> Le diagnostic signale une mise en veille. Dernière lecture réussie le '+H(previous)+'. Vous pouvez continuer à travailler sur cet appareil.</p>':observedValue==='ACTIVE_HEALTHY'&&cfg.launchChecks.activeProjectVerified&&!cfg.enabled?'<p data-cloud-next><strong>Serveur disponible au dernier relevé. Connexions fermées.</strong> Prochaine vérification : connecter deux comptes de test distincts et contrôler que chacun ne voit que ses propres projets.</p>':'')+
  '<ul class="cloud-release-gates">'+stages.map(x=>'<li><span aria-hidden="true">'+(x.verified?'✓':'○')+'</span><strong>'+H(x.label)+'</strong><small>'+(x.verified?'Attestation déclarée — preuve indépendante requise':'À vérifier avant ouverture')+'</small></li>').join('')+'</ul>'+
  '<p class="muted">Les contrôles déclarés dans un fichier public ne constituent jamais une preuve JWT/RLS ; une recette avec deux comptes réels est impérative. Aucune connexion ni dépense n’est lancée par cet écran.</p>'+(safeClientConfig(cfg)?'':'<p><strong>Connexions bloquées.</strong> Les conditions techniques de lancement ne sont pas toutes réunies.</p><p><a class="button" href="./app.html">Réessayer la vérification</a></p>');
 }
@@ -98,13 +100,13 @@ async function boot(){live('Vérification de la configuration privée…');let c
 async function verifiedSession(){const token=++verificationSeq;try{const r=await client.auth.getUser();if(token!==verificationSeq)return;if(r.error||typeof r.data?.user?.id!=='string'||!r.data.user.id.trim()){epoch++;authUser=null;waiting=false;waitingOwner=null;cache={projects:[],items:[],preferences:null};byId('page').innerHTML='';const aside=byId('cloud-side-projects');if(aside)aside.textContent='';window.CONTROL_HELP?.reset();visible('auth');return}const changed=authUser?.id!==r.data.user.id;if(changed)epoch++;authUser=r.data.user;if(changed){clearPrivateView();window.CONTROL_HELP?.reset();waiting=false;waitingOwner=null;cache={projects:[],items:[],preferences:null};byId('page').innerHTML=panel('Connexion sécurisée','<p class="muted">Chargement des données du compte…</p>');live('Chargement de votre espace privé…')}visible('workspace');await reload()}catch{if(token===verificationSeq){epoch++;authUser=null;waiting=false;waitingOwner=null;cache={projects:[],items:[],preferences:null};byId('page').innerHTML='';const aside=byId('cloud-side-projects');if(aside)aside.textContent='';window.CONTROL_HELP?.reset();visible('auth')}}}
 // Read all rows needed by the workspace, not only the first server page.
 // Supabase can apply its own row cap; count checks prevent silent truncation.
-async function loadCompleteCloudRows(table,owner,token,maxRows){
+async function loadCompleteCloudRows(table,owner,token,maxRows,read={}){
  const pageSize=400,rows=[],seen=new Set();let expected=null;
  for(let start=0;start<maxRows;start+=pageSize){
-  if(token!==epoch||authUser?.id!==owner)return null;
+  if(read.expired||token!==epoch||authUser?.id!==owner)return null;
   const q=await client.from(table).select('*',{count:'exact'}).eq('owner_id',owner)
    .order('id',{ascending:true}).range(start,start+pageSize-1);
-  if(token!==epoch||authUser?.id!==owner)return null;
+  if(read.expired||token!==epoch||authUser?.id!==owner)return null;
   if(q.error||!Array.isArray(q.data)||!Number.isSafeInteger(q.count)||q.count<0)
    throw Error('Lecture complète des données non vérifiée ('+table+').');
   if(q.count>maxRows)throw Error('Ce compte dépasse la limite d’affichage de '+maxRows+' lignes pour '+table+'. L’export complet reste disponible.');
@@ -125,7 +127,13 @@ async function loadCompleteCloudRows(table,owner,token,maxRows){
 async function reload(silent=false){if(!authUser||!client)return false;const owner=authUser.id;if(waiting&&waitingOwner===owner)return false;waiting=true;waitingOwner=owner;byId('refresh').disabled=true;const token=epoch;
  const indicator=byId('cloud-sync-state');
  if(indicator){indicator.hidden=false;indicator.textContent='Actualisation en cours…'}
- try{const [projects,items,pref]=await Promise.all([loadCompleteCloudRows('control_projects',owner,token,5000),loadCompleteCloudRows('control_items',owner,token,10000),client.from('control_preferences').select('*').eq('owner_id',owner).maybeSingle()]);
+ const read={expired:false};
+ let timeout;
+ try{
+ const deadline=new Promise((_,reject)=>{
+  timeout=globalThis.setTimeout(()=>{read.expired=true;reject(Error('Délai de lecture dépassé. Utilisez Actualiser pour réessayer.'))},20000);
+ });
+ const [projects,items,pref]=await Promise.race([deadline,Promise.all([loadCompleteCloudRows('control_projects',owner,token,5000,read),loadCompleteCloudRows('control_items',owner,token,10000,read),client.from('control_preferences').select('*').eq('owner_id',owner).maybeSingle()])]);
  if(token!==epoch||!authUser||authUser.id!==owner)return false;
  if(pref.error)throw Error('Accès aux préférences refusé : '+pref.error.message);
  if(projects===null||items===null)return false;
@@ -148,7 +156,7 @@ async function reload(silent=false){if(!authUser||!client)return false;const own
  }catch(e){if(token!==epoch||authUser?.id!==owner)return false;
  if(indicator)indicator.textContent=(lastCloudRead?'Les données affichées peuvent être anciennes. Dernière lecture complète le '+lastCloudRead+'. ':'Aucune lecture complète confirmée. ')+'Utilisez Actualiser avant de poursuivre.';
  if(!silent)message(e.message||'Impossible de synchroniser vos données.',true);if(!cache.projects.length&&!cache.items.length)byId('page').innerHTML=panel('Connexion indisponible','<p>Les données privées n’ont pas pu être chargées. Réessaie après vérification de la configuration et des règles d’accès.</p>'+btn('Réessayer','refresh'));return false}
- finally{if(token===epoch&&waitingOwner===owner){waiting=false;waitingOwner=null;byId('refresh').disabled=false}}}
+ finally{read.expired=true;globalThis.clearTimeout(timeout);if(token===epoch&&waitingOwner===owner){waiting=false;waitingOwner=null;byId('refresh').disabled=false}}}
 function nav(where,pid='',newTab='ai_space'){page=where;picked=pid;tab=newTab;window.scrollTo?.(0,0);render()}
 function render(){if(!authUser)return;
  const aside=byId('cloud-side-projects');

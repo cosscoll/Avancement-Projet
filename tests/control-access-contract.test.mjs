@@ -110,5 +110,5 @@ test('the contract is not presented as production security or silently installed
  assert.ok(!html.includes('security/control-access-contract.js'));
  assert.ok(!cloud.includes('control-access-contract.js'));
  assert.equal(cfg.enabled,false);
- assert.deepEqual(cfg.launchChecks,{activeProjectVerified:true,authAccountsABVerified:false,jwtRlsABVerified:false,sessionRevocationVerified:false,accountDeletionVerified:false,redirectPkceVerified:false,crossDeviceVerified:false,launchApproved:false});
+ assert.deepEqual(cfg.launchChecks,{activeProjectVerified:false,authAccountsABVerified:false,jwtRlsABVerified:false,sessionRevocationVerified:false,accountDeletionVerified:false,redirectPkceVerified:false,crossDeviceVerified:false,launchApproved:false});
 });

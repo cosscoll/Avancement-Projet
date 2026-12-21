@@ -18,12 +18,13 @@ function fixture(){
     range:async()=>{const data=await (table==='control_projects'?projects:items);return {data,count:data.length}}};
   }
  };
- const context={window:{},document:{getElementById,querySelectorAll:()=>[{click(){cancelled++}}]},setTimeout(){},clearTimeout(){},mock:client};
+ let expire;
+ const context={window:{},document:{getElementById,querySelectorAll:()=>[{click(){cancelled++}}]},setTimeout(fn,ms){if(ms===20000)expire=fn;return ms},clearTimeout(ms){if(ms===20000)expire=null},mock:client};
  runInNewContext(source+`
  client=mock;render=()=>{};
  globalThis.api={verifiedSession,reload,visible,cache:()=>cache,seed:()=>{searchFilter='A';terms='A';picked='A';page='project'},fields:()=>[searchFilter,terms,picked,page]};
  `,context);
- return {...context.api,el:getElementById,setUser:v=>user=v,setItems:v=>items=v,setProjects:v=>projects=v,cancelled:()=>cancelled};
+ return {...context.api,expire:()=>expire(),el:getElementById,setUser:v=>user=v,setItems:v=>items=v,setProjects:v=>projects=v,cancelled:()=>cancelled};
 }
 test('Cloud simulé – un changement de compte efface les anciens repères avant la lecture suivante',async()=>{
  const f=fixture();await f.verifiedSession();f.seed();
@@ -58,4 +59,21 @@ test('Cloud simulé – une lecture tardive du compte A laisse intact le compte 
  assert.equal(f.cache().items[0].id,'B1');
  assert.equal(f.el('cloud-sync-state').textContent,status);
  assert.equal(f.el('refresh').disabled,false);
+});
+
+test('Cloud simulé – après expiration, une réponse tardive ne remplace pas la nouvelle lecture',async()=>{
+ const f=fixture();await f.verifiedSession();
+ const previous=f.cache();
+ let resolve;f.setItems(new Promise(done=>resolve=done));
+ const slow=f.reload(true);
+ f.expire();
+ assert.equal(await slow,false);
+ assert.equal(f.cache(),previous);
+ assert.equal(f.el('refresh').disabled,false);
+ assert.match(f.el('cloud-sync-state').textContent,/anciennes/);
+ f.setItems([{id:'fresh',owner_id:'A'}]);
+ assert.equal(await f.reload(true),true);
+ resolve([{id:'late',owner_id:'A'}]);
+ await new Promise(done=>setImmediate(done));
+ assert.equal(f.cache().items[0].id,'fresh');
 });

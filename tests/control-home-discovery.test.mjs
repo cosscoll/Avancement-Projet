@@ -34,7 +34,7 @@ test('Important destinations are implemented rather than decorative links',()=>{
 });
 test('Cloud remains unavailable for registrations, with a read-only explanation',()=>{
  assert.equal(config.enabled,false);
- assert.deepEqual(config.launchChecks,{activeProjectVerified:true,authAccountsABVerified:false,jwtRlsABVerified:false,sessionRevocationVerified:false,accountDeletionVerified:false,redirectPkceVerified:false,crossDeviceVerified:false,launchApproved:false});
+ assert.deepEqual(config.launchChecks,{activeProjectVerified:false,authAccountsABVerified:false,jwtRlsABVerified:false,sessionRevocationVerified:false,accountDeletionVerified:false,redirectPkceVerified:false,crossDeviceVerified:false,launchApproved:false});
  assert.match(view,/connexion multi-utilisateurs pas encore activée/);
  assert.match(view,/href="app\.html">Voir l’état de CONTROL Cloud/);
  assert.doesNotMatch(view,/inscriptions ouvertes|synchronisation active/);

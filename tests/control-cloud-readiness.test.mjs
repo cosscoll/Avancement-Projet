@@ -49,12 +49,12 @@ test('launch readiness remains visible while signup stays locked and project obs
  assert.equal(c.lastObservedBackendStatus.value,'ACTIVE_HEALTHY');
  assert.match(c.lastObservedBackendStatus.date,/^20\d{2}-\d{2}-\d{2}$/);
  assert.ok(Date.parse(c.lastObservedBackendStatus.date)<=Date.now(),'Observation must not be in the future');
- assert.equal(Object.values(c.launchChecks).filter(x=>x===true).length,1);
+ assert.equal(Object.values(c.launchChecks).filter(x=>x===true).length,0);
  assert.match(setup,/id="cloud-readiness"/);
  assert.match(read('assets/cloud-app.js'),/showCloudReadiness\(cfg\)/);
 });
 
-test('dated readiness dashboard renders actual observation, only infrastructure verified and no tokens',()=>{
+test('dated readiness dashboard renders actual observation, database read unavailable and no tokens',()=>{
  const script=read('assets/cloud-app.js');
  const from=script.indexOf('function safeClientConfig(v){');
  const to=script.indexOf('async function boot(){',from);
@@ -67,9 +67,9 @@ test('dated readiness dashboard renders actual observation, only infrastructure 
  const config=JSON.parse(read('config/cloud.json'));
  api(config);
  const html=elements['cloud-readiness'].innerHTML;
- assert.match(html,/1 \/ 8 contrôles/);
+ assert.match(html,/0 \/ 8 contrôles/);
  assert.ok(html.includes(config.lastObservedBackendStatus.date),'Date observation must not silently disappear');
- assert.match(html,/ACTIVE_HEALTHY/);
+ assert.match(html,/ACTIVE_HEALTHY/);assert.match(html,/Lecture de la base non confirmée/);assert.doesNotMatch(html,/Serveur disponible/);
  assert.match(html,/Deux utilisateurs réels de recette authentifiés/);
  assert.doesNotMatch(html,/sb_publishable_|access_token|refresh_token/);
  const malicious={...config,lastObservedBackendStatus:{value:'<img src=x>',date:'<script>'}};

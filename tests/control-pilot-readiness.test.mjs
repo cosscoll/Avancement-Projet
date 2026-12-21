@@ -151,7 +151,7 @@ test('CONTROL 28 : état des huit conditions Cloud strict, sans activation',()=>
  const config=JSON.parse(read('config/cloud.json'));
  const state=readiness(config);
  assert.equal(state.rows.length,8);
- assert.equal(state.count,1);
+ assert.equal(state.count,0);
  assert.equal(state.enabled,false);
  assert.equal(readiness(null),null);
  assert.equal(readiness({enabled:false,launchChecks:{}}),null);
@@ -170,6 +170,7 @@ test('CONTROL 29 : Cloud fail closed et état indisponible explicite',()=>{
  const launchChecks=Object.fromEntries(Object.keys(JSON.parse(read('config/cloud.json')).launchChecks).map(k=>[k,true]));
  const valid={enabled:true,independentProjectConfirmed:true,controlProjectRef:'rvrmjjtdedidjnrkdery',supabaseUrl:'https://rvrmjjtdedidjnrkdery.supabase.co',supabasePublishableKey:'sb_publishable_synthetic_test_only',launchChecks};
  assert.equal(safeClientConfig(valid),true);
+ assert.equal(safeClientConfig({...valid,lastObservedBackendStatus:{value:'ACTIVE_HEALTHY',databaseRead:'unavailable'}}),false);
  assert.equal(safeClientConfig({...valid,lastObservedBackendStatus:{value:'INACTIVE'}}),false);
  assert.equal(safeClientConfig({...valid,lastObservedBackendStatus:{value:'PAUSED'}}),false);
  assert.equal(safeClientConfig({...valid,launchChecks:Object.create(launchChecks)}),false);
@@ -177,7 +178,7 @@ test('CONTROL 29 : Cloud fail closed et état indisponible explicite',()=>{
  assert.equal(safeClientConfig({...valid,supabasePublishableKey:'sb_secret_synthetic'}),false);
  showCloudReadiness(undefined);assert.match(root.innerHTML,/État des comptes non vérifiable/);
  showCloudReadiness({...valid,launchChecks:{}});assert.match(root.innerHTML,/non vérifiable/);
- showCloudReadiness(JSON.parse(read('config/cloud.json')));assert.match(root.innerHTML,/1 \/ 8 contrôles/);assert.match(root.innerHTML,/Connexions bloquées/);
+ showCloudReadiness(JSON.parse(read('config/cloud.json')));assert.match(root.innerHTML,/0 \/ 8 contrôles/);assert.match(root.innerHTML,/Connexions bloquées/);
  assert.match(source,/if\(!document.hidden&&authUser\)verifiedSession\(\)/);
  assert.match(source,/!client\|\|!cloudConfig\|\|!safeClientConfig\(cloudConfig\)/);
  assert.match(source,/!r\.data\.user\.id\.trim\(\)/);

@@ -2,7 +2,7 @@
    Aucune API privée, dépense, autorisation ou modification d'automatisation. */
 (()=>{'use strict';
 const KEY='control-command-v1',HUB='control-hub-v2',AUTOS='control-automations-v1',OWNER='cosscoll';
-const CONTROL_RELEASE='178';
+const CONTROL_RELEASE='179';
 const DEVICE_NOTIFICATIONS='control-device-notifications-v1',NOTIFIED_DAY='control-notified-day';
 let localStoreCorrupt=false,localLastLoadedRaw=null;
 let db,ctx={projects:[],state:{}},live={},sprints={},sprintLoaded={},sprintLoading=null;
@@ -647,9 +647,11 @@ const CLOUD_LAUNCH_LABELS=[
 function cloudReadiness(config){
  if(!config||typeof config!=='object'||Array.isArray(config)||typeof config.enabled!=='boolean'||!config.launchChecks||typeof config.launchChecks!=='object'||Array.isArray(config.launchChecks)||CLOUD_LAUNCH_LABELS.some(([key])=>!Object.hasOwn(config.launchChecks,key)||typeof config.launchChecks[key]!=='boolean'))return null;
  const rows=CLOUD_LAUNCH_LABELS.map(([key,label])=>({label,declared:config.launchChecks[key]===true}));
+ const unavailable=config.lastObservedBackendStatus?.databaseRead==='unavailable';
+ if(unavailable)rows[0].declared=false;
  const count=rows.filter(r=>r.declared).length;
  const observation=config.lastObservedBackendStatus;
- return {rows,count,enabled:config.enabled,observed:['ACTIVE_HEALTHY','INACTIVE','PAUSED'].includes(observation?.value)?observation.value:'Non renseigné',date:/^\d{4}-\d{2}-\d{2}$/.test(observation?.date||'')?observation.date:''};
+ return {rows,count,unavailable,enabled:config.enabled,observed:['ACTIVE_HEALTHY','INACTIVE','PAUSED'].includes(observation?.value)?observation.value:'Non renseigné',date:/^\d{4}-\d{2}-\d{2}$/.test(observation?.date||'')?observation.date:''};
 }
 function team(){
  const content=note('La collaboration multi-utilisateurs de CONTROL n’est pas encore activée. Cette page n’affiche pas de salariés connectés et ne partage aucune donnée privée.')+
@@ -666,8 +668,8 @@ function team(){
   if(!target.isConnected)return;
   const state=cloudReadiness(config);if(!state)throw Error('Configuration incomplète');
   target.innerHTML='<p><strong>'+state.count+' / 8 conditions déclarées validées</strong> · '+(state.enabled?'Activation déclarée dans la configuration':'Cloud désactivé')+'</p>'+
-   '<p class="muted">Dernier relevé serveur : '+h(state.observed)+(state.date?' · '+h(state.date):'')+'. Ce relevé n’est pas une vérification en direct.</p>'+
-   (!state.enabled&&state.observed==='ACTIVE_HEALTHY'&&config.launchChecks.activeProjectVerified?'<p data-team-cloud-next><strong>Serveur disponible au dernier relevé.</strong> L’accès de deux utilisateurs distincts reste à tester avant toute invitation.</p>':'')+
+   '<p class="muted">État administratif du projet : '+h(state.observed)+(state.date?' · '+h(state.date):'')+'. Ce relevé n’est pas une vérification en direct.</p>'+
+   (state.unavailable?'<p data-team-cloud-next><strong>Lecture de la base non confirmée.</strong> Le diagnostic signale une mise en veille. Le travail local reste disponible.</p>':!state.enabled&&state.observed==='ACTIVE_HEALTHY'&&config.launchChecks.activeProjectVerified?'<p data-team-cloud-next><strong>Serveur disponible au dernier relevé.</strong> L’accès de deux utilisateurs distincts reste à tester avant toute invitation.</p>':'')+
    (!state.enabled?'<section class="panel" id="team-local-transfer"><h3>Changer d’appareil sans compte</h3><p>Créez une sauvegarde chiffrée sur cet appareil. Sur le second, examinez le fichier avant de confirmer. La restauration remplace les données concernées et ne synchronise pas les appareils.</p><div class="actions"><a class="button" href="#/control/audit">Vérifier mes données</a><a class="button primary" href="#/control/backup">Sauvegarder ou restaurer</a></div></section>':'')+
    '<div class="links">'+state.rows.map(row=>'<div class="link"><span>'+h(row.label)+'</span><strong class="muted">'+(row.declared?'Déclaré validé':'À valider')+'</strong></div>').join('')+'</div>'+
    '<p class="muted">Les déclarations ne constituent pas des preuves de sécurité. Aucun accès, compte ou invitation n’est créé depuis cet écran.</p>';
