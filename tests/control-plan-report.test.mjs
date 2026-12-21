@@ -42,3 +42,12 @@ test('Recherche du plan sur les champs visibles, sans consulter les consignes',(
  assert.ok(!match(p,'review','phase','Été'));
  assert.ok(!match(p,'','privé','Été'));
 });
+
+const draftFor=new Function(src.slice(src.indexOf('function missionEditDraft('),src.indexOf('function missions('))+';return missionEditDraft')();
+test('Un brouillon de suivi exclut le consentement et les champs étrangers',()=>{
+ const m=fixture()[0],fields={status:{value:m.status},result:{value:m.result},evidence:{value:m.evidence},evidenceApproved:{checked:true}};
+ assert.equal(draftFor(m,fields),null);
+ fields.result.value='Texte en cours';
+ assert.deepEqual(draftFor(m,fields),{status:'done',result:'Texte en cours',evidence:m.evidence});
+ assert.equal(draftFor({...m,planId:''},fields).evidence,'');
+});

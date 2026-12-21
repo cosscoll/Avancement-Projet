@@ -2,7 +2,7 @@
    Aucune API privée, dépense, autorisation ou modification d'automatisation. */
 (()=>{'use strict';
 const KEY='control-command-v1',HUB='control-hub-v2',AUTOS='control-automations-v1',OWNER='cosscoll';
-const CONTROL_RELEASE='182';
+const CONTROL_RELEASE='183';
 const DEVICE_NOTIFICATIONS='control-device-notifications-v1',NOTIFIED_DAY='control-notified-day';
 let localStoreCorrupt=false,localLastLoadedRaw=null;
 let db,ctx={projects:[],state:{}},live={},sprints={},sprintLoaded={},sprintLoading=null;
@@ -801,7 +801,11 @@ function filterMissionRows(rows,{project=null,status='',query=''}={}){
  const term=normalize(String(query??'').trim().slice(0,100));
  return rows.filter(m=>m&&typeof m.id==='string'&&(project===null||m.project===project)&&(!status||m.status===status)&&(!term||[m.title,m.provider,m.instruction].some(v=>normalize(v).includes(term))));
 }
-function missions(filters={}){
+function missionEditDraft(m,fields){
+ const draft={status:fields.status.value,result:fields.result.value,evidence:m.planId?fields.evidence.value:''};
+ return draft.status!==m.status||draft.result!==(m.result||'')||draft.evidence!==(m.planId?m.evidence||'':'')?draft:null;
+}
+function missions(filters={},drafts=new Map(),creation=null){
  const missionParams=new URLSearchParams(location.hash.split('?')[1]||'');
  const goalRef=missionParams.get('goal')||'',missionRef=missionParams.get('mission')||'';
  const linkedGoal=db.goalPlans.find(p=>p?.id===goalRef&&ctx.projects.some(x=>x.id===p.project));
@@ -819,7 +823,7 @@ function missions(filters={}){
  box('Plans multi-IA suivis',plans.length?queueFilters+plans.map((p,i)=>'<div class="mission-row" data-plan-card="'+i+'"><strong>'+h(p.rows[0]?.planTitle||'Plan multi-IA')+'</strong><p class="muted">'+h(pname(p.rows[0]?.project))+' · '+(p.valid?p.verified+' / 4 étapes validées manuellement':'Plan incomplet : progression bloquée')+'</p>'+(p.valid?'<ol>'+p.rows.map(m=>'<li>'+h(m.provider+' — '+m.title)+' · '+h(m.planStep<=p.verified?'Validée manuellement':m===p.next?(m.status==='error'?'Échec — reprise manuelle nécessaire':'Étape actuelle'):'En attente de la précédente')+'</li>').join('')+'</ol><p class="muted">'+(p.complete?'Plan validé par l’utilisateur ; aucune preuve externe vérifiée automatiquement.':'Prochaine étape : '+h(p.next?.title||''))+'</p>'+missionPlanControls(p,i,cards):'')+'</div>').join(''):tiny('Aucun plan suivi. Prépare un plan multi-IA ci-dessous.'))+
  '<details class="panel shell-progressive-form" id="mission-create" '+(linkedInput?'open':'')+'><summary><strong>+ Préparer une mission multi-IA</strong><small>Définissez les consignes uniquement lorsque vous en avez besoin</small></summary><div class="shell-progressive-body"><form id="new-mission">'+(linkedInput?'<p class="muted">Objectif enregistré : '+h(linkedGoal.goal)+' · les missions seront liées à cet objectif si le contenu reste inchangé.</p>':'')+field('Intitulé','title',linkedInput?.title||'','text','required maxlength="180"')+selectProject(linkedInput?.project||'')+'<div class="formgrid"><label>IA responsable<select class="field" name="provider">'+options(availableAgents(),'ChatGPT')+'</select></label>'+field('Fichiers ou périmètre technique (facultatif)','files','','text','placeholder="Ex. application/frontend"')+'</div>'+textarea('Instruction à transmettre','instruction',linkedInput?.instruction||'','required maxlength="8000" rows="4"')+'<button class="primary">Préparer la mission</button> '+btn('Prévisualiser un plan multi-IA','orchestrate')+'</form><section id="mission-plan-preview" hidden aria-live="polite"></section></div></details>'+
  box('Suivi des missions',filterPanel+(cards.length?cards.map((m,cardIndex)=>{const collision=db.missions.filter(x=>x.id!==m.id&&x.project===m.project&&x.status==='doing'&&m.status==='doing'&&x.files&&m.files&&(x.files===m.files||x.files.includes(m.files)||m.files.includes(x.files))).length;return '<div class="mission-row" data-mission-card="'+cardIndex+'" data-mission-focus="'+h(m.id||'')+'" tabindex="-1"><div class="row"><strong>'+h(m.title)+'</strong>' +tag(m.provider+' · '+(m.status==='error'?'En échec':m.status))+'</div><p class="muted">'+h(pname(m.project))+' · '+date(m.at)+(collision?' · ⚠️ Risque de modification concurrente':'')+'</p><p>'+h(cap(m.instruction,180))+'</p><div class="actions">'+(missionStepAllowed(m,db.missions)?href(providerURL(m.project,m.provider),'Ouvrir '+m.provider):'<span class="muted">Étape bloquée par une validation précédente</span>') +btn(m.status==='error'?'Examiner / reprendre':'Mettre à jour','edit:'+m.id)+'</div><details class="mission-share"><summary>Vérifier les données à partager</summary><p class="muted">Ce texte sera copié sur ton appareil. Aucune donnée n’est envoyée à une IA par CONTROL. Vérifie qu’il ne contient ni secret ni information privée non autorisée.</p>'+(missionHandoffCandidates(m,db.missions).length?'<fieldset><legend>Résultats précédents à transmettre (facultatifs)</legend>'+missionHandoffCandidates(m,db.missions).map(r=>'<label><input type="checkbox" data-handoff-id="'+h(r.id)+'"> Étape '+r.planStep+' · '+h(r.provider)+' — '+h(r.title)+'</label>').join('')+'<p class="muted">La sélection inclut le compte rendu et la preuve déclarée. Rien n’est inclus par défaut.</p></fieldset>':'')+'<pre data-mission-share-text class="auto-text" style="white-space:pre-wrap;overflow-wrap:anywhere">'+h(missionShareText(m,pname(m.project),db.globalRules))+'</pre><label><input type="checkbox" data-mission-share-consent> J’ai vérifié le contenu à partager.</label><div class="actions">'+btn('Copier la mission','copy:'+m.id)+'</div></details>'+(m.result?'<details><summary>'+ (m.status==='error'?'Motif de l’échec / blocage':'Résultat rapporté')+'</summary><p class="auto-text">'+h(m.result)+'</p>'+(m.evidence?'<p><strong>Preuve déclarée :</strong> '+h(m.evidence)+'</p><p class="muted">'+(m.evidenceApproved===true?'Vérification manuelle déclarée.':'Preuve non validée.')+'</p>':'')+'</details>':'')+missionHistoryPanel(m)+'</div>'}).join(''):'<p class="empty">Aucune mission enregistrée.</p>'))+
- '<section class="panel hidden" id="mission-editor"><h2>Mettre à jour une mission</h2><form id="edit-mission"><input name="id" type="hidden"><label>État<select class="field" name="status">'+[['todo','À lancer'],['doing','En cours'],['review','À vérifier'],['error','En échec'],['done','Terminée']].map(([s,n])=>'<option value="'+s+'">'+n+'</option>').join('')+'</select></label><p id="mission-recovery-note" class="muted" role="status"></p>'+textarea('Compte rendu, résultat ou motif de l’échec','result','','rows="4" maxlength="12000"')+'<div id="mission-evidence-fields" hidden>'+textarea('Preuve vérifiée (lien, référence de test ou livrable)','evidence','','rows="2" maxlength="2000"')+'<label><input type="checkbox" name="evidenceApproved"> J’ai vérifié la preuve et le résultat de cette étape.</label><p class="muted">Validation manuelle uniquement. CONTROL ne certifie pas la preuve externe.</p></div><button class="primary">Enregistrer le suivi</button></form></section>';
+ '<section class="panel" id="mission-drafts" hidden><h2>Suivis non enregistrés</h2><p>Ces brouillons restent disponibles dans cette vue uniquement. Enregistre-les avant de changer de page ou de recharger.</p><div class="actions"></div></section><section class="panel hidden" id="mission-editor"><h2>Mettre à jour une mission</h2><p id="mission-edit-title"></p><form id="edit-mission"><input name="id" type="hidden"><label>État<select class="field" name="status">'+[['todo','À lancer'],['doing','En cours'],['review','À vérifier'],['error','En échec'],['done','Terminée']].map(([s,n])=>'<option value="'+s+'">'+n+'</option>').join('')+'</select></label><p id="mission-recovery-note" class="muted" role="status"></p>'+textarea('Compte rendu, résultat ou motif de l’échec','result','','rows="4" maxlength="12000"')+'<div id="mission-evidence-fields" hidden>'+textarea('Preuve vérifiée (lien, référence de test ou livrable)','evidence','','rows="2" maxlength="2000"')+'<label><input type="checkbox" name="evidenceApproved"> J’ai vérifié la preuve et le résultat de cette étape.</label><p class="muted">Validation manuelle uniquement. CONTROL ne certifie pas la preuve externe.</p></div><button class="primary">Enregistrer le suivi</button> <button type="button" id="mission-close">Fermer le suivi</button> <button type="button" id="mission-discard" hidden>Abandonner ce brouillon</button></form></section>';
  $('#main').innerHTML=view('Missions IA','Préparer, répartir et suivre les travaux de plusieurs IA',(missionRef?'<p id="mission-focus-status" role="status" class="muted"></p>':'')+content);
  $('#main').querySelectorAll('details.mission-history').forEach(details=>{details.ontoggle=()=>{const body=details.querySelector('[data-mission-history-body]');if(!details.open){body.replaceChildren();return}const m=cards[Number(details.closest('[data-mission-card]').dataset.missionCard)];try{body.innerHTML=missionHistoryContent(m)}catch{body.textContent='Historique indisponible.'}}});
  const projectFilter=$('#mission-filter-project'),statusFilter=$('#mission-filter-status'),queryFilter=$('#mission-filter-query');
@@ -883,14 +887,18 @@ function missions(filters={}){
   if(targets.length===1&&matchedProject){const target=targets[0];target.classList.add('control-mission-highlight');$('#mission-focus-status').textContent='Mission sélectionnée depuis vos priorités. Aucun état n’a été modifié.';target.focus?.({preventScroll:true});target.scrollIntoView?.({block:'center',behavior:'instant'});}
   else $('#mission-focus-status').textContent='La mission demandée est absente ou ambiguë. Aucun autre élément n’a été sélectionné.';
  }
- registerForm('#new-mission',f=>{const title=String(f.get('title')||'').trim(),instruction=String(f.get('instruction')||'').trim(),project=String(f.get('project')||''),provider=String(f.get('provider')||'ChatGPT');if(!title||!instruction)return;if(!commitLocal(()=>db.missions.push({id:id(),title,provider,project,files:String(f.get('files')||''),instruction,status:'todo',result:'',at:new Date().toISOString()})))return;missions();toast('Mission créée : à transmettre manuellement.')});
+ registerForm('#new-mission',f=>{const title=String(f.get('title')||'').trim(),instruction=String(f.get('instruction')||'').trim(),project=String(f.get('project')||''),provider=String(f.get('provider')||'ChatGPT');if(!title||!instruction)return;if(!commitLocal(()=>db.missions.push({id:id(),title,provider,project,files:String(f.get('files')||''),instruction,status:'todo',result:'',at:new Date().toISOString()})))return;rememberEdit();missions({},drafts);toast('Mission créée : à transmettre manuellement.')});
  const planPreview=$('#mission-plan-preview');
  const planForm=$('#new-mission');
+ if(creation){
+  for(const [key,value] of creation.values)planForm.elements.namedItem(key).value=value;
+  $('#mission-create').open=creation.open;
+ }
  const readPlan=()=>{const f=new FormData(planForm),instruction=String(f.get('instruction')||'').trim(),title=String(f.get('title')||'').trim(),project=String(f.get('project')||''),files=String(f.get('files')||'').trim();if(!title||!instruction||title.length>180||instruction.length>8000||(project&&!ctx.projects.some(p=>p.id===project)))return null;return delegationDraft(title,instruction,project,files,db.globalRules)};
  let approvedDraft=null;
  const clearPlan=()=>{approvedDraft=null;planPreview.hidden=true;planPreview.innerHTML=''};
  planForm.addEventListener('input',clearPlan);planForm.addEventListener('change',clearPlan);
- $('#main').querySelector('[data-act="orchestrate"]')?.addEventListener('click',()=>{clearPlan();const rows=readPlan();if(!rows)return toast('Renseigne un intitulé, un objectif et un projet valide.');if(rows.some(r=>r.instruction.length>8000))return toast('Raccourcis la consigne pour préparer le plan.');approvedDraft=JSON.stringify(rows);planPreview.hidden=false;planPreview.innerHTML='<h3>Plan proposé · '+rows.length+' missions</h3><p class="muted">Aucune mission enregistrée ou envoyée pour le moment. Aucun quota Work ou Codex utilisé.</p>'+rows.map(r=>'<details><summary>'+h(r.provider+' — '+r.title)+'</summary><pre class="auto-text" style="white-space:pre-wrap;overflow-wrap:anywhere">'+h(missionShareText(r,pname(r.project),db.globalRules))+'</pre></details>').join('')+'<label><input id="mission-plan-consent" type="checkbox"> J’approuve les missions préparées et leur contenu.</label><div class="actions"><button type="button" class="primary" id="mission-plan-confirm">Enregistrer le plan local</button><button type="button" id="mission-plan-cancel">Annuler</button></div>';$('#mission-plan-cancel').onclick=clearPlan;$('#mission-plan-confirm').onclick=()=>{const current=readPlan();if(!$('#mission-plan-consent')?.checked||!current||JSON.stringify(current)!==approvedDraft)return toast('Vérifie et approuve le plan actuel avant de l’enregistrer.');if(!commitLocal(()=>{const planId=id(),f=new FormData(planForm),planTitle=String(f.get('title')||'').trim();const goalPlanId=linkedInput&&planTitle===linkedInput.title&&String(f.get('project'))===linkedInput.project&&String(f.get('instruction')||'').trim()===linkedInput.instruction.trim()?linkedGoal.id:'';current.forEach((row,index)=>db.missions.push({...row,id:id(),planId,planTitle,planStep:index+1,...(goalPlanId?{goalPlanId}:{}),evidence:'',evidenceApproved:false,at:new Date().toISOString()}))}))return;missions();toast('4 missions préparées localement, aucune IA déclenchée.')}});
+ $('#main').querySelector('[data-act="orchestrate"]')?.addEventListener('click',()=>{clearPlan();const rows=readPlan();if(!rows)return toast('Renseigne un intitulé, un objectif et un projet valide.');if(rows.some(r=>r.instruction.length>8000))return toast('Raccourcis la consigne pour préparer le plan.');approvedDraft=JSON.stringify(rows);planPreview.hidden=false;planPreview.innerHTML='<h3>Plan proposé · '+rows.length+' missions</h3><p class="muted">Aucune mission enregistrée ou envoyée pour le moment. Aucun quota Work ou Codex utilisé.</p>'+rows.map(r=>'<details><summary>'+h(r.provider+' — '+r.title)+'</summary><pre class="auto-text" style="white-space:pre-wrap;overflow-wrap:anywhere">'+h(missionShareText(r,pname(r.project),db.globalRules))+'</pre></details>').join('')+'<label><input id="mission-plan-consent" type="checkbox"> J’approuve les missions préparées et leur contenu.</label><div class="actions"><button type="button" class="primary" id="mission-plan-confirm">Enregistrer le plan local</button><button type="button" id="mission-plan-cancel">Annuler</button></div>';$('#mission-plan-cancel').onclick=clearPlan;$('#mission-plan-confirm').onclick=()=>{const current=readPlan();if(!$('#mission-plan-consent')?.checked||!current||JSON.stringify(current)!==approvedDraft)return toast('Vérifie et approuve le plan actuel avant de l’enregistrer.');if(!commitLocal(()=>{const planId=id(),f=new FormData(planForm),planTitle=String(f.get('title')||'').trim();const goalPlanId=linkedInput&&planTitle===linkedInput.title&&String(f.get('project'))===linkedInput.project&&String(f.get('instruction')||'').trim()===linkedInput.instruction.trim()?linkedGoal.id:'';current.forEach((row,index)=>db.missions.push({...row,id:id(),planId,planTitle,planStep:index+1,...(goalPlanId?{goalPlanId}:{}),evidence:'',evidenceApproved:false,at:new Date().toISOString()}))}))return;rememberEdit();missions({},drafts);toast('4 missions préparées localement, aucune IA déclenchée.')}});
  $('#main').querySelectorAll('[data-act^="copy:"]').forEach(b=>{
   const details=b.closest('details.mission-share'),consent=details.querySelector('[data-mission-share-consent]'),output=details.querySelector('[data-mission-share-text]');
   const build=()=>{const m=db.missions.find(x=>x.id===b.dataset.act.slice(5));if(!m)throw Error('Mission introuvable.');return missionHandoffText(m,pname(m.project),db.globalRules,db.missions,[...details.querySelectorAll('[data-handoff-id]:checked')].map(x=>x.dataset.handoffId))};
@@ -900,15 +908,53 @@ function missions(filters={}){
    try{const exact=build();if(exact!==output.textContent){consent.checked=false;output.textContent=exact;return toast('Contenu modifié : relis et approuve le nouvel aperçu.')}copy(exact)}catch{consent.checked=false;toast('Résultat précédent non autorisé : recharge CONTROL.')}
   };
  });
- $('#main').querySelectorAll('[data-act^="edit:"]').forEach(b=>b.onclick=()=>{const m=db.missions.find(x=>x.id===b.dataset.act.slice(5));if(!m)return;$('#mission-editor').classList.remove('hidden');const f=$('#edit-mission');f.elements.id.value=m.id;f.elements.status.value=m.status;f.elements.result.value=m.result||'';f.elements.evidence.value=m.evidence||'';f.elements.evidenceApproved.checked=m.evidenceApproved===true;$('#mission-evidence-fields').hidden=!m.planId;refreshRecoveryNote();$('#mission-editor').scrollIntoView({block:'nearest'})});
+ const editor=$('#mission-editor'),draftPanel=$('#mission-drafts');
+ const uniqueMission=key=>{const hits=cards.filter(m=>m.id===key);return key&&hits.length===1?hits[0]:null};
+ function showDrafts(){
+  draftPanel.hidden=!drafts.size;
+  const list=draftPanel.querySelector('.actions');list.replaceChildren();
+  for(const [key] of drafts){
+   const m=uniqueMission(key);if(!m)continue;
+   const button=document.createElement('button');button.type='button';
+   button.textContent='Reprendre · '+pname(m.project)+' · '+m.title;
+   button.onclick=()=>openEdit(key);list.appendChild(button);
+  }
+  $('#mission-discard').hidden=!drafts.has(editForm.elements.id.value);
+ }
+ function rememberEdit(){
+  const m=uniqueMission(editForm.elements.id.value);if(!m)return;
+  const draft=missionEditDraft(m,editForm.elements);
+  if(draft)drafts.set(m.id,draft);else drafts.delete(m.id);
+  showDrafts();
+ }
+ function openEdit(key){
+  const m=uniqueMission(key);if(!m)return toast('Mission absente ou identifiant ambigu.');
+  rememberEdit();
+  const draft=drafts.get(key),source=draft||m,fields=editForm.elements;
+  editor.classList.remove('hidden');
+  $('#mission-edit-title').textContent=pname(m.project)+' · '+m.title;
+  fields.id.value=m.id;fields.status.value=source.status;fields.result.value=source.result||'';fields.evidence.value=source.evidence||'';
+  fields.evidenceApproved.checked=!draft&&m.evidenceApproved===true;
+  $('#mission-evidence-fields').hidden=!m.planId;refreshRecoveryNote();showDrafts();
+  editor.scrollIntoView({block:'nearest'});
+ }
+ $('#main').querySelectorAll('[data-act^="edit:"]').forEach(b=>b.onclick=()=>openEdit(b.dataset.act.slice(5)));
  const editForm=$('#edit-mission');
+ const closeEdit=()=>{editForm.reset();editForm.elements.id.value='';editor.classList.add('hidden');showDrafts()};
+ $('#mission-close').onclick=()=>{rememberEdit();closeEdit()};
+ $('#mission-discard').onclick=()=>{if(confirm('Supprimer uniquement ce brouillon de suivi ?')){drafts.delete(editForm.elements.id.value);closeEdit()}};
+ editForm.addEventListener('input',rememberEdit);
+ showDrafts();
  const refreshRecoveryNote=()=>{const m=db.missions.find(x=>x.id===editForm.elements.id.value);const state=editForm.elements.status.value;$('#mission-recovery-note').textContent=state==='error'?'Indique le blocage rencontré. Les étapes suivantes du plan restent bloquées.':m?.status==='error'?'Pour reprendre, choisis À lancer, En cours ou À vérifier. Le compte rendu reste modifiable ; aucune IA ne sera relancée automatiquement.':'La validation est une déclaration manuelle, pas une certification externe.'};
  for(const name of ['result','evidence','status'])editForm.elements[name].addEventListener('input',()=>{editForm.elements.evidenceApproved.checked=false;if(name==='status')refreshRecoveryNote()});
- registerForm('#edit-mission',(f,form)=>{const m=db.missions.find(x=>x.id===String(f.get('id')));if(!m)return;const status=String(f.get('status')),result=String(f.get('result')||'').trim(),evidence=String(f.get('evidence')||'').trim(),approved=form.elements.evidenceApproved.checked;
+ registerForm('#edit-mission',(f,form)=>{const m=uniqueMission(String(f.get('id')));if(!m)return;const status=String(f.get('status')),result=String(f.get('result')||'').trim(),evidence=String(f.get('evidence')||'').trim(),approved=form.elements.evidenceApproved.checked;
   if(result.length>12000||evidence.length>2000)return toast('Compte rendu ou preuve trop longue.');
   const error=missionUpdateError(m,db.missions,status,result,evidence,approved);if(error)return toast(error);
   try{missionHistoryRead(m)}catch(e){return toast(e.message)}
-  if(commitLocal(()=>missionHistoryUpdate(m,{status,result,...(m.planId?{evidence,evidenceApproved:status==='done'&&approved}:{})},'missions',new Date().toISOString())))missions(readFilters())
+  if(commitLocal(()=>missionHistoryUpdate(m,{status,result,...(m.planId?{evidence,evidenceApproved:status==='done'&&approved}:{})},'missions',new Date().toISOString()))){
+   drafts.delete(m.id);
+   missions(readFilters(),drafts,{open:$('#mission-create').open,values:new FormData(planForm)});
+  }
  });
 }
 function calendar(){

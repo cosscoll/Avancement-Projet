@@ -949,6 +949,14 @@ try{
  const incidentId=missionRows[0].id;
  const openIncident=()=>js("document.querySelector('[data-act='+JSON.stringify("+JSON.stringify('edit:')+"+"+JSON.stringify(incidentId)+")+']').click()");
  await openIncident();
+ await js("(()=>{const e=document.querySelector('#edit-mission').elements;e.result.value='Brouillon privé';e.result.dispatchEvent(new Event('input',{bubbles:true}));e.evidenceApproved.checked=true})()");
+ await js("document.querySelector('[data-act='+JSON.stringify("+JSON.stringify('edit:'+missionRows[1].id)+")+']').click()");
+ assert.equal(await js("document.querySelector('#edit-mission').elements.result.value"),'');
+ await js("document.querySelector('#mission-close').click();document.querySelector('#mission-drafts button').click()");
+ assert.equal(await js("document.querySelector('#edit-mission').elements.result.value"),'Brouillon privé');
+ assert.equal(await js("document.querySelector('#edit-mission').elements.evidenceApproved.checked"),false);
+ assert.equal(await js("localStorage.getItem('control-command-v1')"),filterBefore);
+
  await js("(()=>{const f=document.querySelector('#edit-mission');f.elements.status.value='error';f.elements.status.dispatchEvent(new Event('input'));f.elements.result.value='';f.requestSubmit()})()");
  assert.equal(await js("JSON.parse(localStorage.getItem('control-command-v1')).missions.find(m=>m.id==="+JSON.stringify(incidentId)+").status"),'todo');
  await js("(()=>{const f=document.querySelector('#edit-mission');f.elements.result.value='Test bloqué : accès indisponible';f.requestSubmit()})()");
@@ -984,6 +992,9 @@ try{
  await js("document.querySelector('[data-plan-next]').click()");
  assert.equal(await js("document.activeElement.dataset.missionFocus"),missionRows[1].id);
  log('CONTROL 86: plan report, evidence and next mission');
+ assert.equal(await js("document.querySelector('#new-mission').elements.title.value"),'Brouillon non enregistré');
+ assert.equal(await js("document.querySelector('#mission-drafts').hidden"),true);
+ log('CONTROL 88: resume draft, reset approval, preserve creation form');
  log('CONTROL 73: failed mission requires reason, review and manual proof before completion');
  const history=await js("JSON.parse(localStorage.getItem('control-command-v1')).missions.find(m=>m.id==="+JSON.stringify(incidentId)+").missionHistory");
  assert.deepEqual(history.entries.map(e=>e.status),['todo','error','review','done']);
