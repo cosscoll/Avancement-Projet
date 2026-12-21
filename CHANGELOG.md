@@ -1,5 +1,14 @@
 # CONTROL — Journal des versions
 
+## CONTROL 86 — Bilan des plans multi-IA et reprise du travail · 21 décembre 2026
+
+- [x] Dans Missions, chaque plan de quatre étapes présente un bilan à la demande avec les résultats, blocages, preuves déclarées et validations manuelles. Le téléchargement local au format texte reprend le bilan affiché sans inclure les consignes.
+- [x] Le bouton de reprise sélectionne la première étape non validée. Les filtres sont réinitialisés seulement si nécessaire. Les plans incomplets, les projets mélangés et les identifiants ambigus ne proposent ni export ni raccourci.
+- [x] [V180](https://github.com/cosscoll/Avancement-Projet/commit/fd2b54814b0365f8805a6d3aa5d5e81188f28232) · [962 tests Node](https://github.com/cosscoll/Avancement-Projet/actions/runs/50815459997) · [Chromium](https://github.com/cosscoll/Avancement-Projet/actions/runs/50815459965) · [Recette publique](https://github.com/cosscoll/Avancement-Projet/actions/runs/50815583218)
+- [ ] Vérifier la disponibilité SQL puis tester avec deux comptes dédiés avant toute ouverture du Cloud.
+
+Le bilan repose sur les déclarations locales. Aucun appel fournisseur. Supabase signale encore la mise en veille et la lecture SQL échoue. Les connexions publiques restent fermées.
+
 ## CONTROL 85 — Disponibilité de la base et reprise des lectures · 21 décembre 2026
 
 - [x] Les écrans Équipe et Cloud distinguent le statut administratif et la disponibilité de la base. Dernière lecture réussie le 17 décembre. Aucune des huit conditions ne reste attestée au 21 décembre.

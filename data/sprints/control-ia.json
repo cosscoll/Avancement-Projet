@@ -7154,5 +7154,74 @@
       "Le projet est déclaré actif par Supabase mais le diagnostic signale une mise en veille. La lecture SQL échoue. La reprise des lectures a été testée en simulation. Les inscriptions restent fermées."
     ],
     "next": "Vérifier le réveil de la base, relancer le contrôle SQL de structure puis les tests avec deux comptes dédiés."
+  },
+  {
+    "schema_version": 2,
+    "id": "control-ia-20261221-v180",
+    "started_at": "2026-12-21T13:50:18Z",
+    "ended_at": "2026-12-21T13:53:31Z",
+    "summary": "CONTROL 86 · V180 · Bilan des plans multi-IA et reprise du travail",
+    "objectives": [
+      {
+        "before": "Les résultats des quatre étapes étaient dispersés entre les missions.",
+        "after": "Dans Missions, chaque plan de quatre étapes présente un bilan à la demande avec les résultats, blocages, preuves déclarées et validations manuelles. Le téléchargement local au format texte reprend le bilan affiché sans inclure les consignes.",
+        "acceptance": "962 tests Node, Chromium, Recette publique"
+      }
+    ],
+    "done": [
+      "Dans Missions, chaque plan de quatre étapes présente un bilan à la demande avec les résultats, blocages, preuves déclarées et validations manuelles. Le téléchargement local au format texte reprend le bilan affiché sans inclure les consignes.",
+      "Le bouton de reprise sélectionne la première étape non validée. Les filtres sont réinitialisés seulement si nécessaire. Les plans incomplets, les projets mélangés et les identifiants ambigus ne proposent ni export ni raccourci."
+    ],
+    "blockers": [
+      "Le bilan repose sur les déclarations locales. Aucun appel fournisseur. Supabase signale encore la mise en veille et la lecture SQL échoue. Les connexions publiques restent fermées."
+    ],
+    "quality": {
+      "ci": "verified",
+      "real_browser_verified": true,
+      "checks_run": [
+        "962 tests Node",
+        "Chromium",
+        "Recette publique"
+      ],
+      "checks_passed": [
+        "962 tests Node",
+        "Chromium",
+        "Recette publique"
+      ],
+      "checks_failed": [],
+      "limitations": [
+        "Le bilan repose sur les déclarations locales. Aucun appel fournisseur. Supabase signale encore la mise en veille et la lecture SQL échoue. Les connexions publiques restent fermées."
+      ]
+    },
+    "deliverables": [
+      {
+        "name": "Bilan des plans multi-IA et reprise du travail",
+        "kind": "code",
+        "stage": "deployed",
+        "repository": "cosscoll/Avancement-Projet",
+        "ref": "fd2b54814b0365f8805a6d3aa5d5e81188f28232",
+        "url": "https://github.com/cosscoll/Avancement-Projet/commit/fd2b54814b0365f8805a6d3aa5d5e81188f28232",
+        "online_url": "https://cosscoll.github.io/Avancement-Projet/#/control/missions",
+        "online_verified_at": "2026-12-21T13:53:31Z"
+      }
+    ],
+    "links": [
+      {
+        "label": "962 tests Node",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/50815459997"
+      },
+      {
+        "label": "Chromium",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/50815459965"
+      },
+      {
+        "label": "Recette publique",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/50815583218"
+      }
+    ],
+    "critique": [
+      "Le bilan repose sur les déclarations locales. Aucun appel fournisseur. Supabase signale encore la mise en veille et la lecture SQL échoue. Les connexions publiques restent fermées."
+    ],
+    "next": "Vérifier la disponibilité SQL puis tester avec deux comptes dédiés avant toute ouverture du Cloud."
   }
 ]
