@@ -1,5 +1,15 @@
 # CONTROL — Journal des versions
 
+## CONTROL 84 — Retrouver une tâche ou une mission depuis le chat · 21 décembre 2026
+
+- [x] Recherche locale par titre, projet et fournisseur de mission, avec ou sans accents. Les mots peuvent être saisis dans un ordre différent.
+- [x] Huit résultats affichés au maximum sur les 500 dernières fiches de chaque type. Les identifiants ambigus ne génèrent aucun lien depuis le chat.
+- [x] Recherche universelle multi-termes et accès direct aux missions. Essai sur site public de la recherche puis de l’ouverture de la tâche créée.
+- [x] [V178](https://github.com/cosscoll/Avancement-Projet/commit/4e41af349d1c3c5d5e3723f027f31c0909999f94) · [958 tests Node](https://github.com/cosscoll/Avancement-Projet/actions/runs/50760454261) · [Chromium](https://github.com/cosscoll/Avancement-Projet/actions/runs/50760454206) · [Recette publique](https://github.com/cosscoll/Avancement-Projet/actions/runs/50760548982)
+- [ ] Rétablir la lecture du projet dédié puis vérifier les deux comptes de test et la synchronisation.
+
+Le 21 décembre, Supabase signale une mise en veille malgré un statut administratif actif. Les lectures SQL échouent. Les comptes et connexions réels restent non vérifiés.
+
 ## CONTROL 83 — Reprise de CONTROL Cloud · 17 décembre 2026
 
 - [x] Relevé ACTIVE_HEALTHY sur le projet dédié. Une condition sur huit est validée. Les inscriptions et connexions de l’application restent fermées.

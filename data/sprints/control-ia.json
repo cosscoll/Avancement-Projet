@@ -7014,5 +7014,75 @@
       "Aucun compte disponible au relevé. Les contrôles de structure et les simulations ne valident pas les accès réels."
     ],
     "next": "Vérifier deux sessions Auth distinctes avec des comptes de recette dédiés, puis la synchronisation, la révocation et la suppression."
+  },
+  {
+    "schema_version": 2,
+    "id": "control-ia-20261221-v178",
+    "started_at": "2026-12-21T08:26:50Z",
+    "ended_at": "2026-12-21T08:31:07Z",
+    "summary": "CONTROL 84 · V178 · Retrouver une tâche ou une mission depuis le chat",
+    "objectives": [
+      {
+        "before": "Recherche conversationnelle limitée aux listes et résumés.",
+        "after": "Recherche locale par titre, projet et fournisseur de mission, avec ou sans accents. Les mots peuvent être saisis dans un ordre différent.",
+        "acceptance": "958 tests Node, Chromium, Recette publique"
+      }
+    ],
+    "done": [
+      "Recherche locale par titre, projet et fournisseur de mission, avec ou sans accents. Les mots peuvent être saisis dans un ordre différent.",
+      "Huit résultats affichés au maximum sur les 500 dernières fiches de chaque type. Les identifiants ambigus ne génèrent aucun lien depuis le chat.",
+      "Recherche universelle multi-termes et accès direct aux missions. Essai sur site public de la recherche puis de l’ouverture de la tâche créée."
+    ],
+    "blockers": [
+      "Le 21 décembre, Supabase signale une mise en veille malgré un statut administratif actif. Les lectures SQL échouent. Les comptes et connexions réels restent non vérifiés."
+    ],
+    "quality": {
+      "ci": "verified",
+      "real_browser_verified": true,
+      "checks_run": [
+        "958 tests Node",
+        "Chromium",
+        "Recette publique"
+      ],
+      "checks_passed": [
+        "958 tests Node",
+        "Chromium",
+        "Recette publique"
+      ],
+      "checks_failed": [],
+      "limitations": [
+        "Le 21 décembre, Supabase signale une mise en veille malgré un statut administratif actif. Les lectures SQL échouent. Les comptes et connexions réels restent non vérifiés."
+      ]
+    },
+    "deliverables": [
+      {
+        "name": "Retrouver une tâche ou une mission depuis le chat",
+        "kind": "code",
+        "stage": "deployed",
+        "repository": "cosscoll/Avancement-Projet",
+        "ref": "4e41af349d1c3c5d5e3723f027f31c0909999f94",
+        "url": "https://github.com/cosscoll/Avancement-Projet/commit/4e41af349d1c3c5d5e3723f027f31c0909999f94",
+        "online_url": "https://cosscoll.github.io/Avancement-Projet/#/control/localai",
+        "online_verified_at": "2026-12-21T08:31:07Z"
+      }
+    ],
+    "links": [
+      {
+        "label": "958 tests Node",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/50760454261"
+      },
+      {
+        "label": "Chromium",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/50760454206"
+      },
+      {
+        "label": "Recette publique",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/50760548982"
+      }
+    ],
+    "critique": [
+      "Le 21 décembre, Supabase signale une mise en veille malgré un statut administratif actif. Les lectures SQL échouent. Les comptes et connexions réels restent non vérifiés."
+    ],
+    "next": "Rétablir la lecture du projet dédié puis vérifier les deux comptes de test et la synchronisation."
   }
 ]
