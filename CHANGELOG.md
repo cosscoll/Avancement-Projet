@@ -1,5 +1,15 @@
 # CONTROL — Journal des versions
 
+## CONTROL 85 — Disponibilité de la base et reprise des lectures · 21 décembre 2026
+
+- [x] Les écrans Équipe et Cloud distinguent le statut administratif et la disponibilité de la base. Dernière lecture réussie le 17 décembre. Aucune des huit conditions ne reste attestée au 21 décembre.
+- [x] Après 20 secondes sans lecture complète, la dernière copie reste affichée et une nouvelle tentative est possible. La réponse tardive ne remplace pas une copie plus récente.
+- [x] Contrôle du refus de connexion si le diagnostic indique une lecture indisponible, même lorsque les indicateurs déclaratifs sont tous positifs.
+- [x] [V179](https://github.com/cosscoll/Avancement-Projet/commit/58551fad912beb863c4a0226699e66b3f1812476) · [959 tests Node](https://github.com/cosscoll/Avancement-Projet/actions/runs/50772246263) · [187 tests Cloud](https://github.com/cosscoll/Avancement-Projet/actions/runs/50772246213) · [Recette publique](https://github.com/cosscoll/Avancement-Projet/actions/runs/50772344641)
+- [ ] Vérifier le réveil de la base, relancer le contrôle SQL de structure puis les tests avec deux comptes dédiés.
+
+Le projet est déclaré actif par Supabase mais le diagnostic signale une mise en veille. La lecture SQL échoue. La reprise des lectures a été testée en simulation. Les inscriptions restent fermées.
+
 ## CONTROL 84 — Retrouver une tâche ou une mission depuis le chat · 21 décembre 2026
 
 - [x] Recherche locale par titre, projet et fournisseur de mission, avec ou sans accents. Les mots peuvent être saisis dans un ordre différent.

@@ -7084,5 +7084,75 @@
       "Le 21 décembre, Supabase signale une mise en veille malgré un statut administratif actif. Les lectures SQL échouent. Les comptes et connexions réels restent non vérifiés."
     ],
     "next": "Rétablir la lecture du projet dédié puis vérifier les deux comptes de test et la synchronisation."
+  },
+  {
+    "schema_version": 2,
+    "id": "control-ia-20261221-v179",
+    "started_at": "2026-12-21T09:38:39Z",
+    "ended_at": "2026-12-21T09:41:56Z",
+    "summary": "CONTROL 85 · V179 · Disponibilité de la base et reprise des lectures",
+    "objectives": [
+      {
+        "before": "Relevé de disponibilité antérieur à la mise en veille.",
+        "after": "Les écrans Équipe et Cloud distinguent le statut administratif et la disponibilité de la base. Dernière lecture réussie le 17 décembre. Aucune des huit conditions ne reste attestée au 21 décembre.",
+        "acceptance": "959 tests Node, 187 tests Cloud, Recette publique"
+      }
+    ],
+    "done": [
+      "Les écrans Équipe et Cloud distinguent le statut administratif et la disponibilité de la base. Dernière lecture réussie le 17 décembre. Aucune des huit conditions ne reste attestée au 21 décembre.",
+      "Après 20 secondes sans lecture complète, la dernière copie reste affichée et une nouvelle tentative est possible. La réponse tardive ne remplace pas une copie plus récente.",
+      "Contrôle du refus de connexion si le diagnostic indique une lecture indisponible, même lorsque les indicateurs déclaratifs sont tous positifs."
+    ],
+    "blockers": [
+      "Le projet est déclaré actif par Supabase mais le diagnostic signale une mise en veille. La lecture SQL échoue. La reprise des lectures a été testée en simulation. Les inscriptions restent fermées."
+    ],
+    "quality": {
+      "ci": "verified",
+      "real_browser_verified": true,
+      "checks_run": [
+        "959 tests Node",
+        "187 tests Cloud",
+        "Recette publique"
+      ],
+      "checks_passed": [
+        "959 tests Node",
+        "187 tests Cloud",
+        "Recette publique"
+      ],
+      "checks_failed": [],
+      "limitations": [
+        "Le projet est déclaré actif par Supabase mais le diagnostic signale une mise en veille. La lecture SQL échoue. La reprise des lectures a été testée en simulation. Les inscriptions restent fermées."
+      ]
+    },
+    "deliverables": [
+      {
+        "name": "Disponibilité de la base et reprise des lectures",
+        "kind": "code",
+        "stage": "deployed",
+        "repository": "cosscoll/Avancement-Projet",
+        "ref": "58551fad912beb863c4a0226699e66b3f1812476",
+        "url": "https://github.com/cosscoll/Avancement-Projet/commit/58551fad912beb863c4a0226699e66b3f1812476",
+        "online_url": "https://cosscoll.github.io/Avancement-Projet/app.html",
+        "online_verified_at": "2026-12-21T09:41:56Z"
+      }
+    ],
+    "links": [
+      {
+        "label": "959 tests Node",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/50772246263"
+      },
+      {
+        "label": "187 tests Cloud",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/50772246213"
+      },
+      {
+        "label": "Recette publique",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/50772344641"
+      }
+    ],
+    "critique": [
+      "Le projet est déclaré actif par Supabase mais le diagnostic signale une mise en veille. La lecture SQL échoue. La reprise des lectures a été testée en simulation. Les inscriptions restent fermées."
+    ],
+    "next": "Vérifier le réveil de la base, relancer le contrôle SQL de structure puis les tests avec deux comptes dédiés."
   }
 ]
