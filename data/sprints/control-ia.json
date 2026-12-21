@@ -7223,5 +7223,75 @@
       "Le bilan repose sur les déclarations locales. Aucun appel fournisseur. Supabase signale encore la mise en veille et la lecture SQL échoue. Les connexions publiques restent fermées."
     ],
     "next": "Vérifier la disponibilité SQL puis tester avec deux comptes dédiés avant toute ouverture du Cloud."
+  },
+  {
+    "schema_version": 2,
+    "id": "control-ia-20261221-v182",
+    "started_at": "2026-12-21T14:05:16Z",
+    "ended_at": "2026-12-21T14:09:02Z",
+    "summary": "CONTROL 87 · V182 · Recherche et suivi des plans multi-IA",
+    "objectives": [
+      {
+        "before": "Les plans restaient tous affichés sans possibilité de filtrer par état.",
+        "after": "Dans Missions, les plans sont filtrables par état de la première étape non validée. La recherche combine projet, titre et IA sans tenir compte des accents.",
+        "acceptance": "964 tests Node, Chromium, Recette publique"
+      }
+    ],
+    "done": [
+      "Dans Missions, les plans sont filtrables par état de la première étape non validée. La recherche combine projet, titre et IA sans tenir compte des accents.",
+      "Voir les 4 missions isole les étapes du plan sans modifier le brouillon. Réinitialiser réaffiche toutes les missions.",
+      "La V182 rétablit les six limites de saisie passées à 181 caractères en V181 et renouvelle le cache."
+    ],
+    "blockers": [
+      "Supabase signale encore la mise en veille et la lecture SQL échoue. Les connexions publiques restent fermées."
+    ],
+    "quality": {
+      "ci": "verified",
+      "real_browser_verified": true,
+      "checks_run": [
+        "964 tests Node",
+        "Chromium",
+        "Recette publique"
+      ],
+      "checks_passed": [
+        "964 tests Node",
+        "Chromium",
+        "Recette publique"
+      ],
+      "checks_failed": [],
+      "limitations": [
+        "Supabase signale encore la mise en veille et la lecture SQL échoue. Les connexions publiques restent fermées."
+      ]
+    },
+    "deliverables": [
+      {
+        "name": "Recherche et suivi des plans multi-IA",
+        "kind": "code",
+        "stage": "deployed",
+        "repository": "cosscoll/Avancement-Projet",
+        "ref": "95459e16311294f60981f54764497992a54ead0a",
+        "url": "https://github.com/cosscoll/Avancement-Projet/commit/95459e16311294f60981f54764497992a54ead0a",
+        "online_url": "https://cosscoll.github.io/Avancement-Projet/#/control/missions",
+        "online_verified_at": "2026-12-21T14:09:02Z"
+      }
+    ],
+    "links": [
+      {
+        "label": "964 tests Node",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/50818265794"
+      },
+      {
+        "label": "Chromium",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/50818265856"
+      },
+      {
+        "label": "Recette publique",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/50818381755"
+      }
+    ],
+    "critique": [
+      "Supabase signale encore la mise en veille et la lecture SQL échoue. Les connexions publiques restent fermées."
+    ],
+    "next": "Vérifier la disponibilité SQL puis tester avec deux comptes dédiés avant toute ouverture du Cloud."
   }
 ]

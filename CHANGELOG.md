@@ -1,5 +1,15 @@
 # CONTROL — Journal des versions
 
+## CONTROL 87 — Recherche et suivi des plans multi-IA · 21 décembre 2026
+
+- [x] Dans Missions, les plans sont filtrables par état de la première étape non validée. La recherche combine projet, titre et IA sans tenir compte des accents.
+- [x] Voir les 4 missions isole les étapes du plan sans modifier le brouillon. Réinitialiser réaffiche toutes les missions.
+- [x] La V182 rétablit les six limites de saisie passées à 181 caractères en V181 et renouvelle le cache.
+- [x] [V182](https://github.com/cosscoll/Avancement-Projet/commit/95459e16311294f60981f54764497992a54ead0a) · [964 tests Node](https://github.com/cosscoll/Avancement-Projet/actions/runs/50818265794) · [Chromium](https://github.com/cosscoll/Avancement-Projet/actions/runs/50818265856) · [Recette publique](https://github.com/cosscoll/Avancement-Projet/actions/runs/50818381755)
+- [ ] Vérifier la disponibilité SQL puis tester avec deux comptes dédiés avant toute ouverture du Cloud.
+
+Supabase signale encore la mise en veille et la lecture SQL échoue. Les connexions publiques restent fermées.
+
 ## CONTROL 86 — Bilan des plans multi-IA et reprise du travail · 21 décembre 2026
 
 - [x] Dans Missions, chaque plan de quatre étapes présente un bilan à la demande avec les résultats, blocages, preuves déclarées et validations manuelles. Le téléchargement local au format texte reprend le bilan affiché sans inclure les consignes.
