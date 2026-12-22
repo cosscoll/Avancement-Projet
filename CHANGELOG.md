@@ -1,5 +1,14 @@
 # CONTROL — Journal des versions
 
+## CONTROL 88 — Reprise des brouillons de suivi · 22 décembre 2026
+
+- [x] La vue Missions conserve en mémoire les changements de statut, résultats et preuves en cours de rédaction pour chaque mission. Fermer puis reprendre le suivi ne rétablit aucune approbation du brouillon.
+- [x] Enregistrer un suivi conserve les autres brouillons et les champs de création. Un abandon explicite demande confirmation.
+- [x] [V183 publiée le 21 décembre](https://github.com/cosscoll/Avancement-Projet/commit/c7eea9e539392c90e1229ea05be275a0522ccee3) · [965 tests Node](https://github.com/cosscoll/Avancement-Projet/actions/runs/50833780017) · [Chromium](https://github.com/cosscoll/Avancement-Projet/actions/runs/50833780016) · [Recette publique](https://github.com/cosscoll/Avancement-Projet/actions/runs/50833887943)
+- [ ] Rétablir la lecture SQL et vérifier deux comptes dédiés avant toute ouverture du Cloud.
+
+Les brouillons sont perdus en quittant ou en rechargeant la vue. Au 22 décembre, Supabase signale une mise en veille et la lecture SQL échoue encore.
+
 ## CONTROL 87 — Recherche et suivi des plans multi-IA · 21 décembre 2026
 
 - [x] Dans Missions, les plans sont filtrables par état de la première étape non validée. La recherche combine projet, titre et IA sans tenir compte des accents.

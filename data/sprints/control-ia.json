@@ -7293,5 +7293,74 @@
       "Supabase signale encore la mise en veille et la lecture SQL échoue. Les connexions publiques restent fermées."
     ],
     "next": "Vérifier la disponibilité SQL puis tester avec deux comptes dédiés avant toute ouverture du Cloud."
+  },
+  {
+    "schema_version": 2,
+    "id": "control-ia-20261221-v183",
+    "started_at": "2026-12-21T15:24:35Z",
+    "ended_at": "2026-12-22T13:15:16Z",
+    "summary": "CONTROL 88 · V183 · Reprise des brouillons de suivi",
+    "objectives": [
+      {
+        "before": "Changer de mission pouvait effacer le compte rendu en cours.",
+        "after": "La vue Missions conserve en mémoire les changements de statut, résultats et preuves en cours de rédaction pour chaque mission. Fermer puis reprendre le suivi ne rétablit aucune approbation du brouillon.",
+        "acceptance": "965 tests Node, Chromium, Recette publique"
+      }
+    ],
+    "done": [
+      "La vue Missions conserve en mémoire les changements de statut, résultats et preuves en cours de rédaction pour chaque mission. Fermer puis reprendre le suivi ne rétablit aucune approbation du brouillon.",
+      "Enregistrer un suivi conserve les autres brouillons et les champs de création. Un abandon explicite demande confirmation."
+    ],
+    "blockers": [
+      "Les brouillons sont perdus en quittant ou en rechargeant la vue. Au 22 décembre, Supabase signale une mise en veille et la lecture SQL échoue encore."
+    ],
+    "quality": {
+      "ci": "verified",
+      "real_browser_verified": true,
+      "checks_run": [
+        "965 tests Node",
+        "Chromium",
+        "Recette publique"
+      ],
+      "checks_passed": [
+        "965 tests Node",
+        "Chromium",
+        "Recette publique"
+      ],
+      "checks_failed": [],
+      "limitations": [
+        "Les brouillons sont perdus en quittant ou en rechargeant la vue. Au 22 décembre, Supabase signale une mise en veille et la lecture SQL échoue encore."
+      ]
+    },
+    "deliverables": [
+      {
+        "name": "Reprise des brouillons de suivi",
+        "kind": "code",
+        "stage": "deployed",
+        "repository": "cosscoll/Avancement-Projet",
+        "ref": "c7eea9e539392c90e1229ea05be275a0522ccee3",
+        "url": "https://github.com/cosscoll/Avancement-Projet/commit/c7eea9e539392c90e1229ea05be275a0522ccee3",
+        "online_url": "https://cosscoll.github.io/Avancement-Projet/#/control/missions",
+        "online_verified_at": "2026-12-21T15:27:03Z"
+      }
+    ],
+    "links": [
+      {
+        "label": "965 tests Node",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/50833780017"
+      },
+      {
+        "label": "Chromium",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/50833780016"
+      },
+      {
+        "label": "Recette publique",
+        "url": "https://github.com/cosscoll/Avancement-Projet/actions/runs/50833887943"
+      }
+    ],
+    "critique": [
+      "Les brouillons sont perdus en quittant ou en rechargeant la vue. Au 22 décembre, Supabase signale une mise en veille et la lecture SQL échoue encore."
+    ],
+    "next": "Rétablir la lecture SQL et vérifier deux comptes dédiés avant toute ouverture du Cloud."
   }
 ]
