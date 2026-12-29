@@ -51,3 +51,32 @@ test('Un brouillon de suivi exclut le consentement et les champs étrangers',()=
  assert.deepEqual(draftFor(m,fields),{status:'done',result:'Texte en cours',evidence:m.evidence});
  assert.equal(draftFor({...m,planId:''},fields).evidence,'');
 });
+
+const helpers=src.slice(src.indexOf('function missionLookup('),src.indexOf('function missionEditDraft('));
+test('Index des missions : identifiants absents ou ambigus exclus',()=>{
+ const lookup=new Function(helpers+';return missionLookup')();
+ const m={id:'__proto__'};
+ const get=lookup([m,{id:''},{id:'a'},{id:'a'},{id:'a'}]);
+ assert.equal(get(m.id),m);
+ for(const key of ['a','','inconnue',undefined])assert.equal(get(key),null);
+});
+test('Alerte de départ uniquement pour les suivis en attente de la vue active',()=>{
+ const listeners=new Set();
+ const win={addEventListener:(type,f)=>{assert.equal(type,'beforeunload');listeners.add(f)},removeEventListener:(type,f)=>listeners.delete(f)};
+ let notify,observing=false;
+ class Observer{
+  constructor(f){notify=f}
+  observe(){observing=true}
+  disconnect(){observing=false}
+ }
+ const panel={isConnected:true};
+ const toggle=new Function('window','MutationObserver',helpers+';return missionDraftGuard')(win,Observer)({},panel);
+ const blocked=()=>{let prevented=false;for(const f of listeners)f({preventDefault(){prevented=true}});return prevented};
+ assert.equal(blocked(),false);
+ toggle(true);toggle(true);notify();
+ assert.equal(listeners.size,1);assert.equal(blocked(),true);
+ toggle(false);assert.equal(blocked(),false);assert.equal(observing,false);
+ toggle(true);panel.isConnected=false;
+ assert.equal(blocked(),false);notify();
+ assert.equal(listeners.size,0);assert.equal(observing,false);
+});

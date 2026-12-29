@@ -2,7 +2,7 @@
    Aucune API privée, dépense, autorisation ou modification d'automatisation. */
 (()=>{'use strict';
 const KEY='control-command-v1',HUB='control-hub-v2',AUTOS='control-automations-v1',OWNER='cosscoll';
-const CONTROL_RELEASE='183';
+const CONTROL_RELEASE='184';
 const DEVICE_NOTIFICATIONS='control-device-notifications-v1',NOTIFIED_DAY='control-notified-day';
 let localStoreCorrupt=false,localLastLoadedRaw=null;
 let db,ctx={projects:[],state:{}},live={},sprints={},sprintLoaded={},sprintLoading=null;
@@ -801,6 +801,31 @@ function filterMissionRows(rows,{project=null,status='',query=''}={}){
  const term=normalize(String(query??'').trim().slice(0,100));
  return rows.filter(m=>m&&typeof m.id==='string'&&(project===null||m.project===project)&&(!status||m.status===status)&&(!term||[m.title,m.provider,m.instruction].some(v=>normalize(v).includes(term))));
 }
+function missionLookup(cards){
+ const index=new Map();
+ for(const m of cards)if(m.id)index.set(m.id,index.has(m.id)?null:m);
+ return key=>index.get(key)||null;
+}
+function missionDraftGuard(host,panel){
+ const warn=event=>{
+  if(!panel.isConnected)return;
+  event.preventDefault();event.returnValue=true;
+ };
+ const observer=new MutationObserver(()=>{if(!panel.isConnected)toggle(false)});
+ let active=false;
+ function toggle(dirty){
+  if(active===dirty)return;
+  active=dirty;
+  if(active){
+   observer.observe(host,{childList:true,subtree:true});
+   window.addEventListener('beforeunload',warn);
+  }else{
+   observer.disconnect();
+   window.removeEventListener('beforeunload',warn);
+  }
+ }
+ return toggle;
+}
 function missionEditDraft(m,fields){
  const draft={status:fields.status.value,result:fields.result.value,evidence:m.planId?fields.evidence.value:''};
  return draft.status!==m.status||draft.result!==(m.result||'')||draft.evidence!==(m.planId?m.evidence||'':'')?draft:null;
@@ -909,8 +934,9 @@ function missions(filters={},drafts=new Map(),creation=null){
   };
  });
  const editor=$('#mission-editor'),draftPanel=$('#mission-drafts');
- const uniqueMission=key=>{const hits=cards.filter(m=>m.id===key);return key&&hits.length===1?hits[0]:null};
+ const uniqueMission=missionLookup(cards),guardDrafts=missionDraftGuard($('#main'),draftPanel);
  function showDrafts(){
+  guardDrafts(drafts.size>0);
   draftPanel.hidden=!drafts.size;
   const list=draftPanel.querySelector('.actions');list.replaceChildren();
   for(const [key] of drafts){
@@ -923,9 +949,9 @@ function missions(filters={},drafts=new Map(),creation=null){
  }
  function rememberEdit(){
   const m=uniqueMission(editForm.elements.id.value);if(!m)return;
-  const draft=missionEditDraft(m,editForm.elements);
+  const existed=drafts.has(m.id),draft=missionEditDraft(m,editForm.elements);
   if(draft)drafts.set(m.id,draft);else drafts.delete(m.id);
-  showDrafts();
+  if(existed!==Boolean(draft))showDrafts();
  }
  function openEdit(key){
   const m=uniqueMission(key);if(!m)return toast('Mission absente ou identifiant ambigu.');
