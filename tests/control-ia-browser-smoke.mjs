@@ -949,7 +949,8 @@ try{
  const incidentId=missionRows[0].id;
  const openIncident=()=>js("document.querySelector('[data-act='+JSON.stringify("+JSON.stringify('edit:')+"+"+JSON.stringify(incidentId)+")+']').click()");
  await openIncident();
- await js("(()=>{const e=document.querySelector('#edit-mission').elements;e.result.value='Brouillon privé';e.result.dispatchEvent(new Event('input',{bubbles:true}));e.evidenceApproved.checked=true})()");
+ await js("(()=>{const e=document.querySelector('#edit-mission').elements;e.result.value='Brouillon';e.result.dispatchEvent(new Event('input',{bubbles:true}));const first=document.querySelector('#mission-drafts button');e.result.value='Brouillon privé';e.result.dispatchEvent(new Event('input',{bubbles:true}));e.evidenceApproved.checked=true;if(!first||first!==document.querySelector('#mission-drafts button'))throw Error('Liste reconstruite pendant la saisie')})()");
+ assert.equal(await js("window.dispatchEvent(new Event('beforeunload',{cancelable:true}))"),false);
  await js("document.querySelector('[data-act='+JSON.stringify("+JSON.stringify('edit:'+missionRows[1].id)+")+']').click()");
  assert.equal(await js("document.querySelector('#edit-mission').elements.result.value"),'');
  await js("document.querySelector('#mission-close').click();document.querySelector('#mission-drafts button').click()");
@@ -994,6 +995,7 @@ try{
  log('CONTROL 86: plan report, evidence and next mission');
  assert.equal(await js("document.querySelector('#new-mission').elements.title.value"),'Brouillon non enregistré');
  assert.equal(await js("document.querySelector('#mission-drafts').hidden"),true);
+ assert.equal(await js("window.dispatchEvent(new Event('beforeunload',{cancelable:true}))"),true);
  log('CONTROL 88: resume draft, reset approval, preserve creation form');
  log('CONTROL 73: failed mission requires reason, review and manual proof before completion');
  const history=await js("JSON.parse(localStorage.getItem('control-command-v1')).missions.find(m=>m.id==="+JSON.stringify(incidentId)+").missionHistory");
