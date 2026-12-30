@@ -62,7 +62,7 @@ test('Index des missions : identifiants absents ou ambigus exclus',()=>{
 });
 test('Alerte de départ uniquement pour les suivis en attente de la vue active',()=>{
  const listeners=new Set();
- const win={addEventListener:(type,f)=>{assert.equal(type,'beforeunload');listeners.add(f)},removeEventListener:(type,f)=>listeners.delete(f)};
+ const win={location:{href:'https://test.invalid/#/control/missions'},addEventListener:(type,f)=>{if(type==='beforeunload')listeners.add(f)},removeEventListener:(type,f)=>listeners.delete(f)};
  let notify,observing=false;
  class Observer{
   constructor(f){notify=f}
@@ -79,4 +79,23 @@ test('Alerte de départ uniquement pour les suivis en attente de la vue active',
  toggle(true);panel.isConnected=false;
  assert.equal(blocked(),false);notify();
  assert.equal(listeners.size,0);assert.equal(observing,false);
+});
+test('Navigation interne : refus, destination obsolète, puis départ confirmé',()=>{
+ const source='https://test.invalid/#/control/missions?project=demo',target='https://test.invalid/#/control/manager';
+ const events=new Map(),location={href:source};
+ let consent=false,asked=0,stopped=0;
+ const history={state:{page:1},replaceState(state,title,url){assert.equal(state,this.state);location.href=url}};
+ const win={location,history,confirm(){asked++;return consent},
+  addEventListener(type,fn,capture){if(type==='hashchange')assert.equal(capture,true);events.set(type,fn)},
+  removeEventListener(type,fn,capture){assert.equal(events.get(type),fn);if(type==='hashchange')assert.equal(capture,true);events.delete(type)}};
+ class Observer{observe(){}disconnect(){}}
+ const toggle=new Function('window','MutationObserver',helpers+';return missionDraftGuard')(win,Observer)({},{isConnected:true});
+ toggle(true);
+ const go=newURL=>events.get('hashchange')({newURL,stopImmediatePropagation(){stopped++}});
+ location.href=target;
+ go(target+'-old');assert.equal(asked,0);assert.equal(location.href,target);
+ go(target);assert.equal(asked,1);assert.equal(location.href,source);assert.equal(events.size,2);
+ go(source);assert.equal(asked,1);assert.equal(stopped,3);
+ consent=true;location.href=target;go(target);
+ assert.equal(asked,2);assert.equal(stopped,3);assert.equal(location.href,target);assert.equal(events.size,0);
 });

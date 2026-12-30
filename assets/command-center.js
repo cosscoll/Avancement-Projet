@@ -811,6 +811,22 @@ function missionDraftGuard(host,panel){
   if(!panel.isConnected)return;
   event.preventDefault();event.returnValue=true;
  };
+ // Intervenir avant le routeur, qui remplace tout le contenu de #main.
+ const source=window.location.href;
+ const navigate=event=>{
+  if(!panel.isConnected)return;
+  // Deux destinations successives peuvent être en attente dans la même boucle.
+  if(event.newURL!==window.location.href||event.newURL===source){
+   event.stopImmediatePropagation();
+   return;
+  }
+  if(window.confirm('Quitter Missions et perdre les suivis non enregistrés ? Annule pour rester et les enregistrer.')){
+   toggle(false);
+   return;
+  }
+  event.stopImmediatePropagation();
+  window.history.replaceState(window.history.state,'',source);
+ };
  const observer=new MutationObserver(()=>{if(!panel.isConnected)toggle(false)});
  let active=false;
  function toggle(dirty){
@@ -819,9 +835,11 @@ function missionDraftGuard(host,panel){
   if(active){
    observer.observe(host,{childList:true,subtree:true});
    window.addEventListener('beforeunload',warn);
+   window.addEventListener('hashchange',navigate,true);
   }else{
    observer.disconnect();
    window.removeEventListener('beforeunload',warn);
+   window.removeEventListener('hashchange',navigate,true);
   }
  }
  return toggle;

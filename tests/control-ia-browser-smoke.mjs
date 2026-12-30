@@ -951,6 +951,13 @@ try{
  await openIncident();
  await js("(()=>{const e=document.querySelector('#edit-mission').elements;e.result.value='Brouillon';e.result.dispatchEvent(new Event('input',{bubbles:true}));const first=document.querySelector('#mission-drafts button');e.result.value='Brouillon privé';e.result.dispatchEvent(new Event('input',{bubbles:true}));e.evidenceApproved.checked=true;if(!first||first!==document.querySelector('#mission-drafts button'))throw Error('Liste reconstruite pendant la saisie')})()");
  assert.equal(await js("window.dispatchEvent(new Event('beforeunload',{cancelable:true}))"),false);
+ await js("window.__guardTest={original:window.confirm,url:location.href,count:0,editor:document.querySelector('#edit-mission')};window.confirm=()=>{window.__guardTest.count++;return false};location.hash='#/control/manager'");
+ try{
+  await ready(()=>js("window.__guardTest.count===1&&location.href===window.__guardTest.url"),6000)();
+  assert.equal(await js("document.querySelector('#edit-mission')===window.__guardTest.editor&&window.__guardTest.editor.elements.result.value==='Brouillon privé'&&document.querySelector('#new-mission')===window.__missionFilterForm"),true);
+  assert.equal(await js("localStorage.getItem('control-command-v1')"),filterBefore);
+ }finally{await js("window.confirm=window.__guardTest.original;delete window.__guardTest")}
+ log('Missions: annulation de la navigation interne sans perte du formulaire');
  await js("document.querySelector('[data-act='+JSON.stringify("+JSON.stringify('edit:'+missionRows[1].id)+")+']').click()");
  assert.equal(await js("document.querySelector('#edit-mission').elements.result.value"),'');
  await js("document.querySelector('#mission-close').click();document.querySelector('#mission-drafts button').click()");
