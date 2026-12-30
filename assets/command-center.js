@@ -813,19 +813,21 @@ function missionDraftGuard(host,panel){
  };
  // Intervenir avant le routeur, qui remplace tout le contenu de #main.
  const source=window.location.href;
+ const leave=()=>window.confirm('Quitter Missions et perdre les suivis non enregistrés ? Annule pour rester et les enregistrer.');
+ const beforeNavigate=event=>{
+  if(!panel.isConnected||!event.cancelable||!event.hashChange)return;
+  if(leave())toggle(false);
+  else event.preventDefault();
+ };
  const navigate=event=>{
   if(!panel.isConnected)return;
-  // Deux destinations successives peuvent être en attente dans la même boucle.
-  if(event.newURL!==window.location.href||event.newURL===source){
+  if(event.newURL&&event.newURL!==window.location.href){
    event.stopImmediatePropagation();
    return;
   }
-  if(window.confirm('Quitter Missions et perdre les suivis non enregistrés ? Annule pour rester et les enregistrer.')){
-   toggle(false);
-   return;
-  }
+  if(leave()){toggle(false);return}
   event.stopImmediatePropagation();
-  window.history.replaceState(window.history.state,'',source);
+  if(window.location.href!==source)window.history.replaceState(window.history.state,'',source);
  };
  const observer=new MutationObserver(()=>{if(!panel.isConnected)toggle(false)});
  let active=false;
@@ -836,10 +838,12 @@ function missionDraftGuard(host,panel){
    observer.observe(host,{childList:true,subtree:true});
    window.addEventListener('beforeunload',warn);
    window.addEventListener('hashchange',navigate,true);
+   window.navigation?.addEventListener('navigate',beforeNavigate);
   }else{
    observer.disconnect();
    window.removeEventListener('beforeunload',warn);
    window.removeEventListener('hashchange',navigate,true);
+   window.navigation?.removeEventListener('navigate',beforeNavigate);
   }
  }
  return toggle;

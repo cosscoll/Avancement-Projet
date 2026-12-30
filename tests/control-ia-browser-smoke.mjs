@@ -953,7 +953,8 @@ try{
  assert.equal(await js("window.dispatchEvent(new Event('beforeunload',{cancelable:true}))"),false);
  await js("window.__guardTest={original:window.confirm,url:location.href,count:0,editor:document.querySelector('#edit-mission')};window.confirm=()=>{window.__guardTest.count++;return false};location.hash='#/control/manager'");
  try{
-  await ready(()=>js("window.__guardTest.count===1&&location.href===window.__guardTest.url"),6000)();
+  await ready(()=>js("window.__guardTest.count>0"),6000)().catch(async err=>{throw Error(err.message+JSON.stringify(await js("[location.hash,window.__guardTest.count,window.__guardTest.editor.isConnected]")))});
+  assert.deepEqual(await js("[window.__guardTest.count,location.href===window.__guardTest.url]"),[1,true]);
   assert.equal(await js("document.querySelector('#edit-mission')===window.__guardTest.editor&&window.__guardTest.editor.elements.result.value==='Brouillon privé'&&document.querySelector('#new-mission')===window.__missionFilterForm"),true);
   assert.equal(await js("localStorage.getItem('control-command-v1')"),filterBefore);
  }finally{await js("window.confirm=window.__guardTest.original;delete window.__guardTest")}

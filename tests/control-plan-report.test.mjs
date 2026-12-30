@@ -95,7 +95,7 @@ test('Navigation interne : refus, destination obsolète, puis départ confirmé'
  location.href=target;
  go(target+'-old');assert.equal(asked,0);assert.equal(location.href,target);
  go(target);assert.equal(asked,1);assert.equal(location.href,source);assert.equal(events.size,2);
- go(source);assert.equal(asked,1);assert.equal(stopped,3);
+ go(source);assert.equal(asked,2);assert.equal(stopped,3);
  consent=true;location.href=target;go(target);
- assert.equal(asked,2);assert.equal(stopped,3);assert.equal(location.href,target);assert.equal(events.size,0);
+ assert.equal(asked,3);assert.equal(stopped,3);assert.equal(location.href,target);assert.equal(events.size,0);
 });
