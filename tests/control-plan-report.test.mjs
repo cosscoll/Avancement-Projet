@@ -51,3 +51,62 @@ test('Un brouillon de suivi exclut le consentement et les champs étrangers',()=
  assert.deepEqual(draftFor(m,fields),{status:'done',result:'Texte en cours',evidence:m.evidence});
  assert.equal(draftFor({...m,planId:''},fields).evidence,'');
 });
+
+const helpers=src.slice(src.indexOf('function missionLookup('),src.indexOf('function missionEditDraft('));
+test('Index des missions : identifiants absents ou ambigus exclus',()=>{
+ const lookup=new Function(helpers+';return missionLookup')();
+ const m={id:'__proto__'};
+ const get=lookup([m,{id:''},{id:'a'},{id:'a'},{id:'a'}]);
+ assert.equal(get(m.id),m);
+ for(const key of ['a','','inconnue',undefined])assert.equal(get(key),null);
+});
+test('Alerte de départ uniquement pour les suivis en attente de la vue active',()=>{
+ const listeners=new Set();
+ const win={location:{href:'https://test.invalid/#/control/missions'},addEventListener:(type,f)=>{if(type==='beforeunload')listeners.add(f)},removeEventListener:(type,f)=>listeners.delete(f)};
+ let notify,observing=false;
+ class Observer{
+  constructor(f){notify=f}
+  observe(){observing=true}
+  disconnect(){observing=false}
+ }
+ const panel={isConnected:true};
+ const toggle=new Function('window','MutationObserver',helpers+';return missionDraftGuard')(win,Observer)({},panel);
+ const blocked=()=>{let prevented=false;for(const f of listeners)f({preventDefault(){prevented=true}});return prevented};
+ assert.equal(blocked(),false);
+ toggle(true);toggle(true);notify();
+ assert.equal(listeners.size,1);assert.equal(blocked(),true);
+ toggle(false);assert.equal(blocked(),false);assert.equal(observing,false);
+ toggle(true);panel.isConnected=false;
+ assert.equal(blocked(),false);notify();
+ assert.equal(listeners.size,0);assert.equal(observing,false);
+});
+test('Navigation interne : refus, destination obsolète, puis départ confirmé',()=>{
+ const source='https://test.invalid/#/control/missions?project=demo',target='https://test.invalid/#/control/manager';
+ const events=new Map(),location={href:source};
+ let consent=false,asked=0,stopped=0;
+ const history={state:{page:1},replaceState(state,title,url){assert.equal(state,this.state);location.href=url}};
+ const win={location,history,confirm(){asked++;return consent},
+  addEventListener(type,fn,capture){if(type==='hashchange')assert.equal(capture,true);events.set(type,fn)},
+  removeEventListener(type,fn,capture){assert.equal(events.get(type),fn);if(type==='hashchange')assert.equal(capture,true);events.delete(type)}};
+ class Observer{observe(){}disconnect(){}}
+ const toggle=new Function('window','MutationObserver',helpers+';return missionDraftGuard')(win,Observer)({},{isConnected:true});
+ toggle(true);
+ const go=newURL=>events.get('hashchange')({newURL,stopImmediatePropagation(){stopped++}});
+ location.href=target;
+ go(target+'-old');assert.equal(asked,0);assert.equal(location.href,target);
+ go(target);assert.equal(asked,1);assert.equal(location.href,source);assert.equal(events.size,2);
+ go(source);assert.equal(asked,2);assert.equal(stopped,3);
+ consent=true;location.href=target;go(target);
+ assert.equal(asked,3);assert.equal(stopped,3);assert.equal(location.href,target);assert.equal(events.size,0);
+});
+test('Création préremplie : chaque champ modifié active la protection, revenir à sa valeur la désactive',()=>{
+ const changed=new Function(helpers+';return missionCreationChanged')();
+ const initial=new Map(Object.entries({title:'Objectif A',instruction:'Faire le bilan',files:'',project:'p',provider:'Claude'}));
+ const current=new Map(initial);
+ assert.equal(changed(initial,current),false);
+ for(const [key,value] of initial){
+  current.set(key,value+' bis');assert.equal(changed(initial,current),true,key);
+  current.set(key,value);assert.equal(changed(initial,current),false,key);
+ }
+ current.set('consent','oui');assert.equal(changed(initial,current),false);
+});
