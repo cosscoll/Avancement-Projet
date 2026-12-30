@@ -924,7 +924,7 @@ try{
  assert.equal(await js("document.querySelectorAll('.mission-share [data-mission-share-consent]:checked').length"),0);
  log('delegation preview, consent, change invalidation and four local missions');
  const filterBefore=await js("localStorage.getItem('control-command-v1')");
- await js("(()=>{const form=document.querySelector('#new-mission');form.elements.title.value='Brouillon non enregistré';window.__missionFilterForm=form;const q=document.querySelector('#mission-filter-query');q.value='recette-delegation';q.dispatchEvent(new Event('input'))})()");
+ await js("(()=>{const form=document.querySelector('#new-mission');form.elements.title.value='Brouillon non enregistré';form.elements.title.dispatchEvent(new Event('input',{bubbles:true}));window.__missionFilterForm=form;const q=document.querySelector('#mission-filter-query');q.value='recette-delegation';q.dispatchEvent(new Event('input'))})()");
  assert.equal(await js("document.querySelectorAll('[data-mission-card]:not([hidden])').length"),4);
  await js("(()=>{const q=document.querySelector('#mission-filter-status');q.value='review';q.dispatchEvent(new Event('change'))})()");
  assert.equal(await js("document.querySelectorAll('[data-mission-card]:not([hidden])').length"),0);
@@ -948,6 +948,8 @@ try{
  // approve evidence before the next step becomes available.
  const incidentId=missionRows[0].id;
  const openIncident=()=>js("document.querySelector('[data-act='+JSON.stringify("+JSON.stringify('edit:')+"+"+JSON.stringify(incidentId)+")+']').click()");
+ assert.equal(await js("window.dispatchEvent(new Event('beforeunload',{cancelable:true}))"),false);
+ assert.equal(await js("document.querySelector('#mission-unsaved').textContent"),'Création non enregistrée');
  await openIncident();
  await js("(()=>{const e=document.querySelector('#edit-mission').elements;e.result.value='Brouillon';e.result.dispatchEvent(new Event('input',{bubbles:true}));const first=document.querySelector('#mission-drafts button');e.result.value='Brouillon privé';e.result.dispatchEvent(new Event('input',{bubbles:true}));e.evidenceApproved.checked=true;if(!first||first!==document.querySelector('#mission-drafts button'))throw Error('Liste reconstruite pendant la saisie')})()");
  assert.equal(await js("window.dispatchEvent(new Event('beforeunload',{cancelable:true}))"),false);
@@ -959,6 +961,11 @@ try{
   assert.equal(await js("localStorage.getItem('control-command-v1')"),filterBefore);
  }finally{await js("window.confirm=window.__guardTest.original;delete window.__guardTest")}
  log('Missions: annulation de la navigation interne sans perte du formulaire');
+ await js("(()=>{const original=window.confirm;try{window.confirm=()=>true;document.querySelector('#mission-reset-creation').click()}finally{window.confirm=original}})()");
+ assert.equal(await js("document.querySelector('#new-mission').elements.title.value"),'');
+ assert.equal(await js("document.querySelector('#edit-mission').elements.result.value"),'Brouillon privé');
+ assert.equal(await js("window.dispatchEvent(new Event('beforeunload',{cancelable:true}))"),false);
+ await js("(()=>{const title=document.querySelector('#new-mission').elements.title;title.value='Brouillon non enregistré';title.dispatchEvent(new Event('input',{bubbles:true}))})()");
  await js("document.querySelector('[data-act='+JSON.stringify("+JSON.stringify('edit:'+missionRows[1].id)+")+']').click()");
  assert.equal(await js("document.querySelector('#edit-mission').elements.result.value"),'');
  await js("document.querySelector('#mission-close').click();document.querySelector('#mission-drafts button').click()");
@@ -1003,6 +1010,12 @@ try{
  log('CONTROL 86: plan report, evidence and next mission');
  assert.equal(await js("document.querySelector('#new-mission').elements.title.value"),'Brouillon non enregistré');
  assert.equal(await js("document.querySelector('#mission-drafts').hidden"),true);
+ assert.equal(await js("window.dispatchEvent(new Event('beforeunload',{cancelable:true}))"),false);
+ await js("(()=>{const original=window.confirm;try{window.confirm=()=>false;document.querySelector('#mission-reset-creation').click()}finally{window.confirm=original}})()");
+ assert.equal(await js("document.querySelector('#new-mission').elements.title.value"),'Brouillon non enregistré');
+ await js("(()=>{const title=document.querySelector('#new-mission').elements.title;title.value='';title.dispatchEvent(new Event('input',{bubbles:true}))})()");
+ assert.equal(await js("document.querySelector('#mission-unsaved').textContent"),'');
+ log('Missions: création et suivi indépendants, abandon confirmé ou refusé');
  assert.equal(await js("window.dispatchEvent(new Event('beforeunload',{cancelable:true}))"),true);
  log('CONTROL 88: resume draft, reset approval, preserve creation form');
  log('CONTROL 73: failed mission requires reason, review and manual proof before completion');

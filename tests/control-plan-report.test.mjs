@@ -99,3 +99,14 @@ test('Navigation interne : refus, destination obsolète, puis départ confirmé'
  consent=true;location.href=target;go(target);
  assert.equal(asked,3);assert.equal(stopped,3);assert.equal(location.href,target);assert.equal(events.size,0);
 });
+test('Création préremplie : chaque champ modifié active la protection, revenir à sa valeur la désactive',()=>{
+ const changed=new Function(helpers+';return missionCreationChanged')();
+ const initial=new Map(Object.entries({title:'Objectif A',instruction:'Faire le bilan',files:'',project:'p',provider:'Claude'}));
+ const current=new Map(initial);
+ assert.equal(changed(initial,current),false);
+ for(const [key,value] of initial){
+  current.set(key,value+' bis');assert.equal(changed(initial,current),true,key);
+  current.set(key,value);assert.equal(changed(initial,current),false,key);
+ }
+ current.set('consent','oui');assert.equal(changed(initial,current),false);
+});
